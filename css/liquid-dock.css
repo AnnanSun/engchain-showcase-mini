@@ -1,0 +1,261 @@
+/* ============================================================================
+   Dock 样式 · 唯一来源（20261122 清理版）
+   ----------------------------------------------------------------------------
+   职责只有两件事：① Dock 的几何与排版（定宽胶囊 + 右侧成簇 + 竖排两段式 Tab）
+                   ② Dock 的材质（纯 CSS 磨砂玻璃 + 边缘光学）
+   与液态玻璃相关的一切历史实现已全部移除，本文件不再依赖任何 JS 或 canvas：
+     · 已删 L0 .lg-base / L1 .lg-warp / L2 .lg-spec / L3 canvas.lg-gl 分层折射
+     · 已删 .tab-glass / .tg-warp / .tg-lens / .tg-spec 滑动透镜（DOM 中从不存在）
+     · 已删 --lg-bleed / --lg-lens-* / --lg-sq / --lg-so / --lg-press 等只为上述层服务的变量
+   材质为什么只留在 CSS 里：见本文件末段「Dock 材质」注释。视觉结论是 ——
+   材质只随主题（light/dark）变化，与背后内容、GPU 状态、页面来源无关。
+   ========================================================================== */
+
+:root{
+  /* 刻意不覆盖 .app-nav-shell 的高度。
+     app.css 给外壳的高度是 60px，且在所有断点下都不变（媒体查询只动它的
+     display / 定位 / 宽度，从不动 height）。那个 60px 的外壳里放着一个
+     60px 的球，球正好填满、居中——球的位置完全由外壳高度决定。
+     所以这里一旦改外壳高度，球就会重新居中并漂移。外壳保持 app.css 原值，
+     只让 56px 的 Dock 在这个 60px 的盒子里自己居中收缩。 */
+  --lg-h: 56px;          /* Dock 高度 */
+  --lg-r: 28px;          /* Dock 圆角（= 高度/2，正胶囊） */
+  /* Dock 玻璃宽度：显式定宽，不再靠 flex:1 撑满外壳。
+     flex:1 会把「外壳内容区 − 球 − gap」整段吃掉，两端积出大片空玻璃。
+     定宽后多出来的空间不再进 Dock 内部，而是由 margin-left:auto 全部堆到 Dock 左侧，
+     Dock 因此右移贴住球，两者一起构成贴右的簇。 */
+  --lg-w: 266px;
+  /* Dock 左右内边距，同时决定四格 Tab 的可用宽度 */
+  --lg-pad-x: 6px;
+  /* Dock 与球的间距。取外壳原生 gap 同值：不引入新数字，且 8 < 12（外壳外边距），
+     符合邻近性原则 —— 簇内间距必须小于簇到屏幕边缘的距离，两者才读作一组。
+     它不会移动球：Dock 定宽 + margin-left:auto ⇒ 球的左边缘恒为「外壳右 − 60」。 */
+  --lg-orb-gap: 8px;
+  /* 按下：整体轻微胀大。只作用于 .app-tabbar 自身，球不在其内，因此按下时球纹丝不动。 */
+  --lg-press-scale: 1.02;
+}
+
+/* ---- Dock 本体：清空 app.css 的旧白药丸，材质改由本文件末段统一提供 ---- */
+.app-tabbar,
+[data-theme="dark"] .app-tabbar{
+  height: var(--lg-h);
+  border-radius: var(--lg-r);
+  background: none;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  padding: 0 var(--lg-pad-x);
+  cursor: default;
+  touch-action: pan-y;
+  /* 只过渡自己声明的量，别用 all —— all 会把 JS 写进元素的变量也拖进过渡。 */
+  transition: transform .18s cubic-bezier(.34,1.4,.64,1);
+}
+.app-tabbar::before{ content: none; }
+
+/* 按下：整体胀大。:active 在触摸拖拽期间保持，松手即复原。
+   缩放走 transform 不碰布局 —— .app-tabbar 本来就是 position:relative。 */
+.app-tabbar:active{
+  transform: scale(var(--lg-press-scale));
+}
+
+/* 取消单个 icon 原有的下沉。
+   app.css 的 .app-tab:active{transform:scale(.92)} 与 .app-tab:active svg{scale(.9)}
+   是旧的「药丸按钮」语法；玻璃块整体响应时再叠一层图标下陷会读成两个东西在动。
+   特异性与 app.css 相同，靠本文件后加载取胜。 */
+.app-tab:active,
+.app-tab:active svg{ transform: none; }
+
+/* ---- 居右成簇：Dock 与球一起贴右 ----
+   把 Dock 右侧的 auto 外边距收掉、只留左侧 auto，剩余空间便全部堆到 Dock 左边，
+   Dock 因此右移贴住球；球本身由外壳 right:12px 钉死，一动不动。
+   定宽 + margin-left:auto 还带来一条可证明的约束：
+       球左边缘 = 外壳右 − 60
+   flex-shrink 留 1：极窄屏（320px）宁可 Dock 收一点，也不许溢出。 */
+.phone:not(.has-pura-sidebar) .app-tabbar{
+  flex: 0 1 var(--lg-w);
+  width: var(--lg-w);
+  min-width: 0;
+  margin-left: auto;
+  margin-right: 0;
+}
+/* 簇内间距 = 外壳的 gap（它正是「外壳两个子元素之间」的距离）。 */
+.phone:not(.has-pura-sidebar) .app-nav-shell{
+  gap: var(--lg-orb-gap);
+}
+
+/* ---- Pura 侧边栏收起态：同一套「居右成簇」----
+   展开态外壳是 display:none，压根没有 Dock；收起态球是显示的，
+   而 app.css 的 `.sidebar-collapsed .app-tabbar{flex:1;width:auto}` 会把 Dock 拉满，
+   所以这里复用同一条定宽规则。球仍然不动（Dock 定宽 + margin-left:auto）。 */
+.phone.has-pura-sidebar.sidebar-collapsed .app-nav-shell{
+  gap: var(--lg-orb-gap);
+}
+.phone.has-pura-sidebar.sidebar-collapsed .app-tabbar{
+  flex: 0 1 var(--lg-w);
+  width: var(--lg-w);
+  min-width: 0;
+  margin-left: auto;
+  margin-right: 0;
+}
+
+/* ---- Tab：等宽四等分，图标在上、中文名在下（竖排两段式） ----
+   图标与文字共用一个「当前色」：常态 --text-1，选中 --primary-dim，文字自然跟着变金。 */
+.app-tab,
+.app-tab.active{
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  gap: 3px;
+  z-index: 4;
+}
+/* 显示中文名：手机端一行二字，10px 小字把 Dock 的视觉重心留给图标 */
+.app-tab .tab-label,
+.app-tab.active .tab-label{
+  position: static;
+  width: auto; height: auto;
+  margin: 0; padding: 0; border: 0;
+  overflow: visible;
+  clip: auto; clip-path: none;
+  white-space: nowrap;
+  font-family: var(--font);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: .04em;
+  color: inherit;
+  opacity: .86;
+}
+.app-tab.active .tab-label{ font-weight: 600; opacity: 1; }
+/* 细笔画：Tabler 原网格 24，渲染 23px 时 stroke 1 ≈ 0.96px 的 1px 发丝线 */
+.app-tab svg{ width: 23px; height: 23px; fill: none; stroke-width: 1; }
+.app-tab svg path{ fill: none; }
+/* 选中态：线条转品牌金（--primary-dim），并把「可填充面」（data-f="1" 的闭合面，
+   如房身/罗盘外环/气泡/头像外环）填上品牌金 —— 门、指针、人像等细节保持空心，
+   于是读起来是「图标内部透出金色」，而不是一块实心色块。
+   filter:none 清掉 app.css 遗留的绿色投影，避免金填充外缘发绿。 */
+.app-tab.active svg{ stroke-width: 1; filter: none; }
+.app-tab.active svg path[data-f="1"]{ fill: rgba(176,138,60,.38); }
+[data-theme="dark"] .app-tab.active svg path[data-f="1"]{ fill: rgba(201,164,92,.40); }
+.app-tab.active{ color: var(--primary-dim); }
+/* 默认图标颜色：覆盖 app.css 的浅灰 --text-3 —— 明亮=黑(#161616)，暗色=白(#F2F0EC)，
+   由 --text-1 主文本令牌按主题自适应 */
+.app-tab{ color: var(--text-1); }
+
+/* 消息角标：贴图标右上角 */
+.app-tab .badge,
+.app-tab.active .badge{
+  left: calc(50% + 5px);
+  right: auto;
+  top: 3px;
+  min-width: 15px; height: 15px; border-radius: 8px;
+  font-size: 10px; line-height: 15px;
+}
+
+/* ---- 紧凑断点：与 app.css 的 max-height:720px 保持一致 ---- */
+@media (max-height: 720px){
+  :root{
+    /* 外壳仍沿用 app.css 原值，不在此覆盖 —— 球的位置在短屏下也纹丝不动 */
+    --lg-h: 46px; --lg-r: 23px;
+  }
+  /* 短屏 46px 胶囊：图标 20 + 2 + 文字 9 = 31，仍留出上下各 7px 呼吸 */
+  .app-tab svg{ width: 20px; height: 20px; }
+  .app-tab{ gap: 2px; }
+  .app-tab .tab-label{ font-size: 9px; letter-spacing: .02em; }
+}
+
+/* ---- 窄屏（≤380px）：四格 + 文字容易挤到一起，图标与字号各收一档 ---- */
+@media (max-width: 380px){
+  :root{ --lg-w: 218px; }
+  .app-tab svg{ width: 21px; height: 21px; }
+  .app-tab{ gap: 2px; }
+  .app-tab .tab-label{ font-size: 9px; letter-spacing: 0; }
+  .app-tab .badge,
+  .app-tab.active .badge{ min-width: 14px; height: 14px; font-size: 9px; line-height: 14px; top: 4px; }
+}
+
+/* ---- 降低动态效果：关掉按下的胀大，材质不动 ---- */
+@media (prefers-reduced-motion: reduce){
+  .app-tabbar,
+  .app-tabbar:active{ transform: none; transition: none; }
+}
+
+/* ============================================================================
+   Dock 材质 · 唯一来源（20261122 定版）
+   ----------------------------------------------------------------------------
+   判据：Dock 的可见材质必须与「背后是什么内容」无关，只与主题（light/dark）有关。
+   凡是让底色随页面内容漂移的来源，一律从 Dock 上摘掉。
+
+   取证结论（20261122）：
+     ① 旧实现把 background / box-shadow / backdrop-filter 全部清空，只靠 WebGL
+        canvas 出图；
+     ② 那个 canvas 画的不是「模糊」，而是把页面自身内容做折射/色散采样后的结果
+        （refraction 110 / dispersion 3.0），采样源随页面内容而变 →
+        首页出大面积彩虹涂抹、供需页近乎透明、消息页出现横向糊带、我的页变成深灰块；
+     ③ canvas 的出图时机同样不确定（首帧常是 0×0，需要等某次刷新才画上），
+        所以同一个页面在不同时刻都能长得不一样。
+
+   对策：材质走「纯 CSS 磨砂玻璃」单一来源 —— tint + blur + 边缘光学全部写死在这里，
+   WebGL 不再参与 Dock 绘制（引擎挂载目标已剔除 .app-tabbar）。
+   ========================================================================== */
+
+/* 兜底：万一将来有人重新把 .app-tabbar 加进玻璃目标，canvas 也不会盖住这层材质 */
+.app-tabbar canvas{ display: none !important; }
+
+/* ---- 浅色：乳白磨砂 ---- */
+.app-tabbar{
+  background:
+    /* 上缘镜面高光（玻璃厚度暗示，位置固定、不随内容漂移） */
+    radial-gradient(130% 100% at 50% -34%, rgba(255,255,255,.40) 0%, rgba(255,255,255,0) 58%),
+    /* 主体：竖直微渐变，只做 12% 的落差，不做斜面。
+       alpha 取了偏高的值（.74/.64/.60）：玻璃的通透度不能跟着「背后亮还是暗」走，
+       否则同一个 Dock 在照片页读作奶咖、在白卡片页读作纯白 —— 又是一次跨页不一致。 */
+    linear-gradient(180deg,
+      rgba(255,255,255,.74) 0%,
+      rgba(255,255,255,.64) 44%,
+      rgba(253,251,247,.60) 100%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%) brightness(1.05);
+  backdrop-filter: blur(28px) saturate(180%) brightness(1.05);
+  box-shadow:
+    0 1px 2px rgba(16,18,22,.05),
+    0 12px 28px -14px rgba(16,18,22,.24);
+}
+
+/* ---- 深色：烟灰磨砂（同一套结构，只换色相与亮度） ---- */
+[data-theme="dark"] .app-tabbar{
+  background:
+    radial-gradient(130% 100% at 50% -34%, rgba(255,255,255,.16) 0%, rgba(255,255,255,0) 56%),
+    linear-gradient(180deg,
+      rgba(52,53,60,.62) 0%,
+      rgba(34,35,41,.55) 44%,
+      rgba(28,29,35,.56) 100%);
+  -webkit-backdrop-filter: blur(28px) saturate(150%) brightness(.94);
+  backdrop-filter: blur(28px) saturate(150%) brightness(.94);
+  box-shadow:
+    0 2px 6px rgba(0,0,0,.24),
+    0 14px 32px -14px rgba(0,0,0,.52);
+}
+
+/* 边缘光学：1px 发丝边 + 上缘内高光 + 下缘内暗边，画在最上层（z-index:5），
+   白卡片底、照片底、深色底都能读出胶囊轮廓 —— 这是「一致性」最关键的锚点。 */
+.app-tabbar::after{
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 5;
+  box-shadow:
+    inset 0 0 0 1px rgba(22,24,28,.075),
+    inset 0 1px 0 rgba(255,255,255,.62),
+    inset 0 -1px 0 rgba(22,24,28,.05);
+}
+[data-theme="dark"] .app-tabbar::after{
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.17),
+    inset 0 1px 0 rgba(255,255,255,.26),
+    inset 0 -1px 0 rgba(0,0,0,.22);
+}

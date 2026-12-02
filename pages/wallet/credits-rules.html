@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<script data-theme-fix="1">(function(){try{var t=localStorage.getItem('engchain-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+<script data-engchain-basefix="2">
+(function(){
+function rm(){var a=document.querySelectorAll('base');for(var i=0;i<a.length;i++){if(!a[i].dataset.ef){a[i].parentNode.removeChild(a[i]);}}}
+var p=location.pathname,m=/^(\/app\/[^/]+)/.exec(p),pf=m?m[1]:"";var dir="pages/wallet/";var base;
+if(pf){base=pf+"/"+dir;}else{var q=p.indexOf("?")>-1?p.slice(0,p.indexOf("?")):p;base=q.slice(0,q.lastIndexOf("/")+1);}
+rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","1");document.head.insertBefore(b,document.head.firstChild);
+})();
+</script><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>积分规则 · 工程链</title>
+<link rel="stylesheet" href="../../css/app.css?v=20261129a">
+<style>
+  /* ══════════════════════════════════════════════════════════
+     积分规则 —— 一份可核对的说明书
+     数字全部来自配置，不写死；与充值页、钱包卡同一个口径
+     ══════════════════════════════════════════════════════════ */
+  .ri-scroll { padding: 8px var(--page-pad) 108px; }
+
+  /* ① Hero */
+  .ri-hero {
+    position: relative; overflow: hidden; border-radius: 18px; padding: 16px 16px 14px;
+    background:
+      radial-gradient(120% 130% at 88% -16%, rgba(238,214,151,.24) 0%, transparent 55%),
+      radial-gradient(90% 90% at 8% 118%, rgba(82,183,136,.20) 0%, transparent 60%),
+      linear-gradient(155deg, #1F332C 0%, #0F201B 52%, #07110E 100%);
+    border: 1px solid rgba(240,226,190,.22); color: #E3C88E;
+    box-shadow: 0 16px 38px -20px rgba(7,17,14,.62), inset 0 1px 0 rgba(255,235,190,.16);
+  }
+  .ri-hero::before {
+    content: ''; position: absolute; left: 14px; right: 14px; top: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(244,231,200,.55), transparent);
+  }
+  .ri-orb { position: absolute; right: -34px; top: -44px; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, rgba(232,213,163,.22), transparent 68%); }
+  .ri-hero-top { position: relative; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .ri-hero-t { font-size: 15px; font-weight: 700; letter-spacing: .02em; }
+  .ri-hero-s { font-size: 10px; margin-top: 4px; line-height: 1.62; color: rgba(232,213,163,.62); }
+  .ri-hero-s b { color: #EEDCB4; font-weight: 600; }
+  .ri-hero-bal { text-align: right; flex: none; }
+  .ri-hero-bal b { display: block; font-family: var(--font-num); font-size: 30px; font-weight: 800; line-height: 1; color: #F1E3BE; letter-spacing: -.01em; }
+  .ri-hero-bal span { font-size: 9.5px; color: rgba(232,213,163,.55); }
+  .ri-hero-bal em { display: block; font-style: normal; font-size: 10px; margin-top: 4px; color: #EEDCB4; }
+  .ri-stats {
+    position: relative; z-index: 1; display: flex; gap: 1px; margin-top: 14px;
+    padding-top: 11px; border-top: 1px solid rgba(232,213,163,.14);
+  }
+  .ri-stat { flex: 1; min-width: 0; }
+  .ri-stat + .ri-stat { padding-left: 11px; border-left: 1px solid rgba(232,213,163,.14); }
+  .ri-stat b { display: block; font-family: var(--font-num); font-size: 17px; font-weight: 800; line-height: 1; color: #EEDCB4; }
+  .ri-stat b small { font-size: 9px; font-weight: 500; margin-left: 2px; color: rgba(232,213,163,.55); }
+  .ri-stat span { display: block; font-size: 9px; margin-top: 4px; color: rgba(232,213,163,.55); white-space: nowrap; }
+
+  .ri-meta {
+    display: flex; align-items: center; gap: 6px; margin: 9px 4px 0;
+    font-size: 9.5px; color: var(--text-4); letter-spacing: .01em;
+  }
+  .ri-meta i { width: 3px; height: 3px; border-radius: 50%; background: var(--text-4); opacity: .6; font-style: normal; }
+
+  /* ② Section */
+  .ri-sec { margin-top: 18px; }
+  .ri-head { display: flex; align-items: center; gap: 7px; margin: 0 2px 10px; }
+  .ri-bar { width: 3px; height: 13px; border-radius: 2px; background: var(--primary); flex: none; }
+  .ri-title { font-size: 14px; font-weight: 600; color: var(--text-1); }
+  .ri-hint { margin-left: auto; font-size: 10.5px; color: var(--text-3); }
+
+  /* ③ 列表 */
+  .ri-list { background: var(--bg-card); border: 1px solid var(--card-border, var(--line)); border-radius: 15px; overflow: hidden; box-shadow: var(--shadow-xs); }
+  .ri-row { display: flex; align-items: center; gap: 11px; padding: 12px 13px; border-bottom: 1px solid var(--line-hairline); }
+  .ri-row:last-child { border-bottom: none; }
+  .ri-row.link { cursor: pointer; }
+  .ri-row.link:active { background: var(--bg-card-2); }
+  .ri-ic { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .ri-ic svg { width: 16px; height: 16px; }
+  .ri-main { flex: 1; min-width: 0; }
+  .ri-n { font-size: 12.5px; font-weight: 600; color: var(--text-1); display: flex; align-items: center; gap: 5px; }
+  .ri-d { font-size: 10px; color: var(--text-3); margin-top: 2px; line-height: 1.45; }
+  .ri-v { flex: none; text-align: right; font-family: var(--font-num); font-size: 15px; font-weight: 800; color: var(--success); }
+  .ri-v small { font-family: var(--font); font-size: 9px; font-weight: 500; color: var(--text-3); margin-left: 2px; }
+  .ri-v.cost { color: var(--text-1); }
+  .ri-v.cost small { color: var(--text-3); }
+  .ri-chev { flex: none; width: 14px; height: 14px; color: var(--text-4); }
+  .ri-flag { font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: var(--primary-soft); color: var(--primary-dim); }
+
+  /* ④ 支付顺序（时间轴） */
+  .ri-flow { background: var(--bg-card); border: 1px solid var(--card-border, var(--line)); border-radius: 15px; overflow: hidden; box-shadow: var(--shadow-xs); }
+  .ri-step { display: flex; gap: 10px; padding: 11px 13px; align-items: flex-start; }
+  .ri-step + .ri-step { border-top: 1px dashed var(--line-hairline); }
+  .ri-step.hit { background: var(--primary-soft); }
+  .ri-sn {
+    flex: none; width: 21px; height: 21px; border-radius: 50%; margin-top: 1px;
+    background: var(--bg-card-2); border: 1px solid var(--line);
+    font-family: var(--font-num); font-size: 11px; font-weight: 800; color: var(--text-2);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ri-step.hit .ri-sn { background: var(--primary); border-color: transparent; color: #fff; }
+  .ri-sbody { flex: 1; min-width: 0; }
+  .ri-sh { font-size: 12.5px; font-weight: 600; color: var(--text-1); display: flex; align-items: center; gap: 5px; }
+  .ri-sd { font-size: 10px; color: var(--text-3); margin-top: 3px; line-height: 1.55; }
+  .ri-sd b { color: var(--text-2); font-weight: 600; }
+  .ri-sv { flex: none; text-align: right; font-family: var(--font-num); font-size: 11.5px; font-weight: 700; color: var(--primary-dim); padding-top: 3px; }
+  .ri-sv.grey { color: var(--text-3); font-weight: 500; }
+
+  /* ⑤ 折扣卡 */
+  .ri-disc { display: flex; gap: 8px; margin-top: 8px; }
+  .ri-dcard { position: relative; flex: 1; padding: 10px 8px; border-radius: 12px; border: 1px solid var(--card-border, var(--line)); background: var(--bg-card); text-align: center; }
+  .ri-dcard.on { border-color: var(--accent-line); background: var(--primary-soft); }
+  .ri-dcard.on .ri-dn { color: var(--primary-dim); font-weight: 700; }
+  .ri-dcard.on .ri-dp { color: var(--primary-dim); font-weight: 600; }
+  .ri-dn { font-size: 9.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ri-dv { font-family: var(--font-num); font-size: 19px; font-weight: 800; color: var(--primary-dim); line-height: 1.2; margin-top: 2px; }
+  .ri-dv small { font-size: 10px; font-weight: 600; }
+  .ri-dp { font-size: 9px; color: var(--text-3); margin-top: 1px; }
+
+  /* ⑦ 数据表 / 算账 */
+  .ri-table { background: var(--bg-card); border: 1px solid var(--card-border, var(--line)); border-radius: 15px; overflow: hidden; box-shadow: var(--shadow-xs); }
+  .ri-tr { display: flex; align-items: center; padding: 11px 13px; border-bottom: 1px solid var(--line-hairline); }
+  .ri-tr:last-child { border-bottom: none; }
+  .ri-tr.head { background: var(--bg-alp); padding-top: 8px; padding-bottom: 8px; }
+  .ri-tr.head span { font-size: 9.5px; font-weight: 500; color: var(--text-3); }
+  .ri-tr.sub { background: var(--bg-alp); padding-top: 7px; padding-bottom: 7px; }
+  .ri-tr.sub span { font-size: 9.5px; font-weight: 600; color: var(--primary-dim); letter-spacing: .02em; }
+  .ri-c1 { flex: 1.35; min-width: 0; }
+  .ri-c2 { flex: 1; text-align: right; }
+  .ri-c3 { flex: 1.15; text-align: right; }
+  .ri-tr.head .ri-c3 { text-align: right; }
+  .ri-tier { font-size: 12px; font-weight: 600; color: var(--text-1); }
+  .ri-tier em { display: block; font-style: normal; font-size: 9px; font-weight: 500; color: var(--primary-dim); margin-top: 1px; }
+  .ri-num { font-family: var(--font-num); font-size: 12.5px; font-weight: 700; color: var(--text-1); }
+  .ri-num.grey { color: var(--text-2); font-weight: 500; }
+  .ri-note { margin-top: 8px; font-size: 10px; line-height: 1.6; color: var(--text-3); padding: 0 2px; }
+  .ri-note b { color: var(--text-2); font-weight: 600; }
+  .ri-note a { color: var(--primary-dim); text-decoration: none; font-weight: 600; }
+
+  /* ⑧ FAQ */
+  .ri-faq { background: var(--bg-card); border: 1px solid var(--card-border, var(--line)); border-radius: 15px; overflow: hidden; box-shadow: var(--shadow-xs); }
+  .ri-q { border-bottom: 1px solid var(--line-hairline); }
+  .ri-q:last-child { border-bottom: none; }
+  .ri-qh { display: flex; align-items: center; gap: 9px; padding: 13px 13px; cursor: pointer; }
+  .ri-qn { flex: 1; font-size: 12.5px; font-weight: 600; color: var(--text-1); }
+  .ri-qa { width: 16px; height: 16px; color: var(--text-3); transition: transform .25s var(--e-out); flex: none; }
+  .ri-q.open .ri-qa { transform: rotate(90deg); }
+  .ri-qb { max-height: 0; overflow: hidden; transition: max-height .3s var(--e-out); }
+  .ri-q.open .ri-qb { max-height: 520px; }
+  .ri-qb-in { padding: 0 13px 13px 13px; font-size: 11.5px; line-height: 1.78; color: var(--text-2); }
+  .ri-qb-in b { color: var(--text-1); }
+  .ri-qb-in a { color: var(--primary-dim); text-decoration: none; font-weight: 600; }
+
+  /* ⑨ 底部 CTA */
+  .ri-cta {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 60;
+    display: flex; gap: 9px; padding: 10px var(--page-pad) calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--bg-card); border-top: 1px solid var(--line);
+    box-shadow: 0 -8px 24px -18px rgba(0,0,0,.28);
+  }
+  .ri-cta .btn { flex: 1; height: 44px; font-size: 13.5px; border-radius: 11px; }
+  .ri-cta .ghost { flex: 0 0 42%; background: var(--bg-card); border: 1px solid var(--accent-line); color: var(--primary-dim); box-shadow: none; }
+
+  @media (max-width: 360px) {
+    .ri-hero-bal b { font-size: 26px; }
+    .ri-stat b { font-size: 15px; }
+    .ri-dv { font-size: 17px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ri-qb, .ri-qa { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="navbar">
+    <button class="nav-back" onclick="history.back()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="nav-title">积分规则</div>
+    <div class="nav-right"></div>
+  </div>
+
+  <div class="scroll ri-scroll">
+    <!-- ① 一句话 + 三个数 -->
+    <div class="ri-hero">
+      <div class="ri-orb"></div>
+      <div class="ri-hero-top">
+        <div>
+          <div class="ri-hero-t">积分是什么</div>
+          <div class="ri-hero-s">平台内的计价单位：<b>¥1 = 1 积分</b>，用于解锁供需详情。<br>若跳过积分直接付现金，同样按 <b>1 积分 = ¥<span id="ri-rate">1</span></b> 折算。</div>
+        </div>
+        <div class="ri-hero-bal">
+          <b id="ri-bal">0</b>
+          <span>当前积分</span>
+          <em id="ri-eq">≈ 可解锁 0 条</em>
+        </div>
+      </div>
+      <div class="ri-stats">
+        <div class="ri-stat"><b id="ri-cost">98</b><span>分 / 标准解锁价</span></div>
+        <div class="ri-stat"><b id="ri-ttl">365</b><span>天有效期</span></div>
+      </div>
+    </div>
+    <div class="ri-meta"><span>规则版本 v1.3</span><i></i><span id="ri-eff">2026-11-21 生效</span><i></i><span>调整提前 7 天公告</span></div>
+
+    <!-- ② 一次解锁，钱按这个顺序扣 -->
+    <div class="ri-sec">
+      <div class="ri-head">
+        <span class="ri-bar"></span>
+        <span class="ri-title">一次解锁，钱按这个顺序扣</span>
+        <span class="ri-hint">自上而下，命中即止</span>
+      </div>
+      <div class="ri-flow">
+        <div class="ri-step">
+          <span class="ri-sn">1</span>
+          <div class="ri-sbody">
+            <div class="ri-sh">年度会员 · 免费</div>
+            <div class="ri-sd">会员有效期内，积分类详情（供需 / 人才 / 招商）<b>直接开放</b>，既不扣积分，也不扣账户余额。</div>
+          </div>
+          <span class="ri-sv">0 分</span>
+        </div>
+        <div class="ri-step hit">
+          <span class="ri-sn">2</span>
+          <div class="ri-sbody">
+            <div class="ri-sh">积分抵扣</div>
+            <div class="ri-sd">按当前身份折扣扣减（<b>98 → 78 / 69</b> 分档），余额不足则不扣、不产生订单。</div>
+          </div>
+          <span class="ri-sv" id="ri-sv-credit">-<span id="ri-cost2">98</span> 分</span>
+        </div>
+        <div class="ri-step">
+          <span class="ri-sn">3</span>
+          <div class="ri-sbody">
+            <div class="ri-sh">积分不足 · 引导充值</div>
+            <div class="ri-sd">弹出 <b id="ri-pk-n">3</b> 档积分包（¥98 / ¥580 / ¥1,280），充值到账后回到上一步继续抵扣。</div>
+          </div>
+          <span class="ri-sv grey">充值后重试</span>
+        </div>
+      </div>
+      <div class="ri-note">顺序不可跳过，<b>一次解锁只走其中一环</b>；任一步失败都不会产生扣减，也不会留下订单记录。</div>
+    </div>
+
+    <!-- ③ 怎么赚 -->
+    <div class="ri-sec">
+      <div class="ri-head">
+        <span class="ri-bar"></span>
+        <span class="ri-title">怎么赚积分</span>
+        <span class="ri-hint" id="ri-earn-total">一次性任务合计 650 分</span>
+      </div>
+      <div class="ri-list" id="ri-earn"></div>
+      <div class="ri-note">一次性奖励每账号仅发放一次，到账即进入积分账户；签到按自然日计算，连签第 <b id="ri-streak-days">7</b> 天额外 +<b id="ri-streak-bonus">50</b> 分，断签重新累计。</div>
+    </div>
+
+    <!-- ④ 怎么用 -->
+    <div class="ri-sec">
+      <div class="ri-head">
+        <span class="ri-bar"></span>
+        <span class="ri-title">积分能买到什么</span>
+        <span class="ri-hint">已含我的身份折扣</span>
+      </div>
+      <div class="ri-list">
+        <div class="ri-row">
+          <span class="ri-ic" style="background:rgba(234,102,104,.10);color:var(--danger)"><svg class="ic"><use href="#i-eye"/></svg></span>
+          <div class="ri-main">
+            <div class="ri-n">解锁供需详情</div>
+            <div class="ri-d">材料 / 设备 / 劳务 / 运输 / 服务商，含联系人与报价</div>
+          </div>
+          <div class="ri-v cost"><span id="ri-c-material">98</span><small>分/条</small></div>
+        </div>
+        <div class="ri-row">
+          <span class="ri-ic" style="background:rgba(124,91,189,.12);color:var(--purple)"><svg class="ic"><use href="#i-briefcase"/></svg></span>
+          <div class="ri-main">
+            <div class="ri-n">建企买卖 / 收购意向</div>
+            <div class="ri-d">查看转让 / 收购需求方与意向信息、联系方式与尽调档案，解锁即完整查看，无额外费用</div>
+          </div>
+          <div class="ri-v cost"><span id="ri-c-trade">198</span><small>分/条</small></div>
+        </div>
+        <div class="ri-row">
+          <span class="ri-ic" style="background:rgba(176,138,60,.12);color:var(--primary-dim)"><svg class="ic"><use href="#i-flag"/></svg></span>
+          <div class="ri-main">
+            <div class="ri-n">资质招商分级</div>
+            <div class="ri-d">一级 <span id="ri-fr-t1">49</span> / 二级 <span id="ri-fr-t2">39</span> / 专业承包 <span id="ri-fr-t3">29</span> 分</div>
+          </div>
+          <div class="ri-v cost"><span id="ri-c-fr">29</span><small>分起</small></div>
+        </div>
+        <div class="ri-row">
+          <span class="ri-ic" style="background:rgba(43,107,79,.12);color:var(--success)"><svg class="ic"><use href="#i-users"/></svg></span>
+          <div class="ri-main">
+            <div class="ri-n">人才库联系</div>
+            <div class="ri-d">建造师 / 职称人员等证书人才</div>
+          </div>
+          <div class="ri-v cost"><span id="ri-c-talent">29</span><small>分/条</small></div>
+        </div>
+      </div>
+
+      <div class="ri-disc">
+        <div class="ri-dcard" id="ri-dc-construction"><div class="ri-dn">建筑企业</div><div class="ri-dv">8<small>折</small></div><div class="ri-dp" id="ri-dp-construction">每条 78 分</div></div>
+        <div class="ri-dcard" id="ri-dc-agency"><div class="ri-dn">服务商企业</div><div class="ri-dv">7<small>折</small></div><div class="ri-dp" id="ri-dp-agency">每条 69 分</div></div>
+        <div class="ri-dcard" id="ri-dc-annual"><div class="ri-dn">年度会员</div><div class="ri-dv">免费</div><div class="ri-dp" id="ri-dp-annual">积分类详情 0 分</div></div>
+      </div>
+      <div class="ri-note">折扣按<b>多身份取最优</b>自动生效，无需申请：建筑企业 8 折、服务商 7 折、个人合伙人 8 折；<b>年度会员 ¥999</b> 享全部详情免费解锁，其余积分类消费再享 5 折。会员到期后折扣即恢复原价，已解锁内容不受影响。</div>
+    </div>
+
+    <!-- ⑤ 算三笔账 -->
+    <div class="ri-sec">
+      <div class="ri-head">
+        <span class="ri-bar"></span>
+        <span class="ri-title">算三笔账</span>
+        <span class="ri-hint">以解锁 12 条为例</span>
+      </div>
+      <div class="ri-table">
+        <div class="ri-tr head"><span class="ri-c1">身份</span><span class="ri-c3">实付积分</span></div>
+        <div class="ri-tr">
+          <div class="ri-c1"><div class="ri-tier">实名用户 · 原价<em>98 分 / 条</em></div></div>
+          <div class="ri-c3"><span class="ri-num" id="ri-case1">1,176 分</span><br><span class="ri-num grey" style="font-size:10px" id="ri-case1-sub">12 条 × 98</span></div>
+        </div>
+        <div class="ri-tr">
+          <div class="ri-c1"><div class="ri-tier">建筑企业 · 8 折<em id="ri-case2-unit">78 分 / 条</em></div></div>
+          <div class="ri-c3"><span class="ri-num" id="ri-case2">936 分</span><br><span class="ri-num grey" style="font-size:10px" id="ri-case2-sub">12 条 × 78</span></div>
+        </div>
+        <div class="ri-tr">
+          <div class="ri-c1"><div class="ri-tier">年度会员 · ¥999 / 年<em>积分类详情免费</em></div></div>
+          <div class="ri-c3"><span class="ri-num" style="color:var(--success)">0 分</span><br><span class="ri-num grey" style="font-size:10px">积分类详情免费</span></div>
+        </div>
+      </div>
+      <div class="ri-note">按 8 折价 <b>78 分 / 条</b> 计，一年解锁约 <b id="ri-mb-break">13</b> 条即可抵回 ¥999 年费；月度稳定解锁 2 条以上，会员更划算。</div>
+    </div>
+
+    <!-- ⑥ 充值档位 -->
+    <div class="ri-sec">
+      <div class="ri-head">
+        <span class="ri-bar"></span>
+        <span class="ri-title">充值档位</span>
+        <span class="ri-hint">按面值让价，预付越多越省</span>
+      </div>
+      <div class="ri-table">
+        <div class="ri-tr head"><span class="ri-c1">档位</span><span class="ri-c2">实付</span><span class="ri-c3">到账 · 单价</span></div>
+        <div id="ri-tiers"></div>
+      </div>
+      <div class="ri-table" style="margin-top:8px">
+        <div class="ri-tr sub"><span>批量充值折扣 · 仅限现金充值积分（单笔满档即享）</span></div>
+        <div class="ri-tr head"><span class="ri-c1">单笔满</span><span class="ri-c2">折扣</span><span class="ri-c3">到账 · 约付</span></div>
+        <div id="ri-batch"></div>
+      </div>
+      <div class="ri-note">积分到账后 <b>365 天</b>内有效，按入账批次分别计时，过期自动清零。单笔满 <b>10,000 分</b> 的企业采购可申请框架协议与开票；充值订单支持在「发票」页申请电子发票。<a href="credits.html">去充值 ›</a></div>
+    </div>
+
+    <!-- ⑦ 查账与对账 -->
+    <div class="ri-sec">
+      <div class="ri-head">
+        <span class="ri-bar"></span>
+        <span class="ri-title">去哪儿查账</span>
+        <span class="ri-hint">三处对得上，账就没错</span>
+      </div>
+      <div class="ri-list">
+        <div class="ri-row link" onclick="location.href='credits-logs.html'">
+          <span class="ri-ic" style="background:rgba(176,138,60,.12);color:var(--primary-dim)"><svg class="ic"><use href="#i-doc"/></svg></span>
+          <div class="ri-main">
+            <div class="ri-n">积分明细</div>
+            <div class="ri-d">每笔充值、奖励、消耗、到期清零的流水与余额</div>
+          </div>
+          <svg class="ic ri-chev"><use href="#i-chev-r"/></svg>
+        </div>
+        <div class="ri-row link" onclick="location.href='../order/index.html'">
+          <span class="ri-ic" style="background:rgba(43,107,79,.12);color:var(--success)"><svg class="ic"><use href="#i-box"/></svg></span>
+          <div class="ri-main">
+            <div class="ri-n">我的订单</div>
+            <div class="ri-d">每次解锁的支付方式（积分 / 会员 / 余额 / 现金）与退款</div>
+          </div>
+          <svg class="ic ri-chev"><use href="#i-chev-r"/></svg>
+        </div>
+        <div class="ri-row link" onclick="location.href='../profile/index.html'">
+          <span class="ri-ic" style="background:rgba(124,91,189,.12);color:var(--purple)"><svg class="ic"><use href="#i-award"/></svg></span>
+          <div class="ri-main">
+            <div class="ri-n">我的权益</div>
+            <div class="ri-d">会员状态、省代权益与当前解锁折扣</div>
+          </div>
+          <svg class="ic ri-chev"><use href="#i-chev-r"/></svg>
+        </div>
+      </div>
+      <div class="ri-note">明细与订单金额不一致时，先看订单里的<b>支付方式</b>；仍有疑问可联系在线客服核实。</div>
+    </div>
+
+    <!-- ⑧ 常见问题 -->
+    <div class="ri-sec">
+      <div class="ri-head">
+        <span class="ri-bar"></span>
+        <span class="ri-title">条款与常见问题</span>
+      </div>
+      <div class="ri-faq" id="ri-faq">
+        <div class="ri-q open">
+          <div class="ri-qh"><span class="ri-qn">积分有效期与到期提醒</span><svg class="ic ri-qa"><use href="#i-chev-r"/></svg></div>
+          <div class="ri-qb"><div class="ri-qb-in">积分自<b>获得之日</b>起 <b id="ri-ttl2">365</b> 天有效，按入账批次分别计时，到期自动清零。到期前 30 天，积分页会提示即将到期的数量；明细里 90 天内到期的记录会标注具体日期。已过期部分不可恢复。</div></div>
+        </div>
+        <div class="ri-q">
+          <div class="ri-qh"><span class="ri-qn">积分和账户余额有什么区别</span><svg class="ic ri-qa"><use href="#i-chev-r"/></svg></div>
+          <div class="ri-qb"><div class="ri-qb-in"><b>积分</b>是平台内计价单位，只能用于解锁和兑换，不可提现；<b>账户余额</b>是现金账户，可用于支付、可提现、可原路退回。两者不互通，也不能互相转换。</div></div>
+        </div>
+        <div class="ri-q">
+          <div class="ri-qh"><span class="ri-qn">解锁后不想要了，积分退吗</span><svg class="ic ri-qa"><use href="#i-chev-r"/></svg></div>
+          <div class="ri-qb"><div class="ri-qb-in"><b>积分解锁的订单退回积分账户</b>，现金订单原路退回。但联系信息一经解锁原则上不退，仅信息不实、主管部门要求等特殊情况经核实后可退；退回的积分<b>保留原有效期</b>，不重新计时。</div></div>
+        </div>
+        <div class="ri-q">
+          <div class="ri-qh"><span class="ri-qn">能提现、能转让吗</span><svg class="ic ri-qa"><use href="#i-chev-r"/></svg></div>
+          <div class="ri-qb"><div class="ri-qb-in">不能。积分是平台虚拟权益，<b>不可提现、不可转让、不可兑换现金</b>，也不抵扣入驻费、认证费与订阅费，仅限在工程链平台内使用。</div></div>
+        </div>
+        <div class="ri-q">
+          <div class="ri-qh"><span class="ri-qn">充值后能退款吗</span><svg class="ic ri-qa"><use href="#i-chev-r"/></svg></div>
+          <div class="ri-qb"><div class="ri-qb-in">积分一经充值到账即生效，<b>不支持退款</b>，已消耗与已过期部分同样不退。仅重复扣款、支付故障等平台原因，经核实后按原支付路径全额退回。</div></div>
+        </div>
+        <div class="ri-q">
+          <div class="ri-qh"><span class="ri-qn">会员到期后会怎样</span><svg class="ic ri-qa"><use href="#i-chev-r"/></svg></div>
+          <div class="ri-qb"><div class="ri-qb-in">会员到期后，5 折与免费解锁权益停止，按当前身份折扣计价（建筑企业 8 折 / 服务商 7 折 / 无身份原价），<b>已解锁的信息不受影响</b>。到期前 30 天会提醒续费。</div></div>
+        </div>
+        <div class="ri-q">
+          <div class="ri-qh"><span class="ri-qn">充值的积分和奖励的积分有区别吗</span><svg class="ic ri-qa"><use href="#i-chev-r"/></svg></div>
+          <div class="ri-qb"><div class="ri-qb-in">没有区别。<b>两者合并使用、有效期相同</b>，解锁时统一从积分账户扣减；奖励积分同样是平台成本，违规获取会被清零。</div></div>
+        </div>
+        <div class="ri-q">
+          <div class="ri-qh"><span class="ri-qn">哪些行为会被判违规</span><svg class="ic ri-qa"><use href="#i-chev-r"/></svg></div>
+          <div class="ri-qb"><div class="ri-qb-in">刷量、虚假注册、批量套取奖励等作弊方式获取的积分将被<b>清零</b>，情节严重者封禁账号并冻结相关权益。</div></div>
+        </div>
+        <div class="ri-q">
+          <div class="ri-qh"><span class="ri-qn">规则会突然变吗</span><svg class="ic ri-qa"><use href="#i-chev-r"/></svg></div>
+          <div class="ri-qb"><div class="ri-qb-in">规则调整会<b>提前 7 天公告</b>，并在本页顶部标注版本与生效日期；价格与规则类调整不影响已到账积分的有效期与使用方式。</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ri-cta">
+    <button class="btn btn-primary" onclick="location.href='credits.html'">充值积分</button>
+    <button class="btn ghost" onclick="location.href='credits-earn.html'">免费赚积分</button>
+  </div>
+</div>
+
+<script src="../../js/data.js?v=20261128c"></script>
+<script src="../../js/common.js?v=20261129a"></script>
+<script src="../../js/stores.js?v=20261128d"></script>
+<script src="../../js/databus.js?v=20261127"></script>
+<script>
+(function(){
+  window.__ROOT__ = '../../';
+  var CFG  = (MOCK.business && MOCK.business.credits) || {};
+  var RW   = CFG.rewards || {};
+  var CONS = CFG.consume || {};
+  var packs = (CFG.packages && CFG.packages.length) ? CFG.packages : [];
+
+  function fmt(n){ return (Number(n) || 0).toLocaleString('zh-CN'); }
+  function $(id){ return document.getElementById(id); }
+  function set(id, v){ var el = $(id); if (el) el.textContent = v; }
+  function discountRate(){ try { return window.creditDiscount ? creditDiscount() : 1; } catch(e){ return 1; } }
+  var base = Number(CONS.material) || 98;
+  var cost = Math.max(1, Math.round(base * discountRate()));
+  var rateCny = Number(CFG.cnyToCreditRate) || 1;
+
+  var ttl = Number(CFG.ttlDays) || 365;
+  var loggedIn = false, bal = 0;
+  try { var s = UI.state.get(); loggedIn = !!(s && s.loggedIn); } catch(e){}
+  try { bal = loggedIn ? (CreditStore.read().balance || 0) : 0; } catch(e){}
+
+  /* ---- Hero ---- */
+  var rateTxt = (Math.round(rateCny) === rateCny) ? String(rateCny) : rateCny.toFixed(2);
+  set('ri-rate', rateTxt);
+  set('ri-bal', loggedIn ? fmt(bal) : '—');
+  set('ri-eq', loggedIn ? ('≈ 可解锁 ' + Math.floor(bal / cost) + ' 条 · 每条 ' + cost + ' 分') : '登录后查看');
+  set('ri-cost', base);
+  set('ri-cost2', cost);
+  set('ri-ttl', ttl);
+  set('ri-ttl2', ttl);
+  set('ri-eff', new Date().toISOString().slice(0,10).replace(/-/g,'.') + ' 生效');
+
+  /* ---- 消耗项 ---- */
+  set('ri-c-material', cost);
+  set('ri-c-trade', Math.round((Number(CONS.trade) || 198) * discountRate()));
+  var fr = CONS.franchise || {};
+  var frPrice = { t1: Number((fr.t1||{}).price) || 49, t2: Number((fr.t2||{}).price) || 39, t3: Number((fr.t3||{}).price) || 29 };
+  ['t1','t2','t3'].forEach(function(k){ set('ri-fr-' + k, Math.round(frPrice[k] * discountRate())); });
+  var frMin = Math.min(frPrice.t1, frPrice.t2, frPrice.t3);
+  set('ri-c-fr', Math.round(frMin * discountRate()));
+  set('ri-c-talent', Math.round((Number(CONS.talent) || 29) * discountRate()));
+
+  /* ---- 折扣卡：每档实付，按身份标当前 ---- */
+  var dcRates = [];
+  try {
+    var types = ((MOCK.business.membership || {}).types) || [];
+    types.forEach(function(t){ if (t.id === 'construction' || t.id === 'agency') dcRates.push({ id: t.id, r: Number(t.creditDiscount) || 1 }); });
+  } catch(e){}
+  if (!dcRates.length) dcRates = [{ id:'construction', r:0.8 }, { id:'agency', r:0.7 }];
+  dcRates.forEach(function(d){
+    var el = $('ri-dp-' + d.id);
+    if (el) el.textContent = '每条 ' + Math.round(base * d.r) + ' 分';
+    var dv = $('ri-dc-' + d.id);
+    if (dv) { var big = dv.querySelector('.ri-dv'); if (big) big.innerHTML = (Math.round(d.r * 10)) + '<small>折</small>'; }
+  });
+  var annual = Number(((MOCK.business.membership || {}).membershipAnnual || {}).price) || 999;
+  var rateNow = discountRate();
+  try {
+    var active = window.MemberStore && MemberStore.isActive();
+    if (active) {
+      var dca = $('ri-dc-annual');
+      if (dca) {
+        dca.classList.add('on');
+        var dpa = dca.querySelector('.ri-dp'); if (dpa) dpa.textContent = '当前 · 积分类详情 0 分';
+      }
+    } else if (rateNow > 0 && rateNow < 1) {
+      var curId = rateNow <= 0.75 ? 'agency' : 'construction';
+      var dc = $('ri-dc-' + curId);
+      if (dc) {
+        dc.classList.add('on');
+        var dp = dc.querySelector('.ri-dp'); if (dp) dp.textContent = '当前 · ' + dp.textContent;
+      }
+    }
+  } catch(e){}
+
+  /* ---- 算账：以解锁 12 条为例 ---- */
+  var n = 12;
+  var c1 = n * base;
+  var u8 = Math.round(base * 0.8), c2 = n * u8;
+  set('ri-case1', fmt(c1) + ' 分');
+  set('ri-case1-sub', n + ' 条 × ' + base);
+  set('ri-case2-unit', u8 + ' 分 / 条');
+  set('ri-case2', fmt(c2) + ' 分');
+  set('ri-case2-sub', n + ' 条 × ' + u8);
+  set('ri-mb-break', Math.ceil(annual / (u8 || 78)));
+
+  /* ---- 怎么赚 ---- */
+  var claimedReg = false;
+  try { claimedReg = CreditStore.claimed('register'); } catch(e){}
+  var earn = [
+    { icon:'star',   tint:'rgba(176,138,60,.12)', color:'var(--primary-dim)',
+      name:'注册礼', desc:'完成注册自动发放，每个账号一次', amt: Number(RW.register !== undefined ? RW.register : 50), flag: claimedReg ? '已发放' : '' },
+    { icon:'user',   tint:'rgba(43,107,79,.12)', color:'var(--success)',
+      name:'实名认证', desc:'身份证 + 人脸认证，完成后自动到账', amt: Number(RW.realname !== undefined ? RW.realname : 100),
+      href:'../profile/auth-personal.html', act:'去认证' },
+    { icon:'company', tint:'rgba(124,91,189,.12)', color:'var(--purple)',
+      name:'企业入驻', desc:'认证企业资料，开通经营权益', amt: Number(RW.entry !== undefined ? RW.entry : 500),
+      href:'../profile/entry.html', act:'去入驻' },
+    { icon:'clock',  tint:'rgba(176,138,60,.12)', color:'var(--primary-dim)',
+      name:'每日签到', desc:'每天一次，连签第 ' + (Number(RW.checkinStreakDays) || 7) + ' 天额外 +' + (Number(RW.checkinStreak) || 50) + ' 分', amt: Number(RW.checkin !== undefined ? RW.checkin : 10),
+      href:'credits-earn.html', act:'去签到', suffix:'/天' },
+    { icon:'users',  tint:'rgba(43,107,79,.12)', color:'var(--success)',
+      name:'邀请好友', desc:'好友注册时填写你的邀请码，成功后到账', amt: Number(RW.invite !== undefined ? RW.invite : 50),
+      href:'credits-earn.html', act:'去邀请', suffix:'/人' }
+  ];
+  var onceTotal = earn[0].amt + earn[1].amt + earn[2].amt;
+  set('ri-earn-total', '一次性任务合计 ' + fmt(onceTotal) + ' 分');
+  set('ri-streak-days', Number(RW.checkinStreakDays) || 7);
+  set('ri-streak-bonus', Number(RW.checkinStreak) || 50);
+  set('ri-pk-n', packs.length || 3);
+
+  $('ri-earn').innerHTML = earn.map(function(e){
+    var clickable = !!e.href;
+    return '<div class="ri-row' + (clickable ? ' link' : '') + '"' + (clickable ? ' onclick="location.href=\'' + e.href + '\'"' : '') + '>' +
+      '<span class="ri-ic" style="background:' + e.tint + ';color:' + e.color + '"><svg class="ic"><use href="#i-' + e.icon + '"/></svg></span>' +
+      '<div class="ri-main">' +
+        '<div class="ri-n">' + e.name + (e.flag ? '<span class="ri-flag">' + e.flag + '</span>' : '') + '</div>' +
+        '<div class="ri-d">' + e.desc + '</div>' +
+      '</div>' +
+      '<div class="ri-v">+' + fmt(e.amt) + '<small>分' + (e.suffix || '') + '</small></div>' +
+      (clickable ? '<svg class="ic ri-chev"><use href="#i-chev-r"/></svg>' : '') +
+    '</div>';
+  }).join('');
+
+  /* ---- 充值档位 ---- */
+  $('ri-tiers').innerHTML = packs.map(function(p, i){
+    var cr = Number(p.credits) || 0, pr = Number(p.price) || 0;
+    var unit = cr ? Math.round((pr / cr) * 100) / 100 : pr;
+    var off = Math.round((1 - unit) * 100);
+    return '<div class="ri-tr">' +
+      '<div class="ri-c1"><div class="ri-tier">' + fmt(cr) + ' 分档<em>约 ' + (Math.round((cr / (base || 98)) * 10) / 10) + ' 条解锁量 · ' + (off > 0 ? '单价省 ' + off + '%' : '按面值') + '</em></div></div>' +
+      '<div class="ri-c2"><span class="ri-num">¥' + fmt(pr) + '</span></div>' +
+      '<div class="ri-c3"><span class="ri-num">' + fmt(cr) + ' 分</span><br><span class="ri-num grey" style="font-size:10px">¥' + (unit ? unit.toFixed(2) : '1.00') + '/分</span></div>' +
+    '</div>';
+  }).join('');
+
+  /* ---- 批量充值阶梯 ---- */
+  var bd = (CFG.batchDiscount || {});
+  var tiers = (bd.tiers && bd.tiers.length) ? bd.tiers : [{ min:1000, discount:0.95 }, { min:5000, discount:0.9 }, { min:10000, discount:0.85 }];
+  $('ri-batch').innerHTML = tiers.map(function(t){
+    var offPct = Math.round((1 - Number(t.discount)) * 100);
+    var zhe = t.label || (Math.round(Number(t.discount) * 10) / 10) + ' 折';
+    var pay = Number(t.min) * Number(t.discount);
+    return '<div class="ri-tr">' +
+      '<div class="ri-c1"><div class="ri-tier">单笔满 ' + fmt(t.min) + ' 分<em>省 ' + offPct + '%</em></div></div>' +
+      '<div class="ri-c2"><span class="ri-num">' + zhe + '</span></div>' +
+      '<div class="ri-c3"><span class="ri-num">' + fmt(t.min) + ' 分</span><br><span class="ri-num grey" style="font-size:10px">约付 ¥' + fmt(Math.round(pay)) + '</span></div>' +
+    '</div>';
+  }).join('');
+
+  /* ---- FAQ 手风琴 ---- */
+  Array.prototype.forEach.call(document.querySelectorAll('#ri-faq .ri-qh'), function(h){
+    h.addEventListener('click', function(){
+      var q = h.parentElement;
+      var open = q.classList.contains('open');
+      Array.prototype.forEach.call(document.querySelectorAll('#ri-faq .ri-q'), function(x){ x.classList.remove('open'); });
+      if (!open) q.classList.add('open');
+    });
+  });
+})();
+</script>
+</body>
+</html>

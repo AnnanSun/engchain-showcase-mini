@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<script data-theme-fix="1">(function(){try{var t=localStorage.getItem('engchain-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+<script data-engchain-basefix="2">
+(function(){
+function rm(){var a=document.querySelectorAll('base');for(var i=0;i<a.length;i++){if(!a[i].dataset.ef){a[i].parentNode.removeChild(a[i]);}}}
+var p=location.pathname,m=/^(\/app\/[^/]+)/.exec(p),pf=m?m[1]:"";var dir="pages/wallet/";var base;
+if(pf){base=pf+"/"+dir;}else{var q=p.indexOf("?")>-1?p.slice(0,p.indexOf("?")):p;base=q.slice(0,q.lastIndexOf("/")+1);}
+rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","1");document.head.insertBefore(b,document.head.firstChild);
+})();
+</script><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>充值积分 · 工程链</title>
+<link rel="stylesheet" href="../../css/app.css?v=20261129a">
+<link rel="stylesheet" href="../../css/credits.css?v=2026112222">
+</head>
+<body>
+<div class="phone">
+  <div class="navbar">
+    <button class="nav-back" onclick="history.back()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="nav-title">充值积分</div>
+    <div class="nav-right"><a href="credits-rules.html" class="nav-text-btn">规则</a></div>
+  </div>
+
+  <div class="scroll cc-pane cc-pane--pay" id="pane-recharge">
+    <div class="cc-hero">
+      <div class="cc-hero-orb"></div>
+      <div class="cc-hero-top">
+        <div class="cc-hero-label">我的积分</div>
+        <div class="cc-hero-badge" id="hero-badge">—</div>
+      </div>
+      <div class="cc-hero-main">
+        <div class="cc-hero-num"><span id="hero-bal">0</span><small>分</small></div>
+        <div class="cc-hero-eq">
+          <div class="cc-hero-eq-num"><span id="hero-unlock">0</span><em>条</em></div>
+          <div class="cc-hero-eq-label" id="hero-unit">可解锁供需详情</div>
+        </div>
+      </div>
+      <div class="cc-hero-foot">
+        <span class="cc-hf"><svg class="ic"><use href="#i-clock"/></svg><b id="hero-ttl">365</b> 天有效</span>
+        <span class="cc-hf warn" id="hero-expire" style="display:none"><span class="cc-hf-sep" style="margin-right:6px"></span><svg class="ic"><use href="#i-alert"/></svg>即将到期 <b id="hero-expire-num">0</b> 分</span>
+      </div>
+    </div>
+
+    <div class="cc-head">
+      <span class="cc-head-bar"></span>
+      <span class="cc-head-t">选择充值档</span>
+      <span class="cc-head-h">越往后单价越低</span>
+    </div>
+    <div id="pack-list"></div>
+
+    <div class="cc-bulk" onclick="openKefu()">
+      <div class="cc-bulk-ic"><svg class="ic"><use href="#i-briefcase"/></svg></div>
+      <div class="cc-bulk-main">
+        <div class="cc-bulk-t">企业批量采购</div>
+        <div class="cc-bulk-s">单次 ≥ 10,000 分，可签框架、开票、对公结算</div>
+      </div>
+      <div class="cc-bulk-go">联系商务 ›</div>
+    </div>
+
+    <div class="cc-foot-link">
+      <a href="credits-earn.html">免费赚积分</a><i>·</i><a href="credits-logs.html">积分明细</a>
+    </div>
+  </div>
+
+  <div class="cc-paybar" id="paybar">
+    <div class="cc-pay-row">
+      <span class="cc-pay-label">支付方式</span>
+      <div class="cc-pay-chips" id="pm-list"></div>
+    </div>
+    <label class="cc-agree" id="agree">
+      <span class="pa-box"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+      <span>我已阅读并同意<a href="../agreement/user.html#credits">《积分充值协议》</a>，虚拟商品到账即生效、不支持退款</span>
+    </label>
+    <button class="btn btn-primary btn-block cc-cta" id="cta">立即充值</button>
+  </div>
+</div>
+
+<script src="../../js/data.js?v=20261128c"></script>
+<script src="../../js/common.js?v=20261129a"></script>
+<script src="../../js/stores.js?v=20261128d"></script>
+<script src="../../js/databus.js?v=20261127"></script>
+<script src="../../js/credits-core.js"></script>
+<script>
+(function(){
+window.__ROOT__='../../';
+
+/* 口径与工具统一取自 CC（js/credits-core.js），不在此重复定义 */
+var CFG=CC.CFG, RW=CC.RW, CONS=CC.CONS, packs=CC.packs,
+    BASE_UNLOCK=CC.BASE_UNLOCK, TTL_DAYS=CC.TTL_DAYS, BEST_I=CC.BEST_I, state=CC.state,
+    discountRate=CC.discountRate, unitCost=CC.unitCost, unlocksOf=CC.unlocksOf,
+    loggedIn=CC.loggedIn, banned=CC.banned,
+    fmt=CC.fmt, money=CC.money, pad2=CC.pad2, esc=CC.esc,
+    typeOf=CC.typeOf, TYPE_META=CC.TYPE_META;
+
+/* 旧链接兼容：credits.html#earn / #logs 已拆成独立页 */
+(function(){
+  var h = (location.hash || '').replace('#','');
+  if (h === 'earn' || h === 'logs') {
+    location.replace((h === 'earn' ? 'credits-earn.html' : 'credits-logs.html'));
+    return;
+  }
+  if (h === 'recharge') {
+    try { history.replaceState(null, '', location.pathname + (location.search || '')); } catch(e){}
+  }
+})();
+
+/* ═════════ ① 价值头 ═════════ */
+function renderHero(){
+  var c;
+  try { c = CreditStore.read(); } catch(e){ c = { balance:0, logs:[] }; }
+  var bal = loggedIn() ? (c.balance || 0) : 0;
+  var heroEl = document.getElementById('hero-bal');
+  heroEl.textContent = loggedIn() ? fmt(bal) : '—';
+  /* 积分为负（冲正/超支演示）时按警示红显示 */
+  heroEl.classList.toggle('val-neg', loggedIn() && Number(c.balance || 0) < 0);
+  document.getElementById('hero-unlock').textContent = fmt(unlocksOf(bal));
+  var uc = unitCost();
+  document.getElementById('hero-unit').textContent = '可解锁供需详情 · 每条 ' + uc + ' 分';
+
+  document.getElementById('hero-ttl').textContent = TTL_DAYS;
+
+  var exp = 0;
+  try { exp = CreditStore.expiringSoon ? CreditStore.expiringSoon(30) : 0; } catch(e){}
+  var expEl = document.getElementById('hero-expire');
+  if (exp > 0) { expEl.style.display = 'inline-flex'; document.getElementById('hero-expire-num').textContent = fmt(exp); }
+  else { expEl.style.display = 'none'; }
+
+  /* 折扣徽标：会员 > 入驻 > 引导 */
+  var badge = '入驻或开通会员，解锁更便宜';
+  try {
+    if (window.MemberStore && MemberStore.isActive()) {
+      badge = '年度会员<br>每条 ' + uc + ' 分（5 折）';
+    } else {
+      var en = EntryStore.read();
+      if (en && en.type && en.active) {
+        var t = MOCK.entryTypeById ? MOCK.entryTypeById(en.type) : null;
+        var d = discountRate();
+        badge = esc(t ? t.label : '入驻企业') + '<br>每条 ' + uc + ' 分（' + (Math.round(d * 100) / 10) + ' 折）';
+      }
+    }
+  } catch(e){}
+  document.getElementById('hero-badge').innerHTML = badge;
+}
+
+/* ═════════ ② 充值档 ═════════ */
+function renderPacks(){
+  var box = document.getElementById('pack-list');
+  box.innerHTML = packs.map(function(p, i){
+    var face = Number(p.credits) || 1;
+    var unit = (Number(p.price) / face);
+    var save = Math.max(face - Number(p.price), 0);
+    var on = i === state.sel;
+    var isBest = i === BEST_I;
+    return '<div class="tk' + (on ? ' on' : '') + '" data-i="' + i + '" role="radio" aria-checked="' + on + '" tabindex="0">' +
+      '<div class="tk-stub">' +
+        '<div class="tk-cr">' + fmt(face) + '<small>分</small></div>' +
+        (isBest ? '<div class="tk-tag">主推</div>' : '<div class="tk-tag" style="color:var(--text-4)">' + (i === 0 ? '先试一单' : '大额预付') + '</div>') +
+      '</div>' +
+      '<div class="tk-body">' +
+        '<div class="tk-price">¥' + fmt(p.price) + '<small>实付</small></div>' +
+        '<div class="tk-meta">¥' + (Math.round(unit * 100) / 100).toFixed(2) + '/分 · 可解锁 <b>' + unlocksOf(face) + '</b> 条</div>' +
+        (save > 0
+          ? '<div class="tk-save">较面值省 ¥' + fmt(save) + '（' + Math.round(save / face * 100) + '%）</div>'
+          : '<div class="tk-save flat">与面值持平，适合偶发需求</div>') +
+      '</div>' +
+      '<div class="tk-radio"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>' +
+    '</div>';
+  }).join('');
+
+  Array.prototype.forEach.call(box.querySelectorAll('.tk'), function(el){
+    el.addEventListener('click', function(){ selectPack(parseInt(el.getAttribute('data-i'), 10)); });
+  });
+}
+function selectPack(i){
+  if (!packs[i]) return;
+  state.sel = i;
+  renderPacks();
+  renderCTA();
+}
+
+/* ═════════ ③ 支付方式 ═════════ */
+var PAYS = [
+  { id:'balance', name:'余额', icon:'wallet', color:'var(--success)' },
+  { id:'wechat',  name:'微信', icon:'chat',   color:'#07C160' },
+  { id:'alipay',  name:'支付宝', icon:'card', color:'var(--blue)' }
+];
+function renderPay(){
+  var box = document.getElementById('pm-list');
+  var bal = 0;
+  try { bal = BalanceStore.available(); } catch(e){}
+  var price = order().price;
+  var balInsuf = bal < price;
+  /* 【V2.2】余额不足时默认落到微信支付，且余额选项置灰不可选 */
+  if (balInsuf && state.pay === 'balance') state.pay = 'wechat';
+  box.innerHTML = PAYS.map(function(p){
+    var off = (p.id === 'balance' && balInsuf) ? ' off' : '';
+    var label = p.name + (p.id === 'balance' ? (' ¥' + money(bal)) : '');
+    return '<button class="pm-i' + (state.pay === p.id ? ' on' : '') + off + '" data-p="' + p.id + '"' + (off ? ' aria-disabled="true"' : '') + '>' +
+      '<svg class="ic" style="color:' + p.color + '"><use href="#i-' + p.icon + '"/></svg>' + label + (off ? '<span class="pm-i-warn">不足</span>' : '') +
+    '</button>';
+  }).join('');
+  Array.prototype.forEach.call(box.querySelectorAll('.pm-i'), function(el){
+    el.addEventListener('click', function(){
+      if (el.classList.contains('off')) { UI.toast('可用余额不足，请改用其他支付方式', 'warn'); return; }
+      state.pay = el.getAttribute('data-p'); renderPay(); renderCTA();
+    });
+  });
+}
+
+/* ═════════ ④ 底栏 CTA ═════════ */
+function order(){ return packs[state.sel] || packs[0]; }
+function renderCTA(){
+  var btn = document.getElementById('cta');
+  if (!loggedIn()) {
+    btn.textContent = '登录后充值';
+    btn.dataset.act = 'login';
+    btn.style.opacity = '1';
+    return;
+  }
+  var o = order();
+  if (state.pay === 'balance') {
+    var avail = 0;
+    try { avail = BalanceStore.available(); } catch(e){}
+    if (avail < o.price) {
+      btn.textContent = '余额不足 · 改用微信支付';
+      btn.dataset.act = 'switch';
+      return;
+    }
+  }
+  btn.textContent = '支付 ¥' + fmt(o.price) + ' · 到账 ' + fmt(o.credits) + ' 分';
+  btn.dataset.act = 'pay';
+}
+
+document.getElementById('cta').addEventListener('click', function(){
+  var act = this.dataset.act;
+  if (act === 'login') { location.href = '../auth/login.html'; return; }
+  if (act === 'switch') { state.pay = 'wechat'; renderPay(); renderCTA(); UI.toast('已切换到微信支付', 'ok'); return; }
+  doPay();
+});
+
+/* 协议勾选 */
+(function(){
+  var r = document.getElementById('agree');
+  r.addEventListener('click', function(e){
+    if (e.target.tagName === 'A') return;
+    this.classList.toggle('on');
+  });
+})();
+
+/* ═════════ ⑤ 支付 ═════════ */
+function doPay(){
+  if (banned()) { UI.toast('账号已被封禁，无法充值', 'warn'); return; }
+  var row = document.getElementById('agree');
+  if (!row.classList.contains('on')) {
+    UI.dialog({
+      title: '先确认协议',
+      text: '充值积分属于虚拟商品，到账即生效、不支持退款。请阅读并同意<a href="../agreement/user.html#credits">《积分充值协议》</a>。',
+      ok: '同意并继续', cancel: '再看看',
+      onOk: function(){ row.classList.add('on'); doPay(); }
+    });
+    return;
+  }
+
+  var o = order();
+  var oid = (o.id || 'pack').toUpperCase() + '-' + Date.now();
+  var method = state.pay;
+  var srcName = method === 'balance' ? '余额支付' : (method === 'wechat' ? '微信支付' : '支付宝');
+
+  if (method === 'balance') {
+    if (BalanceStore.available() < o.price) { UI.toast('可用余额不足，请更换支付方式', 'warn'); return; }
+    var bs = BalanceStore.read();
+    bs.balance = Math.round((bs.balance - o.price) * 100) / 100;
+    bs.logs.unshift({ type:'buy_credits', amount:-o.price, method:'balance',
+      reason:'购买积分 · ' + fmt(o.credits) + ' 分', ts:Date.now(), status:'success' });
+    BalanceStore.write(bs);
+  } else {
+    var bs2 = BalanceStore.read();
+    bs2.logs.unshift({ type:'recharge_sim', amount:0, method:method,
+      reason:srcName + '（模拟）购买积分 · ' + fmt(o.credits) + ' 分', ts:Date.now(), status:'success', simulated:true });
+    BalanceStore.write(bs2);
+  }
+
+  CreditStore.add(o.credits, '购买 ' + fmt(o.credits) + ' 积分', {
+    type:'recharge', source:srcName, orderId:oid, status:'success'
+  });
+
+  showSuccess(o);
+  renderAll();
+}
+
+function showSuccess(o){
+  var after = 0;
+  try { after = CreditStore.read().balance || 0; } catch(e){}
+  var sh = UI.sheet();
+  sh.setText('充值成功');
+  sh.html(
+    '<div class="okw">' +
+      '<div class="ok-ring"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>' +
+      '<div class="ok-t">已到账 ' + fmt(o.credits) + ' 积分</div>' +
+      '<div class="ok-amt">' + fmt(after) + '<small>分</small></div>' +
+      '<div class="ok-d">现在可解锁 <b>' + unlocksOf(after) + '</b> 条供需详情<br>每条 ' + unitCost() + ' 分，可直接看到发布方联系方式</div>' +
+      '<div class="ok-note">充值积分与任务奖励合并使用，有效期 ' + TTL_DAYS + ' 天</div>' +
+      '<button class="btn btn-primary btn-block" onclick="UI.closeSheet();location.href=\'../supply/list.html\'">现在去解锁</button>' +
+      '<button class="ok-link" onclick="UI.closeSheet();location.href=\'credits-logs.html\'">查看积分明细</button>' +
+    '</div>'
+  ).show();
+  /* 内容不足一屏：去掉给吸底按钮预留的大段留白，避免正文与按钮之间出现空白断档 */
+  var bd = sh.body(); if (bd) bd.style.paddingBottom = '4px';
+}
+
+/* ═════════ ⑥ 汇总 ═════════ */
+function renderAll(){
+  renderHero();
+  renderPacks();
+  renderPay();
+  renderCTA();
+}
+
+renderAll();
+CC.onData(renderAll);
+CC.intro('.cc-hero,.cc-head,.tk');
+})();
+</script>
+</body>
+</html>

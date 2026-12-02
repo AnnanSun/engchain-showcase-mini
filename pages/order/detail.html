@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<script data-theme-fix="1">(function(){try{var t=localStorage.getItem('engchain-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+<script data-engchain-basefix="2">
+(function(){
+function rm(){var a=document.querySelectorAll('base');for(var i=0;i<a.length;i++){if(!a[i].dataset.ef){a[i].parentNode.removeChild(a[i]);}}}
+var p=location.pathname,m=/^(\/app\/[^/]+)/.exec(p),pf=m?m[1]:"";var dir="pages/order/";var base;
+if(pf){base=pf+"/"+dir;}else{var q=p.indexOf("?")>-1?p.slice(0,p.indexOf("?")):p;base=q.slice(0,q.lastIndexOf("/")+1);}
+rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","1");document.head.insertBefore(b,document.head.firstChild);
+})();
+</script><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>订单详情 · 工程链</title>
+<link rel="stylesheet" href="../../css/app.css?v=20261129a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M8%201.2%2013.2%203.3v4.1c0%203.1-2.2%205.5-5.2%206.4-3-.9-5.2-3.3-5.2-6.4V3.3L8%201.2Z%22%20stroke%3D%22%23B08A3C%22%20stroke-width%3D%221.3%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cellipse%20cx%3D%226.55%22%20cy%3D%228%22%20rx%3D%221.55%22%20ry%3D%221.05%22%20stroke%3D%22%23B08A3C%22%20stroke-width%3D%221.1%22%2F%3E%3Cellipse%20cx%3D%229.45%22%20cy%3D%228%22%20rx%3D%221.55%22%20ry%3D%221.05%22%20stroke%3D%22%23B08A3C%22%20stroke-width%3D%221.1%22%2F%3E%3C%2Fsvg%3E" />
+<link rel="stylesheet" href="../../css/state.css">
+<link rel="stylesheet" href="../../css/liquid-cta.css?v=20260928183624">
+<style>.es-cta{background:linear-gradient(180deg,var(--action),var(--action-deep));color:var(--on-action);box-shadow:var(--btn-lift);}.es-cta:active{transform:scale(.98);}</style>
+<style>
+/* ===== 企业口碑评价（v4.0） ===== */
+.rv-block{margin-top:18px;}
+.rv-card{padding:14px 16px;}
+.rv-status{display:flex;gap:10px;align-items:flex-start;}
+.rv-status-ic{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;}
+.rv-score{display:flex;align-items:center;gap:8px;}
+.rv-score .stars{color:var(--primary);display:flex;gap:2px;}
+.rv-meta{font-size:11px;color:var(--text-3);margin-top:8px;}
+.rv-dim{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line-hairline);}
+.rv-dim:last-of-type{border-bottom:none;}
+.rv-dim-label{flex:none;width:72px;font-size:13px;color:var(--text-1);font-weight:600;}
+.rv-stars{display:flex;gap:6px;}
+.rv-stars button{border:none;background:none;padding:2px;cursor:pointer;color:var(--text-4);transition:color var(--d-fast),transform var(--d-fast);}
+.rv-stars button svg{width:24px;height:24px;fill:currentColor;stroke:currentColor;}
+.rv-stars button.on{color:var(--primary);}
+.rv-stars button:active{transform:scale(.88);}
+.rv-tags{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;}
+.rv-tag{height:30px;padding:0 13px;border-radius:var(--r-full);border:1px solid var(--line);background:var(--bg-card-2);color:var(--text-2);font-size:12px;font-weight:600;cursor:pointer;transition:all var(--d-fast);}
+.rv-tag.active{background:var(--primary-soft);border-color:rgba(176,138,60,.45);color:var(--primary-dim);}
+.rv-textarea{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:var(--r-m);background:var(--bg);color:var(--text-1);font-size:13.5px;font-family:inherit;padding:11px 12px;outline:none;resize:none;line-height:1.65;}
+.rv-textarea:focus{border-color:var(--primary);box-shadow:var(--shadow-focus);}
+.rv-textarea::placeholder{color:var(--text-3);}
+
+/* ===== 订单快照完整查看弹窗（底部 sheet + iframe，全信息解锁、底部无按钮） ===== */
+.snap-mask { position: fixed; inset: 0; background: rgba(10,8,4,.5); opacity: 0; pointer-events: none; transition: opacity var(--d); z-index: 120; }
+.snap-mask.show { opacity: 1; pointer-events: auto; }
+.snap-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 121; background: var(--bg); border-radius: 20px 20px 0 0; height: 92vh; transform: translateY(102%); transition: transform var(--d) var(--e-out); display: flex; flex-direction: column; overflow: hidden; }
+.snap-sheet.show { transform: none; }
+.snap-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 10px; flex: none; }
+.snap-title { font-size: 15px; font-weight: 800; color: var(--text-1); }
+.snap-close { border: none; background: var(--bg-card-2); width: 28px; height: 28px; border-radius: 50%; font-size: 13px; color: var(--text-3); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.snap-body { flex: 1 1 0; min-height: 0; position: relative; }
+.snap-body iframe { width: 100%; height: 100%; border: none; display: block; background: var(--bg); }
+.snap-loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--text-3); font-size: 12px; }
+.snap-fallback { padding: 24px 20px; color: var(--text-2); }
+.is-dim { opacity: .55; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="navbar">
+    <button class="nav-back" onclick="if(history.length>1){history.back()}else{location.href='index.html'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="nav-title">订单详情</div>
+    <div class="nav-right"></div>
+  </div>
+
+  <div class="scroll" style="padding-top:8px;padding-bottom:90px;">
+    <div id="detail-content"></div>
+  </div>
+
+  <div class="fixed-cta" id="cta-bar" style="display:none;" data-lg-cta="bar">
+    <div id="cta-buttons" style="display:flex;gap:8px;"></div>
+  </div>
+</div>
+
+<!-- 订单快照完整查看弹窗 -->
+<div class="snap-mask" id="snap-mask" onclick="closeSnapshotSheet()"></div>
+<div class="snap-sheet" id="snap-sheet">
+  <div class="snap-head">
+    <span class="snap-title">订单快照</span>
+    <button class="snap-close" onclick="closeSnapshotSheet()" aria-label="关闭"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="snap-body" id="snap-body"></div>
+</div>
+
+<script src="../../js/data.js?v=20261128c"></script>
+<script src="../../js/common.js?v=20261129a"></script>
+<script src="../../js/stores.js?v=20261128d"></script>
+<script src="../../js/pay-panel.js?v=20261126e"></script>
+<script src="../../js/pay-promo.js?v=20261126d"></script>
+<script src="../../js/databus.js?v=20261127"></script>
+<script>
+window.__ROOT__='../../';
+
+var STATUS_MAP = {
+  active: { label: '服务中', cls: 'tag-gold', desc: '权益有效期内，可查看完整信息与联系方式' },
+  expired: { label: '已过期', cls: 'tag-gray', desc: '权益已过期，快照不再支持查看' },
+  terminated: { label: '已终止', cls: 'tag-gray', desc: '订单已终止，快照不再支持查看' },
+  pending: { label: '待支付', cls: 'tag-primary', desc: '等待支付确认' },
+  draft: { label: '待支付', cls: 'tag-primary', desc: '订单草稿，等待支付' },
+  serving: { label: '服务中', cls: 'tag-warning', desc: '服务进行中' },
+  await_accept: { label: '进行中', cls: 'tag-gold', desc: '服务进行中' },
+  await_confirm: { label: '进行中', cls: 'tag-gold', desc: '服务进行中' },
+  settled: { label: '已完成', cls: 'tag-success', desc: '订单已完成' },
+  cancelled: { label: '已取消', cls: 'tag-gray', desc: '订单已取消' },
+  refunded: { label: '已退款', cls: 'tag-gray', desc: '订单已退款' },
+  partial_refund: { label: '部分退款', cls: 'tag-gray', desc: '订单已部分退款' },
+  escrowed: { label: '已托管', cls: 'tag-primary', desc: '资金由平台托管中' },
+  disputed: { label: '纠纷中', cls: 'tag-danger', desc: '订单存在争议，平台介入处理' }
+};
+var TYPE_MAP = { supply: '供方承接', need: '需求匹配', agency: '服务商撮合', transfer: '建企买卖', qual: '资质招商', unlock: '信息解锁' };
+
+function getOrderId() {
+  var m = /[?&]id=([^&]+)/.exec(location.search);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
+/* ---- 直接读写订单（用于 refunded 等 orderTransition 不支持的状态） ---- */
+function loadOrdersRaw() {
+  try { return JSON.parse(localStorage.getItem('engchain-orders') || '[]'); } catch (e) { return []; }
+}
+function saveOrdersRaw(a) { try { localStorage.setItem('engchain-orders', JSON.stringify(a)); } catch (e) {} }
+function patchOrder(id, patch) {
+  var a = loadOrdersRaw(), i;
+  for (i = 0; i < a.length; i++) if (a[i].id === id) {
+    for (var k in patch) if (patch.hasOwnProperty(k)) a[i][k] = patch[k];
+    a[i].updatedAt = Date.now();
+    saveOrdersRaw(a);
+    window.dispatchEvent(new CustomEvent('engchain:orders', { detail: { id: id, status: a[i].status } }));
+    return a[i];
+  }
+  return null;
+}
+
+/* ---- 工具：电话打码 / 时间格式化 ---- */
+function maskPhone(p) { p = String(p || ''); if (p.length >= 7) return p.slice(0, 3) + '****' + p.slice(-4); return p ? '****' : ''; }
+function fmtTs(ts) {
+  if (!ts) return '';
+  try {
+    var d = (typeof ts === 'number') ? new Date(ts) : new Date(String(ts).replace(/-/g, '/'));
+    return isNaN(d.getTime()) ? String(ts) : d.toLocaleString('zh-CN');
+  } catch (e) { return String(ts); }
+}
+
+/* ---- 操作按钮渲染 ---- */
+function renderActions(o) {
+  var box = document.getElementById('cta-buttons');
+  /* demo 仅信息解锁订单：撮合类交易订单不提供支付 / 取消 / 退款 / 验收 / 复购等履约操作，
+     底部固定操作区整体隐藏；客服走右上角 icon，售后/申诉走订单列表页底部入口。 */
+  box.innerHTML = '';
+  document.getElementById('cta-bar').style.display = 'none';
+}
+
+function handleAction(o, action) {
+  if (action === 'back') {
+    if (history.length > 1) history.back(); else { location.href = 'index.html'; }
+    return;
+  }
+  if (action === 'view') {
+    /* 前往查看供需详情（携带 typeKey，缺失则省略） */
+    var vtk = o.typeKey || o.supplyType || o.relatedTypeKey || '';
+    location.href = '../supply/detail.html?id=' + (o.supplyId || o.id) + (vtk ? '&typeKey=' + encodeURIComponent(vtk) : '');
+  }
+}
+
+/* 客服入口：全站统一联系客服弹窗（js/common.js?v=20261126 openKefu，含热线/企业微信二维码/复制链接） */
+function showKefu() {
+  if (window.openKefu) window.openKefu();
+}
+
+/* 无订单/失效订单：S0 .st-error（非法 id / 已删除）+ 返回订单列表 CTA */
+function orderEmptyHtml(title, desc) {
+  return '<div class="st-error"><div class="st-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:24px;height:24px;"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></div>' +
+    '<div class="st-title">' + title + '</div><div class="st-desc">' + desc + '</div>' +
+    '<div class="st-actions"><a href="index.html" class="btn es-cta es-action">返回订单列表</a></div></div>';
+}
+
+/* 购买记录（type='unlock'）：信息解锁不涉及对手方、验收与结算流程，
+   独立精简视图——金额 / 快照 / 支付通道 / 评价；三态：服务中 / 已过期 / 已终止。 */
+function renderUnlock(o) {
+  var box = document.getElementById('detail-content');
+  var cta = document.getElementById('cta-bar');
+  var state = (window.DataBus && DataBus.unlockOrderState) ? DataBus.unlockOrderState(o) : 'active';
+  var st = STATUS_MAP[state] || STATUS_MAP.active;
+  var isCredit = (o.payMethod === 'credit' && o.credits > 0);
+  var amt = isCredit ? (o.credits + ' 积分') : (o.amount ? UI.money(o.amount) : '免费');
+  var title = o.srcTitle || String(o.title || '').replace(/^解锁 · /, '');
+  var viewable = (state === 'active');
+  var dimCls = viewable ? '' : ' is-dim';
+
+  var snapshotCard =
+    '<div class="section-title" style="margin-top:18px;"><div class="st-left">订单快照</div></div>' +
+    '<div class="card' + dimCls + '" style="padding:0;overflow:hidden;' + (viewable ? 'cursor:pointer;' : '') + '"' +
+      (viewable ? ' onclick="openSnapshotSheet(\'' + UI.esc(o.id) + '\')"' : '') + '>' +
+      '<div style="padding:14px 16px;border-bottom:1px solid var(--line);">' +
+        '<div class="fb-between" style="gap:10px;">' +
+          '<div class="fw-600 fs-14" style="margin-bottom:6px;flex:1;min-width:0;">' + title + '</div>' +
+          (viewable ? '<span class="link-green fs-12" style="flex:none;">查看完整快照 ›</span>' : '<span class="text-4 fs-11" style="flex:none;">不可查看</span>') +
+        '</div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+          '<span class="tag tag-gold">信息解锁</span>' +
+          (o.location ? '<span class="tag tag-gray"><svg class="ic" style="width:10px;height:10px;vertical-align:-1px;"><use href="#i-pin"/></svg> ' + o.location + '</span>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div style="padding:12px 16px;display:flex;align-items:center;gap:10px;">' +
+        '<svg class="ic" style="width:18px;height:18px;color:var(--text-3);flex:none;"><use href="#i-user"/></svg>' +
+        '<div style="flex:1;min-width:0;">' +
+          '<div class="fw-600 fs-13">' + (o.counterparty || '平台') + '</div>' +
+          '<div class="text-3 fs-11" style="margin-top:2px;">信息提供方</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+  box.innerHTML =
+    '<div class="card" style="text-align:center;">' +
+      '<div style="font-size:12px;color:var(--text-2);">' + (isCredit ? '消耗积分' : '实付金额') + '</div>' +
+      '<div class="mono fw-700" style="font-size:32px;margin:10px 0 8px;">' + amt + '</div>' +
+      '<span class="tag ' + st.cls + '">' + st.label + '</span>' +
+      '<div class="text-3 fs-11" style="margin-top:10px;">' + st.desc + '</div>' +
+    '</div>' +
+    snapshotCard +
+    '<div class="section-title" style="margin-top:18px;"><div class="st-left">订单信息</div></div>' +
+    '<div class="group">' +
+      '<div class="row"><span class="label text-2">订单编号</span><span class="value mono">' + o.id + '</span></div>' +
+      '<div class="row"><span class="label text-2">创建时间</span><span class="value">' + fmtTs(o.paidAt || o.createdAt || o.ts) + '</span></div>' +
+      '<div class="row"><span class="label text-2">订单类型</span><span class="value">信息解锁</span></div>' +
+    '</div>' +
+    '<div class="section-title" style="margin-top:18px;"><div class="st-left">费用明细</div></div>' +
+    '<div class="group">' +
+      '<div class="row"><span class="label text-2">支付方式</span><span class="value">' + (o.payLabel || '—') + '</span></div>' +
+      '<div class="fb-between" style="padding:14px 16px;border-top:1px solid var(--line);"><span class="fw-600">' + (isCredit ? '消耗积分' : '实付金额') + '</span><span class="mono fw-700">' + amt + '</span></div>' +
+    '</div>' +
+    rvReviewBlock(o) +
+    '<div class="text-3" style="margin:14px 14px 0;font-size:11px;line-height:1.7;">信息解锁购买的是查看权限，不构成交易订单，无验收与结算流程。</div>';
+
+  /* 底部按钮：仅「服务中且尚未评价」时保留一个主按钮「去评价」；
+     快照入口在「订单快照」栏目内，客服走右上角 icon，退款入口在订单列表页底部。 */
+  var bar = document.getElementById('cta-buttons');
+  var existRec = window.ReviewStore ? ReviewStore.byOrderId(o.id) : null;
+  var canReview = rvEligible(o) && !existRec;
+  if (canReview) {
+    cta.style.display = 'block';
+    bar.innerHTML = '<button class="btn btn-primary" style="flex:1;" id="cta-review">去评价</button>';
+    var rvBtn = document.getElementById('cta-review');
+    if (rvBtn) rvBtn.addEventListener('click', function () { openReviewSheet(o.id); });
+  } else {
+    cta.style.display = 'none';
+    bar.innerHTML = '';
+  }
+}
+
+/* ---- 订单快照完整查看弹窗：iframe 复用供需详情渲染；全信息解锁；底部无操作按钮 ---- */
+function findOrderRaw(id) {
+  var orders = [];
+  try { orders = (window.DataBus && DataBus.orders) ? DataBus.orders() : loadOrdersRaw(); } catch (e) { orders = loadOrdersRaw(); }
+  for (var i = 0; i < orders.length; i++) if (orders[i].id === id) return orders[i];
+  return null;
+}
+window.openSnapshotSheet = function (orderId) {
+  var o = findOrderRaw(orderId);
+  if (!o) { UI.toast('订单不存在', 'err'); return; }
+  var state = (window.DataBus && DataBus.unlockOrderState) ? DataBus.unlockOrderState(o) : 'active';
+  if (state !== 'active') {
+    UI.toast(state === 'expired' ? '已过期，快照不可查看' : '订单已终止，快照不可查看', 'warn');
+    return;
+  }
+  var body = document.getElementById('snap-body');
+  var mask = document.getElementById('snap-mask'), sheet = document.getElementById('snap-sheet');
+  var sid = o.supplyId || '';
+  var rec = null;
+  if (sid && window.DataBus && DataBus.getRecord) { try { rec = DataBus.getRecord(sid); } catch (eR) { rec = null; } }
+
+  if (!sid || !rec) {
+    /* 原信息已下架 / 查无记录：展示订单留存字段兜底，不白屏 */
+    var isCredit = (o.payMethod === 'credit' && o.credits > 0);
+    body.innerHTML =
+      '<div class="snap-fallback">' +
+        '<div class="text-3 fs-11" style="margin-bottom:12px;">原信息已下架，以下为订单留存快照</div>' +
+        '<div class="fw-600 fs-15" style="line-height:1.4;">' + UI.esc(o.srcTitle || o.title || '供需信息') + '</div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">' +
+          '<span class="tag tag-gold">信息解锁</span>' +
+          (o.location ? '<span class="tag tag-gray">' + UI.esc(o.location) + '</span>' : '') +
+        '</div>' +
+        '<div class="group" style="margin-top:16px;">' +
+          '<div class="row"><span class="label text-2">信息提供方</span><span class="value">' + UI.esc(o.counterparty || '平台') + '</span></div>' +
+          '<div class="row"><span class="label text-2">支付方式</span><span class="value">' + UI.esc(o.payLabel || '—') + '</span></div>' +
+          '<div class="row"><span class="label text-2">' + (isCredit ? '消耗积分' : '实付金额') + '</span><span class="value mono">' + (isCredit ? (o.credits + ' 积分') : (o.amount ? UI.money(o.amount) : '免费')) + '</span></div>' +
+          '<div class="row"><span class="label text-2">创建时间</span><span class="value">' + fmtTs(o.paidAt || o.createdAt || o.ts) + '</span></div>' +
+        '</div>' +
+      '</div>';
+  } else {
+    var url = '../supply/detail.html?id=' + encodeURIComponent(sid) + '&inline=1&forceUnlock=1';
+    body.innerHTML =
+      '<div class="snap-loading" id="snap-loading"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" style="animation:spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.2-8.56"/></svg><span>快照加载中…</span></div>' +
+      '<iframe id="snap-iframe" src="' + url + '" onload="var l=document.getElementById(\'snap-loading\');if(l)l.style.display=\'none\';"></iframe>';
+  }
+  mask.classList.add('show');
+  sheet.classList.add('show');
+  document.body.style.overflow = 'hidden';
+};
+window.closeSnapshotSheet = function () {
+  var mask = document.getElementById('snap-mask'), sheet = document.getElementById('snap-sheet'), body = document.getElementById('snap-body');
+  if (mask) mask.classList.remove('show');
+  if (sheet) sheet.classList.remove('show');
+  document.body.style.overflow = '';
+  setTimeout(function () {
+    var f = document.getElementById('snap-iframe');
+    if (f) f.src = '';
+    if (body) body.innerHTML = '';
+  }, 300);
+};
+
+/* ================= 企业口碑评价（v4.0） ================= */
+/* 评价资格：服务中（active）信息解锁单可评；已过期 / 已终止不可评 */
+function rvEligible(o) {
+  if (!o || o.type !== 'unlock') return false;
+  var state = (window.DataBus && DataBus.unlockOrderState) ? DataBus.unlockOrderState(o) : o.status;
+  return state === 'active';
+}
+function rvCurrentUser() { try { return (window.DataBus && DataBus.current) ? DataBus.current() : {}; } catch (e) { return {}; } }
+
+function rvStarIcons(score, size) {
+  var s = Number(score) || 0, h = size || 15, out = '';
+  for (var i = 1; i <= 5; i++) {
+    out += '<svg viewBox="0 0 24 24" width="' + h + '" height="' + h + '" style="opacity:' + (i <= Math.round(s) ? '1' : '.25') + ';fill:currentColor;"><path d="M12 2.5l2.9 5.9 6.5.95-4.7 4.58 1.1 6.47L12 17.3l-5.8 3.05 1.1-6.47L2.6 9.35l6.5-.95z"/></svg>';
+  }
+  return out;
+}
+
+/* 订单详情页评价块：未评价且合格 → 入口；已有 → 本人只读展示。
+   可见性：approved/pending 仅提交本人可见；rejected 前台一律不展示，不反馈审核过程与结果。 */
+function rvReviewBlock(o) {
+  if (!window.ReviewStore) return '';
+  var rec = ReviewStore.byOrderId(o.id);
+  if (!rec) {
+    if (!rvEligible(o)) return '';
+    /* 未评价：正文仅作评价引导（入口主按钮在底部固定操作区） */
+    return '<div class="rv-block"><div class="card rv-card" style="display:flex;align-items:center;gap:12px;">' +
+      '<div class="rv-status-ic" style="background:var(--primary-soft);color:var(--primary-dim);"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.5l2.9 5.9 6.5.95-4.7 4.58 1.1 6.47L12 17.3l-5.8 3.05 1.1-6.47L2.6 9.35l6.5-.95z"/></svg></div>' +
+      '<div style="flex:1;min-width:0;"><div class="fw-600 fs-14">评价该企业</div>' +
+      '<div class="text-3 fs-11" style="margin-top:3px;">五维评分 + 标签，帮助其他用户参考</div></div></div></div>';
+  }
+  /* 审批拒绝：所有用户均不可见，前台不展示驳回结果与理由 */
+  if (rec.status === 'rejected') return '';
+  /* 待审核：仅本人可见「审核中」态，不展示星级与评语 */
+  if (rec.status === 'pending') {
+    return '<div class="rv-block"><div class="card rv-card">' +
+      '<div class="rv-status"><div class="rv-status-ic" style="background:var(--bg-card-2);color:var(--text-3);"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>' +
+      '<div style="flex:1;min-width:0;"><div class="fw-600 fs-14">评价审核中</div>' +
+      '<div class="text-3 fs-11" style="margin-top:3px;">提交成功，审核通过后公开展示</div></div></div>' +
+      '<div class="rv-meta">提交于 ' + fmtTs(rec.createdAt) + '</div></div></div>';
+  }
+  var tags = (rec.tags || []).map(function (t) { return '<span class="tag tag-gold" style="margin-right:6px;">' + UI.esc(t) + '</span>'; }).join('');
+  var body = (tags ? '<div style="margin-top:10px;">' + tags + '</div>' : '') +
+    (rec.comment ? '<div class="text-2 fs-13" style="margin-top:8px;line-height:1.7;">' + UI.esc(rec.comment) + '</div>' : '');
+  var head = '<div class="rv-status"><div class="rv-status-ic" style="background:var(--primary-soft);color:var(--primary-dim);"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.5l2.9 5.9 6.5.95-4.7 4.58 1.1 6.47L12 17.3l-5.8 3.05 1.1-6.47L2.6 9.35l6.5-.95z"/></svg></div>' +
+    '<div style="flex:1;min-width:0;"><div class="fw-600 fs-14">我的评价</div>' +
+    '<div class="rv-score" style="margin-top:6px;"><span class="stars">' + rvStarIcons(rec.score) + '</span><span class="mono fw-700">' + Number(rec.score).toFixed(1) + '</span></div></div></div>';
+  var meta = '<div class="rv-meta">评价于 ' + fmtTs(rec.createdAt) + '</div>';
+  return '<div class="rv-block"><div class="card rv-card">' + head + body + meta + '</div></div>';
+}
+
+/* 五维评价表单 Sheet：五维全选才可提交；标签 ≤3；文字选填 ≤200；提交即进入待审核 */
+function openReviewSheet(orderId) {
+  var orders = loadOrdersRaw(), o = null;
+  for (var i = 0; i < orders.length; i++) if (orders[i].id === orderId) { o = orders[i]; break; }
+  if (!o) { UI.toast('订单不存在', 'err'); return; }
+  if (ReviewStore.byOrderId(o.id)) { UI.toast('该订单已评价', 'warn'); return; }
+  var me = rvCurrentUser();
+  var comp = ReviewStore.resolveCompany(o);
+  var dims = {}; ReviewStore.DIMS.forEach(function (d) { dims[d.key] = 0; });
+  var chosenTags = [];
+
+  var dimRows = ReviewStore.DIMS.map(function (d) {
+    return '<div class="rv-dim"><div class="rv-dim-label">' + d.label + '</div>' +
+      '<div class="rv-stars" data-dim="' + d.key + '">' +
+      [1, 2, 3, 4, 5].map(function (n) {
+        return '<button type="button" data-n="' + n + '" aria-label="' + n + '星"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 5.9 6.5.95-4.7 4.58 1.1 6.47L12 17.3l-5.8 3.05 1.1-6.47L2.6 9.35l6.5-.95z"/></svg></button>';
+      }).join('') + '</div></div>';
+  }).join('');
+  var tagsHtml = ReviewStore.TAGS.positive.concat(ReviewStore.TAGS.negative).map(function (t) {
+    return '<button type="button" class="rv-tag" data-t="' + UI.esc(t) + '">' + UI.esc(t) + '</button>';
+  }).join('');
+
+  var sheet = UI.sheet();
+  sheet.setText('评价');
+  sheet.html(
+    '<div style="padding:2px 0 4px;"><div class="text-3 fs-12" style="margin-bottom:10px;">针对 <b>' + UI.esc(comp.companyName || o.counterparty || '该企业') + '</b> 的本次解锁体验进行评价</div>' +
+    dimRows +
+    '<div class="rv-tags">' + tagsHtml + '</div>' +
+    '<textarea class="rv-textarea" id="rv-comment" maxlength="200" rows="3" placeholder="补充评价（选填，不超过 200 字）"></textarea>' +
+    '<button type="button" class="btn btn-primary btn-block btn-lg" id="rv-submit" style="margin-top:14px;">提交评价</button>'
+  );
+
+  /* 注意：必须在 show() 之前完成事件绑定。show() 会触发置底提升，把 .btn-block 提交按钮
+     从正文搬到 sheet-foot；绑定随 DOM 节点保留，但若在 show() 之后再从 body 取节点会得到 null。 */
+  var body = sheet.body();
+  body.querySelectorAll('.rv-stars').forEach(function (box) {
+    var key = box.getAttribute('data-dim');
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var n = parseInt(b.getAttribute('data-n'), 10); dims[key] = n;
+      box.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', parseInt(x.getAttribute('data-n'), 10) <= n); });
+      if (UI.haptic) UI.haptic();
+    });
+  });
+  var tagsBox = body.querySelector('.rv-tags');
+  tagsBox.addEventListener('click', function (e) {
+    var b = e.target.closest('.rv-tag'); if (!b) return;
+    var t = b.getAttribute('data-t'), idx = chosenTags.indexOf(t);
+    if (idx >= 0) { chosenTags.splice(idx, 1); b.classList.remove('active'); }
+    else {
+      if (chosenTags.length >= ReviewStore.TAG_MAX) { UI.toast('最多选择 ' + ReviewStore.TAG_MAX + ' 个标签', 'warn'); return; }
+      chosenTags.push(t); b.classList.add('active');
+    }
+  });
+
+  var submitting = false;
+  body.querySelector('#rv-submit').addEventListener('click', function () {
+    if (submitting) return;
+    var missing = ReviewStore.DIMS.some(function (d) { return !dims[d.key]; });
+    if (missing) { UI.toast('请完成全部五维评分', 'warn'); return; }
+    var commentEl = document.getElementById('rv-comment');
+    var comment = commentEl ? commentEl.value.trim() : '';
+    submitting = true;
+    var res = ReviewStore.add({
+      orderId: o.id, reviewerId: me.id || '', reviewerName: me.name || '',
+      companyId: comp.companyId, companyName: comp.companyName || o.counterparty || '',
+      supplyId: o.supplyId || '', bizKey: o.bizKey || '',
+      srcTitle: o.srcTitle || o.title || '', srcPath: o.srcPath || '',
+      dims: dims, tags: chosenTags, comment: comment
+    });
+    sheet.close();
+    UI.toast(res.duplicated ? '该订单已评价' : '评价已提交，审核通过后展示', res.duplicated ? 'warn' : 'ok');
+    render();
+  });
+
+  sheet.show();
+}
+
+function render() {
+  var id = getOrderId();
+  var box = document.getElementById('detail-content');
+  var cta = document.getElementById('cta-bar');
+  if (!id) {
+    box.innerHTML = orderEmptyHtml('订单不存在', '请从订单列表选择一个订单查看详情');
+    return;
+  }
+  var orders = [];
+  try { orders = (window.DataBus && DataBus.orders) ? DataBus.orders() : JSON.parse(localStorage.getItem('engchain-orders')||'[]'); } catch (e) {}
+  var o = null;
+  for (var i = 0; i < orders.length; i++) { if (orders[i].id === id) { o = orders[i]; break; } }
+  if (!o) {
+    box.innerHTML = orderEmptyHtml('订单不存在或已删除', '该订单可能已取消，或链接地址有误');
+    return;
+  }
+  if (o.type === 'unlock') { renderUnlock(o); return; }
+  var st = STATUS_MAP[o.status] || STATUS_MAP.pending;
+  var type = TYPE_MAP[o.type] || o.type;
+  /* 金额统一走 UI.money */
+  var amt = o.amount ? UI.money(o.amount) : '面议';
+  /* 平台不抽佣：费用明细只列订单金额与实付金额，不派生服务费 */
+  /* 联系方式：仅已验收(settled)后展示明文；其余状态打码，验收完成后可见对接方式 */
+  var isFree = !o.amount || Number(o.amount) === 0;
+  var isSettled = (o.status === 'settled');
+  var rawPhone = o.phone || o.contactPhone || '';
+  var displayPhone = (isSettled && rawPhone) ? rawPhone : maskPhone(rawPhone || '13888888888');
+  var contactName = o.counterparty || o.sellerName || '对接方';
+
+  cta.style.display = 'block';
+  renderActions(o);
+
+  box.innerHTML =
+    '<div class="card" style="text-align:center;">' +
+      '<div style="font-size:12px;color:var(--text-2);">订单金额</div>' +
+      '<div class="mono fw-700" style="font-size:32px;margin:10px 0 8px;">' + amt + '</div>' +
+      '<span class="tag ' + st.cls + '">' + st.label + '</span>' +
+      '<div class="text-3 fs-11" style="margin-top:10px;">' + st.desc + '</div>' +
+    '</div>' +
+    /* ---- 订单快照 ---- */
+    '<div class="section-title" style="margin-top:18px;"><div class="st-left">订单快照</div></div>' +
+    '<div class="card" style="padding:0;overflow:hidden;">' +
+      '<div style="padding:14px 16px;border-bottom:1px solid var(--line);">' +
+        '<div class="fw-600 fs-14" style="margin-bottom:6px;">' + (o.title || '供需信息') + '</div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+          '<span class="tag tag-gold">' + type + '</span>' +
+          (o.location ? '<span class="tag tag-gray"><svg class="ic" style="width:10px;height:10px;vertical-align:-1px;"><use href="#i-pin"/></svg> ' + o.location + '</span>' : '') +
+          (isFree ? '<span class="tag tag-success">免费</span>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div style="padding:12px 16px;">' +
+        '<div style="display:flex;align-items:center;gap:10px;">' +
+          '<div style="width:36px;height:36px;border-radius:50%;background:var(--bg-card-2);display:flex;align-items:center;justify-content:center;flex-shrink:0;">' +
+            '<svg class="ic" style="width:18px;height:18px;color:var(--text-3);"><use href="#i-user"/></svg>' +
+          '</div>' +
+          '<div style="flex:1;min-width:0;">' +
+            '<div class="fw-600 fs-13">' + contactName + '</div>' +
+            '<div class="mono fs-12" style="margin-top:2px;color:var(--text-2);">' + displayPhone + '</div>' +
+          '</div>' +
+          (isSettled && rawPhone
+            ? '<button class="btn btn-ghost btn-sm" style="flex-shrink:0;padding:4px 10px;font-size:11px;" onclick="UI.toast(\'号码已复制\',\'ok\')">复制</button>'
+            : '') +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="section-title" style="margin-top:18px;"><div class="st-left">订单信息</div></div>' +
+    '<div class="group">' +
+      '<div class="row"><span class="label text-2">订单编号</span><span class="value mono">' + o.id + '</span></div>' +
+      '<div class="row"><span class="label text-2">创建时间</span><span class="value">' + fmtTs(o.ts) + '</span></div>' +
+      '<div class="row"><span class="label text-2">订单类型</span><span class="value">' + type + '</span></div>' +
+      '<div class="row"><span class="label text-2">需求名称</span><span class="value">' + (o.title || '') + '</span></div>' +
+      '<div class="row"><span class="label text-2">对接方</span><span class="value">' + (o.counterparty || '') + '</span></div>' +
+    '</div>' +
+    '<div class="section-title" style="margin-top:18px;"><div class="st-left">费用明细</div></div>' +
+    '<div class="group">' +
+      '<div class="row"><span class="label text-2">订单金额</span><span class="value mono">' + amt + '</span></div>' +
+      '<div class="fb-between" style="padding:14px 16px;border-top:1px solid var(--line);"><span class="fw-600">实付金额</span><span class="mono fw-700">' + amt + '</span></div>' +
+    '</div>';
+
+    /* 信息服务说明：不构成交易订单，无验收与结算流程；客服走右上角 icon，售后/申诉走列表页底部 */
+    box.innerHTML +=
+      '<div class="text-3" style="margin:14px 14px 0;font-size:11px;line-height:1.7;">平台仅提供信息服务，不构成交易订单，无验收与结算流程。</div>';
+}
+
+window.addEventListener('engchain:orders', render);
+window.addEventListener('engchain:review', render);
+window.addEventListener('engchain:store-change', render);
+render();
+</script>
+<script src="../../js/liquid-glass.iife.js?v=2026100310"></script>
+<script src="../../js/liquid-cta.js?v=20260928184535"></script>
+</body>
+</html>

@@ -1,0 +1,702 @@
+/* ============================================================
+   uni-layout.css · 统一副本独立页共享层（收敛后的页面级基元）
+   —— 两类规则，均不含组件视觉：
+   ① 挂载结构间距（tabbar 预留 / 铃铛角标）
+   ② 内容排版基元（行/徽章/键值/宫格/身份卡/封条/弹窗内容）
+   组件视觉（tabbar/顶栏/弹窗/按钮/卡片/seg/空态/状态栏）一律使用
+   系统 css/app.css 既有类（.app-tabbar/.topbar/.page-header/.icon-btn/
+   .sheet/.cert-modal/.modal-overlay/.dialog/.btn/.card/.seg/.empty-state/
+   .status-bar/.app-section-head），不得在本文件重定义。
+   所有取值引用 app.css 令牌（--bg-card/--line/--text-*/--primary-*/
+   --success/--warning/--error/--info/--r-*/--sp-*/--fs-*/--shadow-*）。
+   ============================================================ */
+
+/* ================= ① 挂载结构 ================= */
+
+/* tabbar 悬浮于 .phone 底部（app-nav-shell 绝对定位 12px），滚动内容预留 */
+.phone.has-uni-tab .scroll { padding-bottom: 96px; }
+
+/* 顶栏铃铛角标（icon-btn 右上角） */
+.uni-bell-dot {
+  position: absolute; top: -2px; right: -2px;
+  min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box;
+  border-radius: 999px; background: var(--error); color: #fff;
+  font-size: 10px; font-weight: 700; line-height: 16px; text-align: center;
+}
+
+/* ================= ② 内容排版基元 ================= */
+
+/* 段落容器：卡片/列表统一 16px 左右出血 + 12px 段距 */
+.uh-sec { margin: 0 var(--page-pad); }
+.uh-sec + .uh-sec { margin-top: 12px; }
+.uh-sec:first-child { margin-top: 0; }
+
+/* 页内章节标题（.app-section-head 的页内化：去掉自身左右出血，其余同视觉） */
+.uh-sechead { display: flex; align-items: center; justify-content: space-between; margin: 22px 0 12px; }
+.uh-sechead .lbl {
+  display: flex; align-items: center; gap: 8px;
+  font-size: var(--fs-title); font-weight: 700; color: var(--text-1); letter-spacing: -.01em;
+}
+.uh-sechead .lbl::before { content: ""; width: 3px; height: 13px; background: var(--primary); border-radius: 1px; }
+.uh-sechead .more { display: flex; align-items: center; gap: 3px; font-size: var(--fs-sm); color: var(--text-3); cursor: pointer; min-height: 28px; }
+.uh-sechead .more:active { opacity: .55; }
+
+/* 暂停封条（只读态） */
+.uh-lockbar {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 11px 14px; border-radius: var(--r-m);
+  background: var(--warning-soft); border: 1px solid var(--line);
+}
+.uh-lockbar .ic { color: var(--warning); flex: none; margin-top: 1px; }
+.uh-lockbar .lb-t { font-size: var(--fs-md); font-weight: 700; color: var(--warning-ink); }
+.uh-lockbar .lb-s { display: block; font-size: var(--fs-sm); color: var(--text-2); margin-top: 2px; line-height: 1.5; }
+
+/* 身份条（企业信息入口卡） */
+.uh-idcard { display: block; width: 100%; text-align: left; padding: 14px 16px; cursor: pointer; }
+.uh-idcard__row { display: flex; align-items: center; gap: 12px; }
+.uh-avatar {
+  width: 44px; height: 44px; flex: none; border-radius: var(--r-l);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 700; color: var(--primary-dim); background: var(--primary-soft);
+}
+.uh-idcard .mn { flex: 1; min-width: 0; }
+.uh-idcard .nm { font-size: var(--fs-title); font-weight: 700; color: var(--text-1); letter-spacing: -.01em; }
+.uh-idcard .rl { font-size: var(--fs-sm); color: var(--text-3); margin-top: 2px; }
+.uh-idcard .meta {
+  display: flex; justify-content: space-between; gap: 8px;
+  margin: 12px -16px 0; padding: 9px 16px 0; border-top: 1px solid var(--line-hairline);
+  font-size: var(--fs-xs); color: var(--text-3);
+}
+
+/* 状态徽章（同一挂载点，按身份/状态换文案与类型） */
+.uh-badge {
+  display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 9px;
+  border-radius: 999px; font-size: var(--fs-xs); font-weight: 600; line-height: 1;
+  border: 1px solid transparent; flex: none;
+}
+.uh-badge--ok   { background: var(--success-soft); color: var(--success); border-color: var(--line); }
+.uh-badge--wait { background: var(--warning-soft); color: var(--warning-ink); border-color: var(--line); }
+.uh-badge--bad  { background: var(--error-soft); color: var(--error); border-color: var(--line); }
+.uh-badge--info { background: var(--info-soft); color: var(--info); border-color: var(--line); }
+.uh-badge--gold { background: var(--primary-soft); color: var(--primary-dim); border-color: var(--accent-line); }
+.uh-badge--mute { background: var(--bg-card-2); color: var(--text-3); border-color: transparent; }
+
+/* P0-5 层级徽章（对账单/收口卡的账务层级标签：平台→省代） */
+.uh-tier {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 8px;
+  border-radius: 8px; font-size: var(--fs-xs); font-weight: 600; line-height: 1;
+  border: 1px solid transparent; flex: none; letter-spacing: .02em; white-space: nowrap;
+}
+.uh-tier--p { background: var(--primary-soft); color: var(--primary-dim); border-color: var(--primary); }
+.uh-tier--s { background: var(--accent-soft); color: var(--accent-pressed); border-color: var(--gold); }
+
+/* 财务/概览卡 */
+.uh-finhead { display: flex; align-items: center; gap: 10px; min-height: 26px; }
+.uh-eyebrow { font-size: var(--fs-sm); font-weight: 600; letter-spacing: .06em; color: var(--text-3); flex: 1; }
+.uh-bignum {
+  font-size: 32px; font-weight: 800; line-height: 1.15; margin-top: 10px;
+  color: var(--text-1); font-variant-numeric: tabular-nums; letter-spacing: -.01em;
+}
+.uh-bignum .cur { font-size: .55em; font-weight: 500; opacity: .55; margin-right: 2px; }
+.uh-ledgerline { border-top: 1px dashed var(--line-strong); margin: 12px 0 2px; }
+.uh-kv { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; font-size: var(--fs-sm); }
+.uh-kv + .uh-kv { border-top: 1px solid var(--line-hairline); }
+.uh-kv .k { color: var(--text-3); flex: none; }
+.uh-kv .v { font-weight: 600; color: var(--text-1); text-align: right; font-variant-numeric: tabular-nums; }
+
+/* 列表（待办/动态/记录等通用行） */
+.uh-list {
+  background: var(--bg-card); border: 1px solid var(--card-border, var(--line)); border-radius: var(--r-l);
+  box-shadow: var(--shadow-card); overflow: hidden;
+}
+.uh-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  padding: 12px 14px; background: none; border: 0; cursor: pointer;
+  font-family: inherit; min-height: 52px;
+}
+.uh-row + .uh-row { border-top: 1px solid var(--line-hairline); }
+.uh-row:active { background: var(--bg-card-2); }
+.uh-row__ic {
+  width: 36px; height: 36px; flex: none; border-radius: var(--r-s);
+  background: var(--bg-card-2); color: var(--primary-dim);
+  display: flex; align-items: center; justify-content: center;
+}
+.uh-row__main { flex: 1; min-width: 0; }
+.uh-row__t { display: block; font-size: var(--fs-base); font-weight: 600; color: var(--text-1); }
+.uh-row__s { display: block; font-size: var(--fs-sm); color: var(--text-3); margin-top: 2px; line-height: 1.45; }
+.uh-row__s .time { display: block; font-size: var(--fs-xs); color: var(--text-3); margin-top: 1px; }
+.uh-row__right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
+.uh-row__amt { font-weight: 700; font-size: var(--fs-md); font-variant-numeric: tabular-nums; color: var(--text-1); }
+.uh-todotip { width: 7px; height: 7px; border-radius: 999px; flex: none; }
+.uh-todotip--bad  { background: var(--error); }
+.uh-todotip--wait { background: var(--warning); }
+.uh-todotip--info { background: var(--info); }
+.uh-todotip--ok   { background: var(--success); }
+.uh-chev { color: var(--text-3); flex: none; display: flex; }
+
+/* 宫格（常用功能/入口宫格） */
+.uh-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 6px;
+  padding: 12px 6px;
+}
+.uh-tile {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 5px 2px 2px; background: none; border: 0; cursor: pointer;
+  font-family: inherit; font-size: 12px; color: var(--text-2);
+  min-height: 58px; border-radius: var(--r-s);
+}
+.uh-tile .ic {
+  width: 38px; height: 38px; border-radius: var(--r-s);
+  background: var(--bg-card-2); color: var(--primary-dim);
+  display: flex; align-items: center; justify-content: center;
+  transition: transform var(--d-fast), background var(--d-fast);
+}
+.uh-tile:active .ic { transform: scale(.94); background: var(--primary-soft); }
+.uh-tile .dot {
+  position: absolute; top: 2px; right: calc(50% - 20px);
+  width: 6px; height: 6px; border-radius: 999px; background: var(--error);
+}
+.uh-tile .ic svg { width: 18px; height: 18px; }
+
+/* ═══════════════ 消息/待办列项（消息中心 + 首页待办共用；参考「会话列表-通知」n-item） ═══════════════ */
+.nm-list { margin: 0; background: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+.nm-item {
+  position: relative;
+  padding: 11px 4px;
+  border-bottom: 1px solid var(--line-hairline);
+  cursor: pointer;
+  transition: background .12s ease;
+}
+.nm-item:last-child { border-bottom: 0; }
+.nm-item:active { background: var(--bg-press, rgba(0, 0, 0, .03)); }
+.nm-head { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.nm-cat { flex: none; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; line-height: 1.6; }
+.nm-title { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; color: var(--text-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nm-time { flex: none; font-size: 10px; color: var(--text-3); }
+/* 第二行：描述 + 右侧操作入口同行（减少每条高度） */
+.nm-body { display: flex; align-items: center; gap: 10px; }
+.nm-body__tx { flex: 1; min-width: 0; font-size: 12px; line-height: 1.5; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nm-go { display: inline-flex; align-items: center; gap: 2px; flex: none; font-size: 12px; font-weight: 600; color: var(--primary-dim, #B08A3C); }
+.nm-go svg { width: 13px; height: 13px; }
+
+/* ═══════════════ 最新动态滚动条（顶部 · 右→左无缝循环 · 单行） ═══════════════ */
+.uh-ticksec { margin-top: 12px; }
+.uh-ticker { position: relative; overflow: hidden; border-radius: var(--r-m); background: var(--bg-card); border: 1px solid var(--card-border, var(--line)); }
+.uh-ticker__track { display: flex; width: max-content; will-change: transform; }
+.uh-tickitem {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  padding: 0 12px; height: 34px; font-size: 12px; color: var(--text-2);
+  white-space: nowrap; cursor: pointer; font-family: inherit; background: none; border: 0;
+}
+.uh-tickitem__ic { display: inline-flex; color: var(--primary-dim); flex: none; }
+.uh-tickitem__ic svg { width: 13px; height: 13px; }
+.uh-tickitem__time { flex: none; font-size: 10px; color: var(--text-3); }
+.uh-tickitem__tx { overflow: hidden; text-overflow: ellipsis; }
+.uh-tickitem:active { background: var(--bg-card-2); }
+@keyframes uh-tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .uh-ticker__track { animation: none !important; }
+}
+
+/* ═══════════════ 底部公司信息区（文字展开 · 点击查看详情） ═══════════════ */
+.uh-fsec { margin: 16px var(--page-pad) 26px; }
+.uh-finfo {
+  display: block; width: 100%; text-align: center;
+  background: none; border: 0; padding: 8px 12px; cursor: pointer;
+  font-family: inherit;
+}
+.uh-finfo__nm { display: block; font-size: 12px; font-weight: 700; color: var(--text-2); letter-spacing: .01em; }
+.uh-finfo__sub { display: block; font-size: 11px; color: var(--text-3); margin-top: 4px; line-height: 1.5; }
+.uh-finfo__no { display: block; font-size: 11px; color: var(--text-3); margin-top: 2px; }
+.uh-finfo:active { opacity: .55; }
+
+/* ================= ③ 弹窗内容排版（sheet / cert-modal 共用） ================= */
+
+/* 键值行：说明类弹窗（企业信息/结算说明/协议条款等） */
+.uh-sheetkv {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+  padding: 11px 0; font-size: var(--fs-base); line-height: 1.55;
+}
+.uh-sheetkv + .uh-sheetkv { border-top: 1px solid var(--line); }
+.uh-sheetkv .k { color: var(--text-3); flex: none; }
+.uh-sheetkv .v { color: var(--text-1); font-weight: 600; text-align: right; min-width: 0; }
+
+/* 居中弹窗（cert-modal）底部操作区：滚动区之外，悬浮固定于弹窗底部 */
+.cert-modal .cert-modal-foot {
+  flex: none;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 0.5px solid var(--line-hairline);
+  background: var(--bg-elevated);
+}
+.cert-modal .cert-modal-foot .btn-block { margin: 0; }
+.cert-modal .cert-modal-foot .btn { flex: 1; }
+
+/* 待办弹窗标题栏：放大全屏 与 关闭 图标按钮紧邻（系统默认 8px 收窄为 4px） */
+.sheet .sheet-head .icon-btn + .icon-btn { margin-left: 4px; }
+
+/* 条款块：编号标题 + 正文（协议/规则说明） */
+.uh-clause { padding: 10px 0; }
+.uh-clause + .uh-clause { border-top: 1px solid var(--line-hairline); }
+.uh-clause .no { font-size: var(--fs-sm); font-weight: 700; color: var(--text-1); margin-bottom: 5px; letter-spacing: .02em; }
+.uh-clause .c { font-size: var(--fs-sm); color: var(--text-2); line-height: 1.65; }
+
+/* 备注小字（口径说明/只读提示） */
+.uh-note {
+  font-size: var(--fs-xs); color: var(--text-3); line-height: 1.6; margin-top: 10px;
+}
+
+/* 弹窗正文左右留白：.cert-modal-scroll 为通栏（padding:2px 0），
+   正文若不自带内边距，文字会直接贴到卡片圆角上 */
+.uh-padx { padding: 2px 16px 8px; }
+
+/* 文件卡：弹窗内「生成文件 + 下载」（对账卷宗 / 协议档案共用）
+   通栏弹窗里卡片自立 16px 边距；已在 .uh-padx 内的以父容器留白为准 */
+.dl-file {
+  margin: 12px 16px 4px;
+  padding: 12px;
+  background: var(--bg-card-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+}
+.dl-file__row { display: flex; gap: 10px; align-items: flex-start; }
+.dl-file__ic  { flex: none; display: flex; margin-top: 1px; color: var(--primary-dim); }
+.dl-file__ic svg { width: 22px; height: 22px; display: block; }
+.dl-file__info { flex: 1; min-width: 0; }
+.dl-file__nm  { font-size: var(--fs-base); font-weight: 600; color: var(--text-1);
+                line-height: 1.4; word-break: break-all; }
+.dl-file__meta{ font-size: var(--fs-xs); color: var(--text-3); margin-top: 3px; }
+.dl-file .btn { margin-top: 12px; }
+.uh-padx .dl-file { margin: 10px 0 2px; }
+
+/* 只读提示条（暂停态/权限说明） */
+.uh-readnote {
+  display: flex; gap: 8px; align-items: flex-start;
+  padding: 10px 12px; border-radius: var(--r-m);
+  background: var(--warning-soft); border: 1px solid var(--line);
+  font-size: var(--fs-sm); color: var(--warning-ink); line-height: 1.55;
+}
+.uh-readnote .ic { flex: none; color: var(--warning); margin-top: 1px; }
+
+/* P0-6 差异口径说明条（info 图标 + 12px 次要色，置于结论条下方） */
+.uh-diffnote {
+  display: flex; gap: 6px; align-items: flex-start;
+  font-size: 12px; color: var(--text-3); line-height: 1.5; margin-top: 10px;
+}
+.uh-diffnote .ic { flex: none; color: var(--info); margin-top: 1px; font-size: 12px; line-height: 1.5; }
+
+/* ────────────────────────────────────────────────────────────
+   待办操作弹窗：可选中明细行（异议/待确认/待审批申请共用）
+   迁移自 pages/uni-home.css：消息中心不加载 uni-home.css，原明细行
+   样式在消息中心弹窗内整体缺失，两页共用基元收敛于此。
+   层级：amt 主级 / mt 次位 / note 引用块（同消息详情 .nm-detail-body
+   语言：primary 竖线 + --bg-subtle 柔底 + 左直角右圆角）。 ── */
+.uh-todo-row {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px 0; border-bottom: 1px solid var(--line-hairline);
+}
+.uh-todo-row:last-child { border-bottom: 0; }
+.uh-todo-row .mn { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.uh-todo-row .amt {
+  font-family: var(--font-num); font-weight: 800; font-size: var(--fs-md);
+  color: var(--text-1); font-variant-numeric: tabular-nums; letter-spacing: -.01em;
+}
+.uh-todo-row .mt { font-size: var(--fs-xs); color: var(--text-3); letter-spacing: .01em; }
+/* 说明引用块：3px 金色竖线 + 柔底 + 左直角右圆角，与上方文本拉开 6px */
+.uh-todo-note {
+  margin-top: 6px; padding: 8px 12px;
+  background: var(--bg-subtle); border-left: 3px solid var(--primary);
+  border-radius: 0 var(--r-s) var(--r-s) 0;
+  font-size: var(--fs-sm); color: var(--text-2); line-height: 1.6;
+}
+.uh-todo-row .grp { display: flex; gap: 8px; flex: none; }
+.uh-todo-row .btn { flex: none; }
+
+/* 单选圈：18px 空心圆（未选中） */
+.uh-todo-radio {
+  flex: none; width: 18px; height: 18px; margin-top: 1px;
+  box-sizing: border-box; border: 1.5px solid var(--line-strong);
+  border-radius: 50%; position: relative; background: transparent;
+}
+/* 选中行：柔金底胶囊（负 margin 内缩 8px，保持原文字对齐）+ 圆角 */
+.uh-todo-row.on {
+  background: var(--primary-soft); border-radius: var(--r-m);
+  margin: 0 -8px; padding: 12px 8px;
+}
+.uh-todo-row.on .uh-todo-radio { border-color: var(--primary); background: var(--primary-soft); }
+.uh-todo-row.on .uh-todo-radio::after {
+  content: "✓"; position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; line-height: 1; color: var(--primary-dim);
+}
+
+/* 弹窗内裸文本章节头（JS 直出无 .lbl 子元素：异议明细/待确认明细/
+   待审批申请/协议要点/拒签原因）：补齐与页面 .lbl 一致的金色竖条 +
+   主级 17px；首段距 readnote 收紧（readnote 自带 10px 下距 + 此处
+   6px ≈ 16px），页面默认 22px 外边距不再作用于弹窗内 */
+.sheet .uh-sechead:not(:has(.lbl)) {
+  margin: 6px 0 10px; gap: 8px; justify-content: flex-start;
+  font-size: var(--fs-title); font-weight: 700; color: var(--text-1); letter-spacing: -.01em;
+}
+.sheet .uh-sechead:not(:has(.lbl))::before {
+  content: ""; flex: none; width: 3px; height: 13px;
+  background: var(--primary); border-radius: 1px;
+}
+
+/* 空态文案（对账/审批/协议无明细时）：次级柔和节奏 */
+.sheet .uh-dim { font-size: var(--fs-sm); color: var(--text-3); line-height: 1.6; padding: 2px 0; }
+
+/* ============================================================
+   uni-shared 凭证回单卡（Uni.voucherCenter 渲染）· 系统内自包含
+   ============================================================ */
+.uc-vc { background: var(--bg-card); border: 1px solid var(--card-border, var(--line)); border-radius: var(--r-l); overflow: hidden; }
+.uc-vc__bank { display: flex; align-items: center; gap: 8px; background: var(--primary); color: #fff; font-size: var(--fs-md); font-weight: 700; padding: 12px 14px; }
+.uc-vc__dot { width: 8px; height: 8px; border-radius: 999px; background: rgba(255,255,255,.85); flex: none; }
+.uc-vc__amt { display: flex; align-items: baseline; gap: 4px; padding: 16px 14px 2px; font-size: 30px; font-weight: 800; color: var(--text-1); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.uc-vc__amt .cur { font-size: 18px; font-weight: 600; opacity: .55; }
+.uc-vc__cn { padding: 0 14px 12px; font-size: var(--fs-sm); color: var(--text-3); }
+.uc-vc__rows { border-top: 1px dashed var(--line-strong); padding: 4px 14px; }
+.uc-vc__row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: var(--fs-sm); }
+.uc-vc__row + .uc-vc__row { border-top: 1px solid var(--line-hairline); }
+.uc-vc__row .k { color: var(--text-3); flex: none; }
+.uc-vc__row .v { font-weight: 600; color: var(--text-1); text-align: right; min-width: 0; word-break: break-all; }
+.uc-vc__foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line-hairline); padding: 10px 14px; }
+.uc-vc__foot .seal { display: inline-flex; align-items: center; gap: 4px; color: var(--primary-dim); font-size: var(--fs-xs); font-weight: 600; border: 1px solid var(--accent-line); border-radius: 6px; padding: 3px 8px; }
+.uc-vc__foot .no { color: var(--text-3); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.uc-vc__name { margin-top: 10px; text-align: center; font-size: var(--fs-sm); color: var(--text-3); }
+
+/* 对账明细核对弹层 */
+.uc-dl-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 2px 0 10px; }
+.uc-dl-head .t { font-size: var(--fs-base); font-weight: 700; color: var(--text-1); }
+.uc-dl-head .s { font-size: var(--fs-sm); color: var(--text-3); }
+.uc-dl-sum { display: flex; align-items: baseline; gap: 12px; padding: 12px 14px; background: var(--bg-subtle); border: 1px solid var(--line); border-radius: var(--r-m); }
+.uc-dl-sum .k { font-size: var(--fs-sm); color: var(--text-3); }
+.uc-dl-sum .v { font-weight: 800; font-size: var(--fs-md); color: var(--text-1); font-variant-numeric: tabular-nums; }
+.uc-dl-sum .diff { margin-left: auto; font-size: var(--fs-sm); font-weight: 600; }
+.uc-dl-sum .diff.ok { color: var(--success); }
+.uc-dl-sum .diff.no { color: var(--warning-ink); }
+.uc-dl-item { display: flex; align-items: center; gap: 10px; padding: 11px 0; }
+.uc-dl-item + .uc-dl-item { border-top: 1px solid var(--line-hairline); }
+.uc-dl-item .amt { font-weight: 700; font-size: var(--fs-base); color: var(--text-1); font-variant-numeric: tabular-nums; flex: none; }
+.uc-dl-item .info { flex: 1; min-width: 0; }
+.uc-dl-item .nm { display: block; font-size: var(--fs-base); font-weight: 600; color: var(--text-1); }
+.uc-dl-item .od { display: block; font-size: var(--fs-xs); color: var(--text-3); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.uc-dl-item .dt { font-size: var(--fs-xs); color: var(--text-3); flex: none; }
+.uc-dl-total { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line-strong); margin-top: 4px; padding: 11px 0 2px; font-size: var(--fs-sm); }
+.uc-dl-total .k { color: var(--text-3); }
+.uc-dl-total .v { font-weight: 700; color: var(--text-1); font-variant-numeric: tabular-nums; }
+/* 逐笔核对（页内区块） */
+.uc-dlsec { margin-top: 2px; }
+.uc-dlsec .uh-sechead { margin: 14px 0 10px; }
+.uc-dlrow { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 11px 0; background: none; border: 0; border-radius: 0; font: inherit; -webkit-tap-highlight-color: transparent; }
+.uc-dlrow + .uc-dlrow { border-top: 1px solid var(--line-hairline); }
+.uc-dlrow:active { background: var(--bg-card-2); }
+.uc-dlrow[disabled] { opacity: .75; cursor: default; }
+.uc-dlrow.is-on { opacity: .85; }
+.uc-dlrow .amt { font-weight: 700; font-size: var(--fs-base); color: var(--text-1); font-variant-numeric: tabular-nums; flex: none; }
+.uc-dlrow .info { flex: 1; min-width: 0; }
+.uc-dlrow .nm { display: block; font-size: var(--fs-base); font-weight: 600; color: var(--text-1); }
+.uc-dlrow .od { display: block; font-size: var(--fs-xs); color: var(--text-3); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.uc-dlsec__sum { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0 2px; font-size: var(--fs-sm); color: var(--text-3); }
+.uc-dlsec__sum span:last-child { color: var(--text-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* 计费范围卡 + 付费项标签（容器统一走 .uh-sec + .card 通用卡片规则，间距/宽度与页面其余卡片一致） */
+.uc-scope__row + .uc-scope__row { margin-top: 12px; }
+.uc-scope__row .k { font-size: var(--fs-xs); font-weight: 600; color: var(--primary-dim); margin-bottom: 6px; }
+.uc-scope__row--off .k { color: var(--text-3); }
+.uc-scope__row ul { list-style: none; margin: 0; padding: 0; }
+.uc-scope__row li { position: relative; padding-left: 14px; font-size: var(--fs-xs); color: var(--text-2); line-height: 1.65; }
+.uc-scope__row li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 4px; height: 4px; border-radius: 50%; background: var(--primary-dim); }
+.uc-scope__row--off li::before { background: var(--text-3); }
+.uc-scope__row b { font-weight: 600; color: var(--text-1); }
+/* 计费范围卡内并列两栏（对账中心页：费用计算范围 + 结算口径与时限说明，同一卡片两部分；单栏页不受影响） */
+.uc-scope__cols { display: grid; grid-template-columns: 1fr 1fr; }
+.uc-scope__col { min-width: 0; }
+.uc-scope__col + .uc-scope__col { padding-left: 14px; border-left: 1px solid var(--line); }
+.uc-itchip { display: inline-block; vertical-align: 1px; padding: 1px 6px; margin-right: 4px; border-radius: 6px; font-size: 10px; line-height: 1.5; color: var(--primary-dim); background: var(--primary-soft); }
+/* 对账截止条（5 天对账窗口） */
+.uc-due { display: flex; align-items: center; gap: 6px; margin: 10px 0 4px; padding: 8px 12px; border-radius: 10px; font-size: var(--fs-xs); font-weight: 600; }
+.uc-due--ok { color: var(--primary-dim); background: var(--primary-soft); }
+.uc-due--zero { color: var(--warning); background: rgba(255, 178, 44, .10); }
+.uc-due--over { color: var(--danger); background: rgba(236, 72, 92, .08); }
+
+/* 历史对账记录 */
+.uc-hist { margin-top: 4px; }
+.uc-histrow { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 12px 0; background: none; border: 0; font: inherit; -webkit-tap-highlight-color: transparent; }
+.uc-histrow + .uc-histrow { border-top: 1px solid var(--line-hairline); }
+.uc-histrow:active { background: var(--bg-card-2); }
+.uc-histrow .m { font-weight: 700; font-size: var(--fs-base); color: var(--text-1); font-variant-numeric: tabular-nums; flex: none; }
+.uc-histrow .t { flex: 1; min-width: 0; font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.uc-histrow .arr { color: var(--text-3); flex: none; display: flex; }
+[data-band] { scroll-margin-top: 72px; }
+/* ============ 批次七：P1-2 白话句 / P1-6 收口进度条（组件化，聚合页同规格） ============ */
+.uh-plain { margin: 8px 0 2px; font-size: 13px; line-height: 1.55; color: var(--text-3); }
+.uh-plain b { font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.uh-progress { margin-top: 10px; }
+.uh-progress .prow { display: flex; justify-content: space-between; font-size: var(--fs-xs); color: var(--text-3); margin-bottom: 6px; gap: 8px; }
+.uh-progress .prow b { color: var(--text-1); font-variant-numeric: tabular-nums; }
+.uh-progress .prow b.diff { color: var(--warning-ink); }
+.uh-ptrack { display: flex; height: 8px; border-radius: 999px; background: var(--bg-card-2); overflow: hidden; }
+.uh-ptrack .seg { height: 100%; transition: width .35s ease; }
+.uh-ptrack .seg--detail { background: var(--info); }
+.uh-ptrack .seg--confirm { background: var(--success); }
+
+/* P1-7 口径折叠卡：一句话 + 查看口径说明 → sheet */
+.uh-rfold { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; color: inherit; }
+.uh-rfold:hover { opacity: .85; }
+.uh-rfold .uh-rfold__note { flex: 1; font-size: 13px; color: var(--text-3); line-height: 1.55; }
+.uh-rfold .uh-rfold__more { flex: none; font-size: 13px; font-weight: 600; color: var(--primary-dim); display: inline-flex; align-items: center; gap: 2px; }
+
+/* ============================================================
+   批次九 · 布局/动效优化（P0 L1-L3 + P1 L4-L7 + P2 L8-L10）
+   —— 仅新增基元与媒体查询，不改动既有规则语义
+   ============================================================ */
+
+/* L4 · 金额数字等宽对齐（主数字 / 弹窗键值行；行内与进度行已带） */
+.uh-bignum, .uh-sheetkv .v { font-variant-numeric: tabular-nums; }
+
+/* L2 · 页级粘性底栏：主操作常驻底部（absolute 相对 .phone，避开 tabbar 与 safe-area） */
+.uh-stickybar {
+  position: absolute; left: var(--page-pad); right: var(--page-pad);
+  bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 55;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; box-sizing: border-box;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--glass-border); border-radius: var(--r-l);
+  box-shadow: var(--shadow-float);
+}
+.uh-stickybar .btn { flex: 1; margin: 0; }
+.uh-stickybar .btn-row { display: contents; }
+.uh-stickybar.is-empty { display: none; }
+
+/* L7 · 折叠卡入口 affordance：主色下划线 + 按压反馈 */
+.uh-rfold__more { text-decoration: none; border-bottom: 1px dashed currentColor; padding-bottom: 1px; }
+.uh-rfold:active .uh-rfold__more { opacity: .55; }
+
+/* L8 · 系统级动效克制：prefers-reduced-motion 下全部瞬时 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* L8 · 列表首帧入场 stagger（仅挂 .uh-stagger 的容器；动画终态无残留） */
+.uh-stagger > * { opacity: 0; transform: translateY(6px); animation: uh-rise .28s var(--e-out) forwards; }
+.uh-stagger > *:nth-child(1) { animation-delay: .04s; }
+.uh-stagger > *:nth-child(2) { animation-delay: .10s; }
+.uh-stagger > *:nth-child(3) { animation-delay: .16s; }
+.uh-stagger > *:nth-child(4) { animation-delay: .22s; }
+.uh-stagger > *:nth-child(5) { animation-delay: .28s; }
+.uh-stagger > *:nth-child(6) { animation-delay: .34s; }
+@keyframes uh-rise { to { opacity: 1; transform: none; } }
+
+/* L10 · 骨架屏基元（real 环境请求期占位；深色浅色通用高光） */
+.uh-skeleton { position: relative; overflow: hidden; background: var(--bg-card-2); border-radius: var(--r-s); }
+.uh-skeleton::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .22), transparent);
+  animation: uh-shimmer 1.1s infinite;
+}
+.uh-skeleton--line { height: 12px; }
+.uh-skeleton--num { height: 34px; }
+.uh-skeleton--btn { height: 44px; border-radius: var(--r-m); }
+.uh-skeleton + .uh-skeleton { margin-top: 8px; }
+@keyframes uh-shimmer { 100% { transform: translateX(100%); } }
+
+/* ===== 批次九 L8 · 勾选描边动效（.uc-dlrow 左侧勾选指示，CSS-only 不改变行内 DOM 结构） ===== */
+/* 未选中：描边方框（line-strong → primary 描边 → primary 底 → 打勾弹出） */
+.uc-dlrow { position: relative; }
+.uc-dlrow::before {
+  content: ""; width: 20px; height: 20px; flex: none;
+  border: 1.5px solid var(--line-strong); border-radius: 6px;
+  background: var(--bg-card);
+  transition: border-color .18s ease, background-color .18s ease, transform .18s ease;
+}
+.uc-dlrow:active::before { transform: scale(.92); }
+.uc-dlrow.is-on::before { border-color: var(--primary); background: var(--primary); }
+.uc-dlrow.is-on::after {
+  content: ""; position: absolute; left: 5px; top: 50%; width: 9px; height: 5px; margin-top: -3px;
+  border-left: 2px solid var(--bg-card); border-bottom: 2px solid var(--bg-card);
+  transform: rotate(-45deg) scale(0);
+  transition: transform .18s cubic-bezier(.22, 1, .36, 1);
+}
+.uc-dlrow.is-on::after { transform: rotate(-45deg) scale(1); }
+
+/* 桌面加宽（opt-in）：信息密度高的页在 ≥768px 用 880 壳宽承载左右分栏；
+   未加 .uni-wide 的页面仍是 390 手机壳，不受影响。 */
+@media (min-width: 768px) {
+  .phone.uni-wide { width: min(880px, calc(100vw - 48px)); }
+}
+
+/* ================= ⑤ 设置页（uni-settings）· 2026-11-02 重构 ================= */
+
+/* 分组：页内二级标题 + 通用列表，不再一列到底 */
+.uh-grp { margin: 16px var(--page-pad) 0; }
+.uh-grp + .uh-grp { margin-top: 16px; }
+.uh-grp + .uh-sec { margin-top: 16px; }
+.uh-grp__t {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0 0 8px 2px;
+  font-size: var(--fs-sm); font-weight: 700; color: var(--text-2); letter-spacing: .02em;
+}
+.uh-grp__t::before { content: ""; width: 3px; height: 12px; background: var(--primary); border-radius: 1px; }
+
+/* 身份卡：只读展示（.uh-idcard 原为可点入口，此处仅补卡片外壳并取消指针）
+   .uh-idcard .meta 自带 -16px 出血，卡片内边距沿用 14px 16px 即对齐 */
+.uh-idcard--static {
+  cursor: default;
+  background: var(--bg-card); border: 1px solid var(--card-border, var(--line));
+  border-radius: var(--r-l); box-shadow: var(--shadow-card);
+}
+.uh-idcard--static:active { background: var(--bg-card); }
+.uh-idcard--static .rl { display: flex; align-items: center; gap: 8px; }
+.uh-idcard--static .nm { display: block; line-height: 1.3; }
+
+/* 键值行右侧区（值 + 复制钮）：.uh-sheetkv 原为 space-between 两栏，
+   加第三元素会把值挤到中间，故值钮统一包进右侧 flex */
+.uh-sheetkv__r { display: flex; align-items: center; gap: 8px; justify-content: flex-end; min-width: 0; }
+
+/* 复制钮：26px 视觉盒，热区由行内 gap 保证不误触 */
+.uh-copy {
+  appearance: none; border: 0; padding: 0; margin: 0;
+  width: 26px; height: 26px; flex: none; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg-card-2); color: var(--text-3); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .18s ease, color .18s ease;
+}
+.uh-copy svg { width: 14px; height: 14px; display: block; }
+.uh-copy:active { opacity: .6; }
+.uh-copy--done { background: var(--success-soft); color: var(--success); }
+
+/* 开关（深色模式 / 通知提醒）：行内右侧，替代 chevron */
+.uh-switch {
+  position: relative; flex: none; width: 42px; height: 24px; border-radius: 999px;
+  background: var(--line-strong);
+  transition: background-color .2s cubic-bezier(.4,0,.2,1);
+}
+.uh-switch::after {
+  content: ""; position: absolute; top: 3px; left: 3px;
+  width: 18px; height: 18px; border-radius: 999px; background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .22);
+  transition: transform .2s cubic-bezier(.4,0,.2,1);
+}
+.uh-switch--on { background: var(--primary); }
+.uh-switch--on::after { transform: translateX(18px); }
+@media (prefers-reduced-motion: reduce) {
+  .uh-switch, .uh-switch::after, .uh-copy { transition: none; }
+}
+
+/* 通知提醒行：复用 .uh-sheetkv 的双栏排版，但元素是 button，需清掉按钮默认样式 */
+.uh-notirow {
+  appearance: none; width: 100%; font-family: inherit; text-align: left;
+  background: none; border: 0; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.uh-notirow + .uh-notirow { border-top: 1px solid var(--line-hairline); }
+.uh-notirow:active { opacity: .62; }
+.uh-notirow__m { flex: 1; min-width: 0; }
+.uh-notirow__t { display: block; font-size: var(--fs-base); font-weight: 600; color: var(--text-1); }
+.uh-notirow__s { display: block; font-size: var(--fs-xs); color: var(--text-3); margin-top: 3px; line-height: 1.5; }
+
+/* 弹窗内「前往 XX」跳转钮：与文件卡按钮同宽，贴底留白由 .uh-padx 保证 */
+.uh-gobtn { margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.uh-gobtn svg { width: 14px; height: 14px; }
+
+/* 页脚版本小字 */
+.uh-footnote {
+  margin: 14px 0 6px; text-align: center;
+  font-size: var(--fs-xs); color: var(--text-3); line-height: 1.6;
+}
+
+/* ============================================================
+   富文本正文（.uh-doc）· 协议正文等后台富文本内容
+   ------------------------------------------------------------
+   标记由 Uni.richDoc() 白名单清洗后产出，样式只在这里定义一次，
+   协议详情页 / 设置页 / 待办弹窗 / 团队成员弹窗共用同一套排版。
+   版式参照纸质合同：标题居中、条款标题不缩进、正文首行缩进两字、
+   表格细线、落款右对齐、印章图居中。
+   ============================================================ */
+.uh-doc {
+  font-size: var(--fs-md);
+  line-height: 1.9;
+  color: var(--text-2);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.uh-doc > *:first-child { margin-top: 0; }
+.uh-doc > *:last-child { margin-bottom: 0; }
+
+/* 正文段：首行缩进两字。
+   默认左对齐而不是两端对齐——手机上正文窄，一旦某行末尾遇到「信用代码」这类
+   不能断的串被挤到下一行，两端对齐会把上一行拉成「统 一 社 会 信 用 代 码」，
+   比右边不齐难看得多；编辑器里显式设了两端对齐的段落走 .uh-doc--j。 */
+.uh-doc p { margin: 0 0 10px; text-indent: 2em; text-align: left; }
+
+/* 条标题：整段加粗的短段落由 richDoc 提升为条标题，不缩进、前后留白 */
+.uh-doc .uh-doc__h {
+  margin: 18px 0 6px; text-indent: 0; text-align: left;
+  font-size: var(--fs-base); font-weight: 700; color: var(--text-1); line-height: 1.6;
+}
+
+/* 文档标题 / 小节标题（编辑器里用了标题样式的部分）
+   标题居中折行时用 balance 均分两行，避免末行只剩「协议」两个字 */
+.uh-doc h1 {
+  margin: 0 0 12px; text-indent: 0; text-align: center; text-wrap: balance;
+  font-size: var(--fs-lg); font-weight: 700; color: var(--text-1); line-height: 1.5;
+}
+.uh-doc h2 {
+  margin: 20px 0 6px; text-indent: 0;
+  font-size: var(--fs-title); font-weight: 700; color: var(--text-1); line-height: 1.5;
+}
+.uh-doc h3, .uh-doc h4 {
+  margin: 18px 0 6px; text-indent: 0;
+  font-size: var(--fs-base); font-weight: 700; color: var(--text-1); line-height: 1.6;
+}
+
+/* 对齐：Word 里的 text-align / align 属性由 richDoc 转成类名 */
+.uh-doc .uh-doc--c { text-indent: 0; text-align: center; }
+.uh-doc .uh-doc--r { text-indent: 0; text-align: right; }
+.uh-doc .uh-doc--j { text-align: justify; }
+
+/* 列表：合同里的“（一）（二）”常在编辑器里存成有序列表。
+   项目符号要显式写回来——全局样式表把 ul/ol 的 list-style 归零了（导航与
+   各类卡片都在用无点列表），不写这一行正文里的「1. 2. 3.」会整段消失。 */
+.uh-doc ul, .uh-doc ol { margin: 0 0 10px; padding-left: 22px; text-indent: 0; }
+.uh-doc ul { list-style: disc outside; }
+.uh-doc ol { list-style: decimal outside; }
+.uh-doc li { margin: 3px 0; text-indent: 0; }
+.uh-doc li::marker { color: var(--text-3); }
+
+/* 表格：横向可滚动，细线，表头带底纹——金额与比例表都按这个口径走 */
+.uh-doc__tw {
+  margin: 12px 0; overflow-x: auto;
+  border: 1px solid var(--line); border-radius: var(--r-s);
+}
+/* fixed 布局 + td 上回填的 width 百分比 = 还原 Word 里画好的列宽；
+   没有列宽的表（等分即可）在这个模型下自然均分 */
+.uh-doc table {
+  width: 100%; table-layout: fixed;
+  border-collapse: collapse; font-size: var(--fs-sm);
+}
+.uh-doc th, .uh-doc td {
+  padding: 7px 10px; text-indent: 0; text-align: left; vertical-align: top;
+  border-bottom: 1px solid var(--line); line-height: 1.6;
+}
+.uh-doc tr:last-child th, .uh-doc tr:last-child td { border-bottom: 0; }
+.uh-doc th { background: var(--bg-card-2); font-weight: 600; color: var(--text-1); }
+.uh-doc td + td, .uh-doc th + th { border-left: 1px solid var(--line); }
+
+.uh-doc blockquote {
+  margin: 12px 0; padding: 8px 12px; text-indent: 0;
+  border-left: 2px solid var(--line-strong); color: var(--text-2);
+}
+
+/* 行内语义：加粗在浅底上要靠字重+色阶才立得住，只加粗会糊成一片 */
+.uh-doc strong, .uh-doc b { font-weight: 700; color: var(--text-1); }
+.uh-doc em, .uh-doc i { font-style: italic; }
+.uh-doc a { color: var(--primary-dim); text-decoration: underline; text-underline-offset: 2px; }
+.uh-doc hr { margin: 16px 0; border: 0; border-top: 1px solid var(--line); }
+.uh-doc img { display: block; max-width: 100%; height: auto; margin: 10px auto; }

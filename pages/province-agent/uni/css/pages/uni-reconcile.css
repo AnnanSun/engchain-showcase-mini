@@ -1,0 +1,388 @@
+/* ============================================================
+   uni-reconcile.css · 账目中心（省代）· 三层统计视图（只读金额口径）
+   页内结构：吸顶「分组切换 + 视图分段」→ 概览 / 明细 / 构成
+   内容基元来自 uni-layout.css（.uh-*），组件视觉来自 app.css
+   （.card/.btn/.uh-badge…）；本文件只放本页特有布局与动效。
+
+   视觉层级（自上而下逐级收窄）：
+     账单带 → 账单主数字 → 构成条 → 分解台账 → 时限 → 进度轴
+   三档字重/色阶：主数字（--text-1 / 800）> 金额（600）> 标签（--text-3 / 400）
+   ============================================================ */
+
+/* ---------------- 1. 页面骨架 ---------------- */
+#ag-view { padding-bottom: calc(var(--sp-6) + 28px); }
+/* 有卷宗级底栏时留出让位高度，避免末尾内容被玻璃底栏压住 */
+#ag-view.ur-hasbar { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+
+/* 面板入场：只有首帧位移，不改变布局；卡片按序错峰上浮 */
+.ur-panel { margin-top: 12px; scroll-margin-top: 92px; }
+/* .uh-sec + .uh-sec 的 12px 只认「节 ↔ 节」相邻；面板后面跟的节要自己补 */
+.ur-panel + .uh-sec { margin-top: 12px; }
+.ur-panel > * {
+  animation: ur-in .34s var(--e-emph) both;
+}
+.ur-panel > *:nth-child(2) { animation-delay: .05s; }
+.ur-panel > *:nth-child(3) { animation-delay: .1s; }
+.ur-panel > *:nth-child(4) { animation-delay: .15s; }
+.ur-panel > *:nth-child(n + 5) { animation-delay: .19s; }
+/* 分栏容器不单独入场：两列各自错峰，避免整块 + 内部重复淡入 */
+.ur-panel > .ur-grid { animation: none; }
+.ur-grid__aside { animation: ur-in .34s var(--e-emph) both; }
+.ur-grid__main { animation: ur-in .34s var(--e-emph) .05s both; }
+@keyframes ur-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* 移动端：单列纵向（媒体查询之前声明，桌面分栏才能覆盖它） */
+.ur-grid { display: block; }
+/* 拆成上下两栏后，状态带与待办不再互为兄弟节点，.uh-sec + .uh-sec 的
+   相邻间距失效，主列自己补回同样的 12px（桌面由栅格 gap 负责，置 0） */
+.ur-grid__main { margin-top: 12px; }
+
+@media (min-width: 768px) {
+  /* 桌面：壳加宽后左右分栏。卷宗状态带在左并吸顶（先看状态，再做动作），
+     待办与核对在右，符合「结论 → 依据」的阅读顺序 */
+  .ur-grid {
+    display: grid; grid-template-columns: 372px minmax(0, 1fr);
+    grid-template-areas: "aside main"; gap: 16px; align-items: start;
+    padding: 0 var(--page-pad);          /* 分栏后左右留白由栅格统一提供 */
+  }
+  .ur-grid__main { grid-area: main; min-width: 0; margin-top: 0; }
+  .ur-grid__aside { grid-area: aside; position: sticky; top: 58px; }   /* 导航高 48 + 10 */
+  .ur-grid .uh-sec { margin-left: 0; margin-right: 0; }
+
+  /* 导航改为单行工具条：卷宗切换（左）+ 视图分段（右），
+     两行卡在桌面会留出大片空白，也没必要再占据一屏高度 */
+  .ur-nav { display: flex; align-items: center; gap: 18px; padding-top: 2px; padding-bottom: 2px; }
+  .ur-switch { flex: 1 1 auto; max-width: 470px; }
+  .ur-switch__i { display: flex; align-items: center; gap: 10px; padding: 9px 14px; }
+  .ur-switch__s { margin-top: 0; }
+  .ur-views { flex: none; margin-top: 0; margin-left: auto; }
+  .ur-ink { bottom: -2px; }
+}
+
+/* ---------------- 2. 吸顶导航（卷宗切换 + 视图分段） ---------------- */
+/* 页内为 no-pad 滚动容器（内容自带 16px 边距）：导航自身铺满宽度、内缩对齐 */
+.ur-nav {
+  position: sticky; top: 0; z-index: 30;
+  padding: 6px var(--page-pad) 4px;
+}
+/* 吸顶仅切换页面本色 + 细分隔线：瞬时切换不可感知，不产生突变或宽度跳动 */
+.ur-nav.is-stuck { background: var(--bg); border-bottom: .5px solid var(--line-hairline); }
+/* 吸顶后向下渐隐 16px，软化被裁切的内容边缘（不拦截指针） */
+.ur-nav::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 16px;
+  pointer-events: none; opacity: 0; transition: opacity var(--d-fast) var(--e-standard);
+  background: linear-gradient(to bottom, var(--bg), transparent);
+}
+.ur-nav.is-stuck::after { opacity: 1; }
+
+/* 视图分段：共享墨条在两项之间滑动，读起来是「同一支笔挪了位置」 */
+.ur-views { position: relative; display: flex; gap: 22px; margin-top: 2px; padding: 0 2px; }
+.ur-view {
+  position: relative; height: 36px; padding: 0; border: 0; background: none;
+  font-family: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--text-3);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: color var(--d-fast) var(--e-standard);
+}
+.ur-view.is-on { color: var(--text-1); font-weight: 700; }
+.ur-view:focus-visible { outline: none; box-shadow: var(--shadow-focus); border-radius: 4px; }
+.ur-ink {
+  position: absolute; left: 0; bottom: 0; height: 2px; width: 0;
+  border-radius: 2px; background: var(--primary);
+  transition: transform .34s var(--e-emph), width .34s var(--e-emph);
+  will-change: transform, width;
+}
+
+/* ---------------- 3. 卷宗状态带（hero） ---------------- */
+/* 页内唯一「有身份」的卡片：顶部金色发丝 + 右上角暖金晕，其余卡片保持纯白 */
+.ur-hero { position: relative; overflow: hidden; padding-top: 17px; }
+.ur-hero::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 132px; pointer-events: none;
+  background: radial-gradient(116% 100% at 82% -10%, var(--primary-soft), transparent 66%);
+}
+.ur-hero::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+  background: linear-gradient(90deg, var(--primary) 0%, var(--primary-soft-2) 38%, transparent 78%);
+}
+.ur-hero > * { position: relative; }
+
+.ur-hero__top { display: flex; align-items: center; gap: 8px; }
+.ur-tier {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 8px;
+  border-radius: 6px; font-size: var(--fs-xs); font-weight: 600; line-height: 1;
+  border: 1px solid transparent; flex: none; white-space: nowrap; letter-spacing: .02em;
+}
+.ur-tier--in { background: var(--primary-soft); color: var(--primary-dim); border-color: var(--accent-line); }
+.ur-hero__mon {
+  flex: 1; min-width: 0; font-size: var(--fs-xs); color: var(--text-3);
+  font-variant-numeric: tabular-nums; letter-spacing: .02em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* 未结清：标签行 + 主数字，口径说明降为同行的次级灰字 */
+.ur-hero__lab {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px;
+  margin-top: 16px; font-size: var(--fs-sm); font-weight: 600; color: var(--text-2);
+  letter-spacing: .02em;
+}
+.ur-hero__hint {
+  font-size: var(--fs-xs); font-weight: 400; color: var(--text-4); letter-spacing: 0;
+}
+.ur-hero__hint::before { content: "·"; margin-right: 6px; color: var(--text-4); }
+.ur-hero .uh-bignum { margin-top: 4px; font-size: 36px; letter-spacing: -.02em; }
+
+/* 金额构成条：账单 100% 的分解（含超登时按登记总额归一，并画应付基准线） */
+.ur-comp {
+  position: relative; display: flex; height: 10px; margin-top: 16px;
+  border-radius: 999px; background: var(--bg-card-2); overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(22, 22, 22, .07);
+}
+.ur-comp__seg {
+  height: 100%; width: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24);
+  transition: width .62s var(--e-emph);
+}
+.ur-comp__seg:last-child { border-radius: 0 999px 999px 0; }
+/* 段与段之间留一道卡片底色缝隙：色块边界清楚，不糊成一片 */
+.ur-comp__seg + .ur-comp__seg { box-shadow: inset 2px 0 0 var(--bg-card), inset 0 1px 0 rgba(255, 255, 255, .24); }
+.ur-comp__s--ok { background: var(--success); }
+/* 未登记 = 尚未填充的余量：灰色斜纹读作「空着的这一段」 */
+.ur-comp__s--gap {
+  background-color: var(--bg-card-2);
+  background-image: repeating-linear-gradient(45deg, var(--line-strong) 0 1px, transparent 1px 4px);
+}
+.ur-comp__mark { position: absolute; top: -3px; bottom: -3px; width: 2px; border-radius: 2px; background: var(--text-2); opacity: .55; }
+
+/* 分解台账：账单金额为根，各项挂在同一根书脊上（点 = 构成条同色图例） */
+.ur-brk { margin-top: 14px; }
+.ur-brk__row {
+  display: grid; grid-template-columns: 7px minmax(0, 1fr) auto auto;
+  align-items: center; gap: 0 8px; padding: 9px 0;
+  font-size: var(--fs-sm); font-variant-numeric: tabular-nums;
+}
+.ur-brk__row.is-base { padding-top: 2px; padding-bottom: 10px; }
+.ur-brk__dot {
+  width: 7px; height: 7px; border-radius: 2px; box-sizing: border-box; background: var(--line-strong);
+}
+.ur-brk__dot.is-bill { background: var(--text-3); }
+.ur-brk__dot.is-ok { background: var(--success); }
+.ur-brk__dot.is-gap { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.ur-brk__k {
+  min-width: 0; color: var(--text-3); overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.ur-brk__k em { font-style: normal; margin-left: 6px; font-size: var(--fs-xs); color: var(--text-4); }
+.ur-brk__row.is-base .ur-brk__k { color: var(--text-1); font-weight: 600; }
+.ur-brk__pct { font-size: var(--fs-xs); color: var(--text-4); letter-spacing: .01em; }
+.ur-brk__v { font-weight: 600; color: var(--text-1); text-align: right; }
+.ur-brk__v.v--ok { color: var(--success); }
+/* 子项书脊：从「账单金额」圆点中线下延，形成树状引线 */
+.ur-brk__kids { padding-left: 3px; border-left: 1px solid var(--line-strong); }
+.ur-brk__kids .ur-brk__row { padding-left: 13px; }
+/* 超登不进树（不参与账单构成），单独一条告警行 */
+.ur-brk__over {
+  display: flex; align-items: center; gap: 6px; margin-top: 8px; padding: 8px 10px;
+  border-radius: var(--r-s); background: var(--error-soft); color: var(--error);
+  font-size: var(--fs-xs); font-weight: 600; line-height: 1.5;
+}
+
+/* 时限条 */
+.ur-due {
+  display: flex; align-items: center; gap: 7px; margin-top: 16px; padding: 10px 12px;
+  border-radius: var(--r-m); font-size: var(--fs-xs); font-weight: 600; line-height: 1.45;
+}
+.ur-due .ic { flex: none; }
+.ur-due--ok { background: var(--primary-soft); color: var(--primary-dim); }
+.ur-due--warn { background: var(--warning-soft); color: var(--warning-ink); }
+
+/* 账务进度轴（出账 / 登记，各带日期） */
+.ur-life { display: flex; margin-top: 18px; }
+.ur-life__s { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.ur-life__s .dot {
+  z-index: 1; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--bg-card-2); border: 1.5px solid var(--line-strong);
+  transition: background var(--d-fast) var(--e-standard), border-color var(--d-fast) var(--e-standard);
+}
+.ur-life__s .lb { font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; }
+.ur-life__s .dt { font-size: 10px; color: var(--text-4); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ur-life__s:not(:last-child)::before {
+  content: ""; position: absolute; top: 3.5px; left: calc(50% + 7px);
+  width: calc(100% - 14px); height: 1.5px; background: var(--line-strong);
+  transition: background var(--d-fast) var(--e-standard);
+}
+/* 已完成的节点，其后的连线同步变金：进度是「走过的路」，不是一排灰点 */
+.ur-life__s.is-done .dot { background: var(--primary); border-color: var(--primary); }
+.ur-life__s.is-done:not(:last-child)::before { background: var(--primary); opacity: .5; }
+.ur-life__s.is-done .lb { color: var(--text-2); }
+.ur-life__s.is-cur .dot { background: var(--bg-card); border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+.ur-life__s.is-cur .lb { color: var(--text-1); font-weight: 600; }
+/* 当前节点呼吸：2.6s 一次，幅度极轻，只提示「停在这里」 */
+.ur-life__s.is-cur .dot { animation: ur-breathe 2.6s var(--e-standard) infinite; }
+@keyframes ur-breathe {
+  0%, 100% { box-shadow: 0 0 0 3px var(--primary-soft); }
+  50% { box-shadow: 0 0 0 5px transparent; }
+}
+
+/* 口径公式（合格消费 → 账单），避免明细合计与账单两个金额口径混淆 */
+.ur-formula {
+  margin-top: 12px; padding: 9px 11px; border-radius: var(--r-s);
+  background: var(--bg-card-2); border-left: 2px solid var(--line-strong);
+  font-size: var(--fs-xs); line-height: 1.7; color: var(--text-3); font-variant-numeric: tabular-nums;
+}
+.ur-formula b { color: var(--text-1); font-weight: 600; }
+
+/* ---------------- 5. 登记行（明细） ---------------- */
+.ur-reg { padding: 12px 0; border-top: 1px solid var(--line-hairline); }
+.ur-reg:first-child { border-top: 0; }
+.ur-reg.is-void { opacity: .62; }
+.ur-reg__hd { display: flex; align-items: flex-start; gap: 8px; }
+.ur-reg__tap { flex: 1; min-width: 0; display: block; padding: 0; border: 0; background: none; font-family: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ur-reg__tap:focus-visible { outline: none; box-shadow: var(--shadow-focus); border-radius: 4px; }
+.ur-reg__tap:active { opacity: .7; }
+.ur-reg__top { display: flex; align-items: center; gap: 8px; }
+.ur-reg__amt { font-size: var(--fs-md); font-weight: 700; color: var(--text-1); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.ur-reg__meta { display: block; margin-top: 4px; font-size: var(--fs-xs); color: var(--text-3); line-height: 1.5; }
+.ur-reg__doc {
+  flex: none; display: inline-flex; align-items: center; gap: 3px;
+  height: 26px; padding: 0 9px; border-radius: 999px;
+  border: 1px solid var(--line); background: transparent;
+  font-family: inherit; font-size: var(--fs-xs); font-weight: 600; color: var(--text-2);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background var(--d-fast) var(--e-standard), border-color var(--d-fast) var(--e-standard),
+              color var(--d-fast) var(--e-standard);
+}
+.ur-reg__doc:active { background: var(--bg-card-2); }
+@media (hover: hover) {
+  .ur-reg__doc:hover { border-color: var(--line-strong); color: var(--text-1); }
+}
+
+/* ---------------- 6. 月份分组 ---------------- */
+.ur-ghead { display: flex; align-items: center; gap: 8px; margin: 20px 0 8px; }
+.ur-ghead:first-child { margin-top: 4px; }
+.ur-ghead__m { font-size: var(--fs-sm); font-weight: 700; color: var(--text-2); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.ur-ghead__tag {
+  flex: none; padding: 1px 6px; border-radius: 5px; font-size: 10px; font-weight: 600; line-height: 1.6;
+  background: var(--primary-soft); color: var(--primary-dim);
+}
+.ur-ghead__rule { flex: 1; height: 1px; background: var(--line); }
+.ur-ghead__n { flex: none; font-size: var(--fs-xs); color: var(--text-4); font-variant-numeric: tabular-nums; }
+
+/* ---------------- 7. 金额构成 ---------------- */
+.ur-fact { display: flex; align-items: flex-start; gap: 10px; padding: 12px 0; border-top: 1px solid var(--line-hairline); }
+.ur-fact:first-child { border-top: 0; }
+.ur-fact__ic { flex: none; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--bg-card-2); color: var(--text-3); }
+.ur-fact__ic--bad { background: var(--error-soft); color: var(--error); }
+.ur-fact__ic--wait { background: var(--warning-soft); color: var(--warning-ink); }
+.ur-fact__ic--ok { background: var(--success-soft); color: var(--success); }
+.ur-fact__b { flex: 1; min-width: 0; }
+.ur-fact__t { display: block; font-size: var(--fs-sm); font-weight: 600; color: var(--text-1); }
+.ur-fact__t em { font-style: normal; margin-left: 4px; font-size: var(--fs-xs); font-weight: 500; color: var(--text-3); }
+.ur-fact__d { display: block; margin-top: 3px; font-size: var(--fs-xs); line-height: 1.6; color: var(--text-3); }
+/* 停留/处理期等次生信息收成小标签，不再挤在金额下方 */
+.ur-fact__tag {
+  display: inline-flex; align-items: center; gap: 3px; margin-top: 6px; padding: 2px 7px;
+  border-radius: 999px; background: var(--bg-card-2); color: var(--text-3);
+  font-size: 10px; font-weight: 600; line-height: 1.5; font-variant-numeric: tabular-nums;
+}
+.ur-fact__tag--bad { background: var(--error-soft); color: var(--error); }
+.ur-fact__tag--wait { background: var(--warning-soft); color: var(--warning-ink); }
+.ur-fact__v { flex: none; max-width: 40%; text-align: right; font-size: var(--fs-sm); font-weight: 700; color: var(--text-1); font-variant-numeric: tabular-nums; word-break: break-all; }
+
+.ur-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.ur-tile { padding: 11px 12px; border-radius: var(--r-m); background: var(--bg-card-2); }
+.ur-tile__k { font-size: var(--fs-xs); color: var(--text-3); }
+.ur-tile__v { margin-top: 4px; font-size: var(--fs-lg); font-weight: 700; color: var(--text-1); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.ur-tile__v small { font-size: var(--fs-xs); font-weight: 600; color: var(--text-3); margin-left: 2px; letter-spacing: 0; }
+/* 轨道要比卡片底色深一档：0% 时也得看见「这里是空轨道」，不能读成「没有这条」 */
+.ur-tile__bar { height: 4px; margin-top: 7px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.ur-tile__bar i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--primary); transition: width .7s var(--e-emph); }
+.ur-tile__bar i.is-done { background: var(--success); }
+.ur-tile__s { margin-top: 6px; font-size: 10px; line-height: 1.45; color: var(--text-3); }
+
+/* 月度对照：两根横向对照条 + 环比标签 */
+.ur-cmrow { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 0; }
+.ur-cmrow + .ur-cmrow { border-top: 1px solid var(--line-hairline); }
+.ur-cmrow .k { font-size: var(--fs-xs); color: var(--text-3); }
+.ur-cmrow .track { height: 6px; border-radius: 999px; background: var(--bg-card-2); overflow: hidden; }
+.ur-cmrow .track i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--text-4); transition: width .7s var(--e-emph); }
+.ur-cmrow.is-cur .track i { background: var(--primary); }
+.ur-cmrow .v { font-size: var(--fs-sm); font-weight: 700; color: var(--text-1); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ur-delta {
+  display: inline-flex; align-items: center; gap: 4px; margin-top: 10px; padding: 3px 8px;
+  border-radius: 999px; font-size: var(--fs-xs); font-weight: 600;
+  background: var(--bg-card-2); color: var(--text-2);
+}
+.ur-delta--up { background: var(--success-soft); color: var(--success); }
+.ur-delta--down { background: var(--warning-soft); color: var(--warning-ink); }
+
+/* ---------------- 8. 杂项 ---------------- */
+.ur-link {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 13px 0; border: 0; border-top: 1px solid var(--line-hairline);
+  background: none; font-family: inherit; font-size: var(--fs-sm);
+  color: var(--text-2); text-align: left; text-decoration: none; cursor: pointer;
+}
+.ur-link:first-child { border-top: 0; }
+.ur-link .ic { color: var(--text-3); flex: none; transition: transform var(--d-fast) var(--e-standard), color var(--d-fast) var(--e-standard); }
+.ur-link:active { opacity: .62; }
+@media (hover: hover) { .ur-link:hover .ic { transform: translateX(2px); color: var(--text-2); } }
+.ur-link__t { flex: 1; min-width: 0; }
+.ur-link__s { font-size: var(--fs-xs); color: var(--text-3); }
+
+.ur-more {
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  width: 100%; min-height: 40px; margin-top: 8px; border: 0; background: none;
+  font-family: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--primary-dim);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.ur-more .ic { transition: transform var(--d-fast) var(--e-standard); }
+.ur-more:active { opacity: .6; }
+@media (hover: hover) { .ur-more:hover .ic { transform: translateX(2px); } }
+
+.ur-empty { padding: 8px 0 4px; font-size: var(--fs-sm); color: var(--text-3); }
+
+/* 账单行：整行可点 → 单据弹窗（账期 + 金额 + chev，热区 = 整行） */
+.ur-stmt {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; padding: 13px 0; border: 0; border-top: 1px solid var(--line-hairline);
+  background: none; font-family: inherit; font-size: var(--fs-sm); color: var(--text-2);
+  text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: color var(--d-fast) ease;
+}
+.ur-stmt:first-child { border-top: 0; }
+.ur-stmt .k { font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.ur-stmt .v { display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+.ur-stmt .v b { font-weight: 700; color: var(--text-1); }
+.ur-stmt .ic { color: var(--text-4); flex: none; transition: transform var(--d-fast) var(--e-standard), color var(--d-fast) var(--e-standard); }
+.ur-stmt:active { opacity: .6; }
+@media (hover: hover) {
+  .ur-stmt:hover .k { color: var(--text-1); }
+  .ur-stmt:hover .ic { transform: translateX(2px); color: var(--text-3); }
+}
+
+/* 跳转目标定位（吸顶导航之下）与高亮 */
+[data-anchor] { scroll-margin-top: 96px; }
+@keyframes ur-flash {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  25% { box-shadow: 0 0 0 3px var(--primary-soft-2); }
+  65% { box-shadow: 0 0 0 3px transparent; }
+}
+.ur-flash { animation: ur-flash 1.2s var(--e-out); }
+
+/* 触控热区：小尺寸控件保持视觉尺寸不变，命中区补足到 44×44（移动端可点性），
+   用 ::before 透明层实现；.ur-view 的 ::after 已用于当前页下划线，故不用 ::after。 */
+.ur-view, .ur-reg__doc { position: relative; }
+.ur-view::before, .ur-reg__doc::before {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ur-panel > *, .ur-grid__aside, .ur-grid__main, .ur-flash { animation: none; }
+  .ur-comp__seg, .ur-ink,
+  .ur-tile__bar i, .ur-cmrow .track i, .ur-nav::after { transition: none; }
+  .ur-life__s.is-cur .dot { animation: none; }
+}
+
+/* 窄屏：进度轴文字收紧，避免折行（390 是设计基准宽，不在此档内） */
+@media (max-width: 360px) {
+  .ur-life__s .lb { font-size: 10px; }
+  .ur-hero .uh-bignum { font-size: 32px; }
+}

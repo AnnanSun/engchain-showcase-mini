@@ -2,6 +2,38 @@
 
 建筑行业供需匹配平台的高保真静态模拟小程序 Demo，基于 App 端原型 `lioilioil/engchain-showcase` 重构，采用手机外壳展示，兼容 uni-app 代码组织方式。
 
+## 看哪个页面（唯一入口）
+
+拉下代码后，启动本地静态服务，**只打开 `preview.html` 这一个地址**：
+
+```bash
+python -m http.server 8000
+# 然后浏览器访问
+http://127.0.0.1:8000/preview.html
+```
+
+`preview.html` 有两种形态，同一个文件，靠地址参数区分：
+
+| 地址 | 形态 | 给谁看 |
+| --- | --- | --- |
+| `preview.html` | 交付形态：整屏只有一部手机，无任何开发元素 | **对外演示、评审、客户** |
+| `preview.html?dev=1` | 走查台：左侧 11 个模块导航 + 右侧页面说明 + 顶部演示按钮 | 内部自查、逐页验收 |
+
+仓库里其余 HTML **不是另外的版本**，是本 Demo 引用的页面本体：
+
+| 文件 | 说明 | 是否需要直接打开 |
+| --- | --- | --- |
+| `home.html` | 首页页面本体 | 否 |
+| `pages/**/*.html` | 104 个页面本体 | 否 |
+| `index.html` | App 原型自带的「认证引导」页，是页面本体之一 | 否 |
+| `showcase.html` | App 原型自带的全量展示壳（无小程序化） | 否 |
+
+**直接打开页面本体看到的是 App 原样**（悬浮 Dock、灵动岛），不是小程序的最终形态。小程序化（胶囊、微信状态栏、原生 tabBar、微信授权弹窗、下载引导浮层）由 `js/mini-adapter.js` 在 `preview.html` 加载页面时注入，页面源码本身不受影响 —— 这也是同一份页面在两个入口看起来不一样的原因。
+
+> 一句话：**交付物只有一个入口 `preview.html`；`pages/` 与 `home.html` 是它装载的内容，`showcase.html`、`index.html` 是原仓库遗留，可忽略。**
+
+如果部署到 GitHub Pages，根路径会命中原型自带的 `index.html`（认证引导页，App 形态），分享链接请直接写成 `https://<账号>.github.io/<仓库名>/preview.html`。
+
 ## 重要说明
 
 本项目交付物是**浏览器运行的静态 H5 Demo**，不是已打包的微信小程序工程。
@@ -16,31 +48,20 @@
 
 ```
 engchain-showcase-mini/
-├── docs/          需求文档（功能清单 v2.1、项目交接文档）
-├── pages/         页面目录（待填充）
-├── components/    组件目录（待填充）
-├── js/            数据层与业务逻辑（从 App 原型复用）
-├── css/           样式系统（从 App 原型复用）
-└── assets/        图片与静态资源（从 App 原型复用，310 个文件）
+├── preview.html           ★ 唯一入口（交付形态 / ?dev=1 走查台）
+├── home.html              首页本体
+├── pages/                 104 个页面本体（11 个业务模块）
+├── js/
+│   ├── mini-adapter.js    小程序化注入层（胶囊/状态栏/tabBar/授权/下载引导）
+│   ├── common.js          公共渲染（tabBar、页面过渡）
+│   └── data.js 等         数据层与业务逻辑（从 App 原型复用）
+├── css/                   样式系统（app.css、liquid-dock.css、iphone-frame.css 等）
+├── assets/                图片与静态资源（自 App 原型复用）
+├── docs/                  需求文档（功能清单 v2.1、项目交接文档）
+└── showcase.html          原仓库遗留的全量展示壳（非交付入口）
 ```
 
-## 已预置资产
-
-- `js/data.js`、`domain.js`、`stores.js`、`databus.js`、`liquid-glass.iife.js`
-- `css/` 全套样式，含 `app.css`、`liquid-dock.css`、`iphone-frame.css`、`pura-frame.css`
-- `assets/` 全套图片资源
-
-## 开发路线
-
-采用「外壳优先」策略：
-
-1. 源页面原样挂载 + 手机外壳 + G 层路由拦截 + 引导浮层
-2. 先做垂直切片：首页 → 供需列表 → 详情 → 积分解锁 → 订单 + 引导浮层
-3. 切片验证通过后，再决定是否进行页面模板化
-
 ## 需求文档
-
-开发前请阅读：
 
 - `docs/项目交接文档.md` — 项目目标、全部决策、关键事实、文件位置、开发路径
 - `docs/功能清单与改造映射表-v2.1.md` — 104 页逐页标注与改造映射

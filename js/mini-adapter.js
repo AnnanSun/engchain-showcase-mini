@@ -63,6 +63,16 @@
     '[data-mini] .app-nav-shell .ai-orb-entry{display:none!important;}',
     '[data-mini] .app-tabbar{display:flex!important;position:absolute!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:50px!important;border-radius:0!important;background:transparent!important;padding:0!important;margin:0!important;flex:none!important;box-shadow:none!important;transform:none!important;}',
     '[data-mini] .app-tabbar::before,[data-mini] .app-tabbar::after{display:none!important;}',
+    /* 微信 tabBar 中间发布入口：4 个 tab 让出中间一位，中央凸起圆形按钮 */
+    '[data-mini] .app-tabbar .app-tab{flex:0 0 20%!important;}',
+    '[data-mini] .app-tabbar .app-tab:nth-child(1),[data-mini] .app-tabbar .app-tab:nth-child(2){margin-right:0!important;}',
+    '[data-mini] .app-tabbar .app-tab:nth-child(3){margin-left:20%!important;}',
+    '[data-mini] .mini-publish-tab{position:absolute!important;left:50%!important;bottom:8px!important;transform:translateX(-50%)!important;width:48px!important;height:48px!important;border-radius:50%!important;background:linear-gradient(145deg,#C9A45C,#B08A3C)!important;border:3px solid #fff!important;box-shadow:0 3px 12px rgba(120,90,40,.28)!important;display:flex!important;align-items:center!important;justify-content:center!important;color:#fff!important;z-index:2!important;text-decoration:none!important;-webkit-tap-highlight-color:transparent;}',
+    '[data-mini] .mini-publish-tab svg{width:24px!important;height:24px!important;stroke:#fff!important;stroke-width:2!important;}',
+    /* 中间凸起按钮严格对齐 App 那颗纯 + 圆球：不加文字（原来这里挂过「发布」两个字，
+       定位点在按钮下方 4px，正好越过视口底边被裁掉，界面上从来就看不见，代码是死的） */
+    /* 回到顶部圆钮让开凸起的发布按钮，避免两个圆叠在一起 */
+    '[data-mini] .engchain-backtop[style*="bottom"]{bottom:96px!important;}',
     '[data-mini] .app-tab{flex:1!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;height:50px!important;padding:4px 0 2px!important;border-radius:0!important;background:transparent!important;color:#7A7A7A!important;transition:none!important;}',
     '[data-mini] .app-tab svg{width:24px!important;height:24px!important;stroke:#7A7A7A!important;transform:none!important;}',
     '[data-mini] .app-tab .tab-label{font-size:10px!important;line-height:1!important;color:#7A7A7A!important;font-weight:400!important;}',
@@ -76,7 +86,11 @@
 
     /* === 3. G 层入口角标 === */
     '.mini-g-tag{position:absolute;top:2px;right:2px;z-index:50;font-size:8px;line-height:1;padding:2px 4px;border-radius:6px;background:#FA5151;color:#fff;font-weight:600;white-space:nowrap;box-shadow:0 1px 3px rgba(250,81,81,.3);pointer-events:none;}',
-    '[data-mini] .kk-item,[data-mini] .home-channel,[data-mini] .link-card{position:relative;}',
+    '[data-mini] .kk-item,[data-mini] .home-channel,[data-mini] .link-card,[data-mini] .tool-item,[data-mini] .af-item{position:relative;}',
+    /* 常用服务的格子比首页金刚区窄，角标要贴到图标右上角外侧，别压住图标本身 */
+    '[data-mini] .tool-item .mini-g-tag{top:-6px;right:-3px;}',
+    /* 全部功能页（43 项功能矩阵）：角标贴格子右上角，图标区本身已有 ✓/锁徽章，角标不压它 */
+    '[data-mini] .af-item .mini-g-tag{top:-4px;right:-3px;}',
     '[data-mini] .kk-item{overflow:visible!important;}',
 
     /* === 4. 微信登录授权弹窗 === */
@@ -84,15 +98,16 @@
     '.wx-auth{width:100%;background:#fff;border-radius:14px 14px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom,34px));animation:wx-up .25s cubic-bezier(.2,.9,.3,1);}',
     '@keyframes wx-up{from{transform:translateY(100%);}to{transform:translateY(0);}}',
     '.wx-auth-hd{text-align:center;margin-bottom:20px;}',
-    '.wx-auth-hd .wx-appico{width:56px;height:56px;border-radius:14px;background:linear-gradient(145deg,#07C160,#06AD56);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;font-weight:700;}',
+    '.wx-auth-hd .wx-appico{width:56px;height:56px;border-radius:14px;background:linear-gradient(145deg,#C9A45C,#B08A3C);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;font-weight:700;}',
     '.wx-auth-hd h4{margin:0 0 6px;font-size:16px;font-weight:600;color:#181818;}',
     '.wx-auth-hd p{margin:0;font-size:12px;color:#888;}',
     '.wx-scope{padding:14px;background:#F7F7F7;border-radius:10px;margin-bottom:18px;}',
     '.wx-scope-t{font-size:13px;font-weight:600;color:#181818;margin-bottom:10px;}',
     '.wx-scope-i{display:flex;align-items:center;gap:10px;font-size:12px;color:#4A4A4A;padding:5px 0;}',
     '.wx-scope-i .ic{width:18px;height:18px;border-radius:50%;background:#07C160;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;flex:none;}',
-    '.wx-btns{display:flex;flex-direction:column;gap:10px;}',
-    '.wx-btn{width:100%;height:44px;border-radius:8px;border:0;font-size:15px;font-weight:500;cursor:pointer;}',
+    /* 微信小程序授权弹窗：拒绝 / 允许 左右并排，允许在右 */
+    '.wx-btns{display:flex;flex-direction:row;gap:10px;}',
+    '.wx-btn{flex:1;width:auto;height:44px;border-radius:8px;border:0;font-size:15px;font-weight:500;cursor:pointer;}',
     '.wx-btn.primary{background:#07C160;color:#fff;}',
     '.wx-btn.default{background:#F2F2F2;color:#181818;}',
     '.wx-btn.ghost{background:transparent;color:#576B95;}',
@@ -101,36 +116,66 @@
     /* 状态栏 4~36px + 胶囊行 40~72px → 顶部内容从 44px 起；右上操作区避让胶囊 */
     '[data-mini] body:not([data-tab="home"]) .page-header{padding-top:44px!important;}',
     '[data-mini] body:not([data-tab="home"]) .wb-head{padding-top:44px!important;}',
-    '[data-mini] body:not([data-tab="home"]) .topbar{padding-right:77px!important;}',
+    '[data-mini] body:not([data-tab="home"]) .topbar{padding-top:44px!important;padding-right:77px!important;}',
     '[data-mini] body:not([data-tab="home"]) .ph-top{padding-right:80px!important;}',
+    /* 发布助手（.topbar）与一句话发布（.be-top）原来只避让了右侧胶囊、没避让上方，
+       返回圆钮正好画在状态栏时间底下、标题与时间同一行。这里补 44px 上边距。 */
+    '[data-mini] body:not([data-tab="home"]) .be-top{padding-top:44px!important;padding-right:46px!important;}',
+    /* 一句话发布右上角的「发布预览」眼睛：小程序里用不上（信息在编辑器内可见），
+       隐藏掉，同时补一个等宽 36px 的占位，让标题的居中位置保持不变。 */
+    '[data-mini] .be-top #btn-preview{display:none!important;}',
+    '[data-mini] .be-top::after{content:"";flex:none;width:36px;height:36px;}',
     /* 二级页导航条（.navbar，86 个页面）：下移到状态栏下方，右侧避让胶囊 */
     '[data-mini] body:not([data-tab="home"]) .navbar{margin-top:44px!important;padding-right:80px!important;}',
 
     /* === 6. 通用：隐藏 App 的悬浮玻璃球相关 === */
     '[data-mini] .glass-orb,[data-mini] .orb-guide-tip,[data-mini] .back-to-top{display:none!important;}',
 
-    /* === 7. 首页小程序化改造 === */
-    /* 顶部：只留 ENGCHAIN，隐藏登录/定位/搜索（搜索移到下一行） */
+    /* === 7. 首页小程序化改造（参考体检类小程序的"照片头图 + 白纸盖住"结构） === */
+    /* 顶部：只留 ENGCHAIN，登录入口与旧定位行隐藏（定位并入搜索框内） */
     '[data-mini] #home-auth-entry,[data-mini] .app-top .app-location{display:none!important;}',
-    /* 搜索栏：独立一行，拉伸，左右边距 16px，完整搜索框边框 */
-    '.mini-search-row{padding:18px 16px 12px;margin-top:2px;}',
-    '.mini-search-row .brand-search{display:flex!important;width:100%!important;height:38px!important;background:#fff!important;border:1px solid rgba(176,138,60,.22)!important;border-radius:19px!important;padding:0 14px!important;box-shadow:0 1px 3px rgba(120,100,70,.05)!important;}',
-    '.mini-search-row .brand-search:focus-visible{border-bottom:1px solid rgba(176,138,60,.22)!important;}',
-    '[data-mini] .app-top{justify-content:flex-start!important;padding-bottom:0!important;}',
-    /* 金刚区：4 列平均分布 + 展开按钮单独一行 */
-    '[data-mini] .home-kk .kk-row.mini-kk-four{grid-template-columns:repeat(4,1fr)!important;}',
-    '.mini-kk-more-wrap{display:flex!important;justify-content:center!important;margin-top:2px;}',
-    '.mini-kk-more{display:flex;align-items:center;justify-content:center;gap:4px;font-size:11px;color:#8A6A2C;padding:6px 16px;cursor:pointer;}',
-    '.mini-kk-more svg{width:12px;height:12px;stroke:#8A6A2C;transition:transform .2s;}',
-    '.mini-kk-more.open svg{transform:rotate(180deg);}',
-    '[data-mini] .home-kk .kk-item.mini-hidden{display:none!important;}',
-    /* 资源/供需 tab：改成微信风格下划线 tab + 位置入口 */
-    '[data-mini] .home-tabs .seg{background:transparent!important;padding:0!important;gap:24px!important;border-bottom:1px solid rgba(120,100,70,.1)!important;margin:0 16px 12px!important;}',
-    '[data-mini] .home-tabs .seg .seg-item{flex:0 1 auto!important;padding:0 0 10px!important;font-size:14px!important;font-weight:500!important;color:#8A857A!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;position:relative!important;}',
-    '[data-mini] .home-tabs .seg .seg-item.active{color:#B08A3C!important;font-weight:600!important;}',
-    '[data-mini] .home-tabs .seg .seg-item.active::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:20px;height:2px;border-radius:2px;background:#B08A3C;}',
-    '.mini-loc-tab{margin-left:auto;font-size:12px;color:#8A6A2C;display:flex;align-items:center;gap:3px;}',
-    '.mini-loc-tab svg{width:13px;height:13px;stroke:#8A6A2C;}',
+    '[data-mini] .app-top{position:relative!important;z-index:2!important;justify-content:flex-start!important;padding-bottom:0!important;}',
+    /* 搜索行下留 12px：滚动时内容/吸顶条滑上来不会与搜索框贴边 */
+    '[data-mini] body[data-tab="home"] .app-top{padding-bottom:12px!important;}',
+
+    /* 7.1 头图：工程照片只铺顶部约 1/3，滚动时不动（滚动发生在 .scroll 内） */
+    '[data-mini] body[data-tab="home"] .phone::before{content:"";position:absolute!important;left:0;right:0;top:0;height:336px;background:url(assets/guide/hero-guide.jpg) center top / cover no-repeat;z-index:0;pointer-events:none;}',
+    /* 照片顶部压一层极淡白雾，保证 ENGCHAIN 字标在浅色网格上仍可读 */
+    '[data-mini] body[data-tab="home"] .phone::after{content:"";position:absolute!important;left:0;right:0;top:0;height:336px;background:linear-gradient(180deg,rgba(255,252,246,.90) 0%,rgba(255,252,246,.46) 20%,rgba(255,252,246,0) 46%,rgba(72,54,26,.08) 82%,rgba(72,54,26,.22) 100%);z-index:0;pointer-events:none;}',
+
+    /* 7.2 搜索行：整条白框浮在照片上，左侧城市 + 定位图标，右侧放大镜（原位置不变） */
+    '[data-mini] body[data-tab="home"] .mini-search-row{position:relative!important;z-index:2!important;padding:14px 16px 12px!important;margin:0!important;}',
+    '[data-mini] body[data-tab="home"] .mini-search-row .brand-search{display:flex!important;align-items:center!important;width:100%!important;height:44px!important;background:#fff!important;border:0!important;border-radius:22px!important;padding:0 14px 0 0!important;box-shadow:0 6px 20px rgba(60,45,20,.13),0 1px 0 rgba(255,255,255,.9) inset!important;}',
+    '[data-mini] body[data-tab="home"] .mini-search-row .brand-search:focus-visible{border:0!important;outline:none!important;}',
+    '[data-mini] .mini-city{display:flex!important;align-items:center!important;gap:3px!important;flex:none!important;height:44px!important;padding:0 12px 0 15px!important;font-size:13px!important;font-weight:600!important;color:#3A3327!important;letter-spacing:.01em;white-space:nowrap;}',
+    '[data-mini] .mini-city svg{width:13px!important;height:13px!important;stroke:#8A6A2C!important;flex:none!important;}',
+    '[data-mini] .mini-city-sep{flex:none!important;width:1px!important;height:15px!important;background:rgba(120,100,70,.16)!important;}',
+    '[data-mini] .mini-search-row .bs-seed{padding-left:12px!important;}',
+
+    /* 7.3 白纸：照片不参与滚动（.phone::before 固定），白纸随内容滚动，向上盖过照片直到贴住顶栏。
+       做法：.scroll 自身透明，内部第一块 .mini-home-hero 只占位（透出下方固定照片），
+       其后才是白纸 .mini-home-sheet。滚动时白纸向上滑，照片静止，形成"白纸推走照片"的层叠关系。 */
+    '[data-mini] body[data-tab="home"] .scroll{position:relative!important;z-index:1!important;background:transparent!important;border-radius:0!important;margin-top:0!important;box-shadow:none!important;padding-bottom:0!important;}',
+    '[data-mini] .mini-home-hero{height:92px;flex:none;pointer-events:none;}',
+    '[data-mini] .mini-home-sheet{position:relative;z-index:1;background:#fff;border-radius:28px 28px 0 0;box-shadow:0 -14px 36px rgba(60,45,20,.20),0 -1px 0 rgba(255,255,255,.85);padding-bottom:96px;}',
+    '[data-mini] body[data-tab="home"] .home-kk{padding-top:20px!important;}',
+    /* 资源/供需 tab：吸顶时与上方留 8px，文字不贴边；底色跟白纸一致，不留米灰色带 */
+    '[data-mini] .home-tabs{padding-top:8px!important;background:#fff!important;}',
+    /* 一级：粗体大字 + 金色下划线；与二级胶囊形成明确层级 */
+    '[data-mini] .home-tabs .seg{background:transparent!important;padding:0!important;gap:28px!important;border-bottom:0!important;margin:0 16px 8px!important;}',
+    '[data-mini] .home-tabs .seg .seg-item{flex:0 1 auto!important;padding:0 0 8px!important;font-size:17px!important;font-weight:500!important;color:#9C968B!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;position:relative!important;letter-spacing:.01em!important;}',
+    '[data-mini] .home-tabs .seg .seg-item.active{color:#2A2723!important;font-weight:700!important;}',
+    '[data-mini] .home-tabs .seg .seg-item.active::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:22px;height:3px;border-radius:2px;background:#B08A3C;}',
+    /* 二级：胶囊按钮组，选中实心底色；隐藏原型动态下划线，避免两级都靠线区分 */
+    '[data-mini] .sub-ind{display:none!important;}',
+    '[data-mini] .sub-scroll{padding-top:4px!important;padding-right:62px!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important;}',
+    '[data-mini] .sub-fade{width:62px!important;background:linear-gradient(to right,rgba(255,255,255,0) 0%,rgba(255,255,255,1) 68%)!important;}',
+    '[data-mini] .sub-more{right:0!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;width:34px!important;min-width:34px!important;box-sizing:border-box!important;padding:0 16px 0 0!important;gap:0!important;font-size:0!important;line-height:0!important;}',
+    '[data-mini] .sub-more::after{content:"";display:block;width:7px;height:7px;border-right:1.7px solid #B08A3C;border-bottom:1.7px solid #B08A3C;transform:rotate(-45deg);margin-top:-2px;}',
+    '[data-mini] .sub-item{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;height:30px!important;padding:0 11px!important;margin-right:8px!important;border:0!important;border-radius:15px!important;background:#F1EFEA!important;color:#6B665D!important;font-size:12px!important;font-weight:500!important;line-height:1!important;vertical-align:middle!important;}',
+    '[data-mini] .sub-item.active{background:#F7F0E2!important;color:#8A6A2C!important;font-weight:600!important;}',
+    '[data-mini] .sub-item .sub-cnt{margin-left:0!important;color:inherit!important;opacity:.6!important;vertical-align:0!important;}',
+    '[data-mini] .sub-item:last-of-type{margin-right:14px!important;}',
 
     /* === 8. 发现 / 消息 顶栏统一（左品牌 · 中标题 · 右侧操作）===
        胶囊固定为 top:40px / height:32px（占 40~72），中心线 56px。
@@ -160,7 +205,27 @@
     '[data-mini] body[data-tab="me"] .wb-head{padding-top:80px!important;}',
     /* 功能按钮与其它 tab 页图标按钮同规格（30×30 圆形 / 16px 描边图标） */
     '[data-mini] body[data-tab="me"] .wb-settings{width:30px!important;height:30px!important;}',
-    '[data-mini] body[data-tab="me"] .wb-settings svg{width:16px!important;height:16px!important;stroke-width:1.8!important;}'
+    '[data-mini] body[data-tab="me"] .wb-settings svg{width:16px!important;height:16px!important;stroke-width:1.8!important;}',
+    /* === 9.6 钱包隐私：眼睛开关 + 默认隐藏态 ===
+       隐藏态不再用 font-size:0（字宽塌陷 → 切换时布局变大变小，且 .dec 自带 15px 字号
+       会把 ".00" 漏出来），改为「字形透明 + 原位铺圆点」：
+       字符仍占原宽度，明文/遮蔽两态盒子尺寸完全一致，切换零位移；圆点用背景层
+       铺满同一块区域，宽度随金额自然伸展，不会漏字也不会截断。 */
+    '[data-mini] .mini-eye{flex:none;width:22px;height:22px;margin-left:2px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:#9C968B;align-self:center;position:relative;top:2px;transition:opacity .15s;}',
+    '[data-mini] .mini-eye svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;display:block;}',
+    '[data-mini] .mini-eye:active{opacity:.5;}',
+    '[data-mini] .mini-money-hidden .wb-balance .num,[data-mini] .mini-money-hidden .wb-pts-num{position:relative;color:transparent!important;}',
+    '[data-mini] .mini-money-hidden .wb-balance .num::after,[data-mini] .mini-money-hidden .wb-pts-num::after{content:"";position:absolute;left:0;right:0;top:50%;height:9px;transform:translateY(-50%);background-image:radial-gradient(circle,#9C968B 3px,transparent 3.2px);background-size:11px 9px;background-repeat:space;pointer-events:none;}',
+    /* 积分数字更小，圆点跟着缩小加密。用 repeat:space 而不是 repeat-x：
+       space 只铺「完整」的圆点并按剩余空间均分，窄盒子（积分 0 → 11px）不会在右边缘留半个点 */
+    '[data-mini] .mini-money-hidden .wb-pts-num::after{height:7px;background-image:radial-gradient(circle,#9C968B 1.6px,transparent 1.8px);background-size:5.5px 7px;background-repeat:space;}',
+    /* 我的页顶部条：本页头部（.wb-head）在滚动容器内，滚动时内容会从状态栏/胶囊下方穿过；
+       其他 Tab 的 .page-header 在滚动容器外，所以顶栏天然是固定的。这里补一条顶条，滚动后淡入。
+       高度 = 胶囊底 72 + 12 下边距：胶囊不贴边，内容也在 84px 处断开，和别的页「顶栏 + 间距 + 内容」同口径。 */
+    '[data-mini] .mini-me-topbar{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 84px);z-index:99990;pointer-events:none;opacity:0;transition:opacity .2s ease;background:var(--bg);box-shadow:0 1px 0 rgba(120,100,70,.07),0 6px 18px rgba(60,45,20,.05);}',
+    '[data-mini] .mini-me-topbar.on{opacity:1;}',
+    /* 我的页邀请横幅：统一收口到消息 tab，这里不再重复展示 */
+    '[data-mini] body[data-tab="me"] #org-identity-bar .pf-banner{display:none!important;}'
   ].join('\n');
   document.head.appendChild(css);
 
@@ -233,9 +298,18 @@
   ];
   function isG(url) {
     if (!url) return false;
-    var p = String(url).split('?')[0].split('#')[0];
+    var raw = String(url).split('?')[0].split('#')[0];
+    /* 页内跳转大量使用相对写法：'../wallet/index.html'、'delegates.html'。
+       原来只做字符串匹配，这类写法永远匹配不上 'pages/wallet/index' 这种带前缀的规则，
+       于是「我的」页钱包卡、常用服务里几个 App 专享入口能直接点进去。
+       这里先用当前页地址把 URL 绝对化，再同时拿原串和绝对路径去比对。 */
+    var abs = raw;
+    try { abs = new URL(raw, location.href).pathname; } catch (e) {}
+    var cands = [raw, abs, abs.charAt(0) === '/' ? abs.slice(1) : abs];
     for (var i = 0; i < G_PREFIXES.length; i++) {
-      if (p.indexOf(G_PREFIXES[i]) >= 0) return true;
+      for (var j = 0; j < cands.length; j++) {
+        if (cands[j].indexOf(G_PREFIXES[i]) >= 0) return true;
+      }
     }
     return false;
   }
@@ -305,8 +379,8 @@
           '<div class="wx-scope-i"><span class="ic">✓</span>' + (isPhone ? '获得你的手机号码' : '获得你的公开信息（昵称、头像等）') + '</div>' +
         '</div>' +
         '<div class="wx-btns">' +
-          '<button class="wx-btn primary" id="wx-allow">允许</button>' +
           '<button class="wx-btn default" id="wx-deny">拒绝</button>' +
+          '<button class="wx-btn primary" id="wx-allow">允许</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(mask);
@@ -332,22 +406,10 @@
   }
 
   /* ---------- 6. 拦截登录入口 ---------- */
+  /* 首页顶部的「未登录」小胶囊（#home-auth-entry）在小程序版是隐藏的（见样式表第 124 行），
+     小程序不设 App 那套登录入口，注册统一走微信授权弹窗。
+     这里原来还给它挂了微信登录按钮和点击事件——挂在一个永远看不见的元素上，属于死代码，已移除。 */
   function patchLogin() {
-    // 首页游客登录胶囊
-    var entry = document.getElementById('home-auth-entry');
-    if (entry && !entry.__miniPatched) {
-      entry.__miniPatched = true;
-      entry.addEventListener('click', function (e) {
-        e.preventDefault(); e.stopPropagation();
-        showWxAuth('profile');
-      }, true);
-      // 视觉改成微信绿色登录按钮
-      var b = entry.querySelector('a,button,div');
-      if (b) {
-        b.style.cssText += ';background:#07C160!important;color:#fff!important;border-radius:18px!important;';
-        b.textContent = '微信登录';
-      }
-    }
     // 登录页：拦截表单提交，改弹授权
     if (location.pathname.indexOf('pages/auth/login.html') >= 0) {
       var form = document.querySelector('.auth-card') || document.querySelector('.phone');
@@ -364,6 +426,123 @@
     }
   }
 
+  /* ---------- 6.5 注册引导入口：直接弹微信授权，不经过 App 登录页 ----------
+     两处都是原型自带的"注册即送 50 积分"引导，文案说注册，却跳 App 的
+     login.html（账号密码登录）。小程序里登录/注册统一走微信授权，这里拦截：
+       a) 首页游客态状态横幅（含「立即注册」、onclick 跳 login.html）
+       b) 营销卡片 register-guide（我的页小旗帜「去查看」/ 首页大卡「立即注册」）
+     注意排除卡片右上的关闭按钮，否则用户想关掉卡片也会被弹授权。 */
+  function patchRegisterEntries() {
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      // 关闭按钮：放行给原型自己处理
+      if (t.closest('.promo-close')) return;
+
+      var isBanner = false, isCard = false;
+      // a) 首页状态横幅：#home-status-banner 内、文案含「立即注册」的块
+      var banner = t.closest('#home-status-banner > div');
+      if (banner && /立即注册/.test(banner.textContent || '')) isBanner = true;
+      // b) 营销卡片 register-guide（大卡 / 小旗帜）
+      var card = t.closest('.promo-card[data-id="register-guide"]');
+      if (card) isCard = true;
+
+      if (isBanner || isCard) {
+        e.preventDefault();
+        e.stopPropagation();
+        showWxAuth('profile');
+      }
+    }, true);
+  }
+
+  /* ---------- 6.55 我的页：钱包隐私（游客余额兜底 + 金额隐藏开关） ---------- */
+  function patchWalletPrivacy() {
+    if (document.body.getAttribute('data-tab') !== 'me') return;
+    var line = document.querySelector('.wb-bal-line');
+    if (!line) return;
+
+    // 游客态余额兜底：与积分一致，未登录一律 0.00，杜绝读到上一账号残留
+    function forceGuestZero() {
+      var guest = false;
+      try {
+        guest = (window.DataBus && DataBus.isGuest && DataBus.isGuest()) ||
+          !!(window.UI && UI.state && UI.state.get() && UI.state.get().loggedIn === false);
+      } catch (e) {}
+      if (!guest) return;
+      var num = document.querySelector('#pf-wallet-balance');
+      if (!num) return;
+      var intEl = num.querySelector('.int'), decEl = num.querySelector('.dec');
+      if (intEl && intEl.textContent !== '0') intEl.textContent = '0';
+      if (decEl && decEl.textContent !== '.00') decEl.textContent = '.00';
+    }
+    forceGuestZero();
+    // 钱包是异步渲染的身份数据，延迟再兜两次，防止后续渲染覆盖
+    setTimeout(forceGuestZero, 800);
+    setTimeout(forceGuestZero, 1600);
+
+    // 眼睛开关：默认隐藏（闭眼），点击切换明文 / 圆点。整行宽度不随状态变化。
+    if (line.querySelector('.mini-eye')) return;
+
+    var ICON_OPEN = '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+    var ICON_OFF = '<svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.2A9.9 9.9 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.1 4.2"/><path d="M6.3 6.5C3.5 8.4 2 12 2 12s3.5 7 10 7a10.5 10.5 0 0 0 4.4-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+
+    var eye = document.createElement('span');
+    eye.className = 'mini-eye';
+    eye.setAttribute('role', 'button');
+    eye.innerHTML = ICON_OFF;
+    function syncEye(hidden) {
+      eye.innerHTML = hidden ? ICON_OFF : ICON_OPEN;
+      eye.setAttribute('aria-label', hidden ? '显示金额' : '隐藏金额');
+    }
+    // 默认闭眼：进入页面一律遮蔽
+    document.body.classList.add('mini-money-hidden');
+    syncEye(true);
+    eye.addEventListener('click', function (e) {
+      e.stopPropagation(); e.preventDefault();
+      syncEye(document.body.classList.toggle('mini-money-hidden'));
+    });
+    // 钱包整行有点击（查看详情），这里断掉按下事件，避免点眼睛触发跳转/涟漪
+    ['pointerdown', 'mousedown', 'touchstart'].forEach(function (t) {
+      eye.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true });
+    });
+    line.appendChild(eye);
+  }
+
+  /* ---------- 6.6 底部 tabBar 中间发布入口 ----------
+     原型把发布做成了悬浮玻璃球并排在 tabbar 外，适配层隐藏了它，只剩 4 个 tab。
+     这里在 tabbar 中央补一个凸起圆形按钮，指向原型的信息发布页。 */
+  function injectPublishTab() {
+    var shell = document.querySelector('.app-nav-shell');
+    if (!shell || shell.querySelector('.mini-publish-tab')) return;
+    var root = window.__ROOT__ || '../';
+    var a = document.createElement('a');
+    a.className = 'mini-publish-tab';
+    a.href = root + 'pages/publish/index.html';
+    a.setAttribute('aria-label', '发布供需');
+    a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>';
+    shell.appendChild(a);
+  }
+
+  /* ---------- 6.56 我的页：滚动后顶栏淡入（让胶囊区看起来是固定的） ---------- */
+  function patchMeTopbar() {
+    if (document.body.getAttribute('data-tab') !== 'me') return;
+    var sc = document.querySelector('.profile-page');
+    if (!sc) return;
+    var bar = document.querySelector('.mini-me-topbar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.className = 'mini-me-topbar';
+      document.body.appendChild(bar);
+    }
+    if (sc.__miniTopbarBound) return;
+    sc.__miniTopbarBound = true;
+    var tick = function () {
+      bar.classList.toggle('on', sc.scrollTop > 6);
+    };
+    sc.addEventListener('scroll', tick, { passive: true });
+    tick();
+  }
+
   /* ---------- 7. 拦截 G 层跳转（a 点击 + location.href） ---------- */
   function patchGLinks() {
     document.addEventListener('click', function (e) {
@@ -374,10 +553,14 @@
         if (isG(href)) { e.preventDefault(); e.stopPropagation(); showDownloadSheet(); return; }
       }
       // 无 href 但 data-action / onclick 触发的 G 层入口（通过文案/类名判断）
-      var el = e.target.closest && e.target.closest('[data-action],[data-dev],button');
-      if (el && !a) {
+      // 注意：[data-dev] 是「开发中」占位入口，由页面自身弹 Toast，这里不拦截
+      var el = e.target.closest && e.target.closest('[data-action],button');
+      if (el && !a && !el.closest('[data-dev]')) {
         var label = (el.textContent || '').trim();
-        var gWords = ['圈子', '需求池', '委托', '客服', 'AI标书'];
+        /* 只收首页金刚区那 4 类真 App 专享入口。
+           「客服」曾经也在这张表里，把首页金刚区的「联系客服」误拦成了下载 App——
+           客服是小程序内就能完成的动作，不该拦，已移除。 */
+        var gWords = ['圈子', '需求池', '委托'];
         for (var i = 0; i < gWords.length; i++) {
           if (label.indexOf(gWords[i]) >= 0) { e.preventDefault(); e.stopPropagation(); showDownloadSheet(); return; }
         }
@@ -401,16 +584,149 @@
     }
   }
 
+  /* ---------- 7.5 补齐内联 onclick 跳转的 App 专享入口 ----------
+     有些入口不是 <a href>，而是 <div onclick="location.href='delegates.html'">：
+     「我的」页钱包卡（整行 / 查看详情 / 充值）、常用服务里的我的委托/分销中心/
+     发票管理/我的招聘/企业成员。location.href = 赋值没法被劫持（Location.href 不可重定义），
+     只能在捕获阶段先把点击吃掉，早于元素自带的内联 onclick 执行。 */
+  function patchLeakEntries() {
+    if (document.documentElement.__miniLeakBound) return;
+    document.documentElement.__miniLeakBound = true;
+    var TOOL_G = ['我的委托', '分销中心', '发票管理', '我的招聘', '企业成员'];
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+
+      /* (1) 「我的」页钱包卡：余额整行、查看详情、充值按钮 —— 钱包首页是 App 专享 */
+      if (t.closest('.wb-wallet-row, .wb-card-more, .wb-btn')) {
+        e.preventDefault(); e.stopPropagation(); showDownloadSheet(); return;
+      }
+
+      /* (2) 常用服务里 5 个指向 App 专享页的项 */
+      var ti = t.closest('.tool-item');
+      if (ti) {
+        var lb = ti.querySelector('.tool-label');
+        var name = ((lb || ti).textContent || '').trim();
+        for (var i = 0; i < TOOL_G.length; i++) {
+          if (name.indexOf(TOOL_G[i]) >= 0) { e.preventDefault(); e.stopPropagation(); showDownloadSheet(); return; }
+        }
+      }
+
+      /* (2b) 全部功能页（我的 → 全部）的功能矩阵：43 项里 11 项是 App 专享。
+         这面墙用 <div class="af-item" data-id="..."> + 事件委托 location.href=en.href 跳转，
+         既不是 <a href>，也不在常用服务名单里，是上一轮漏得最多的一处。
+         按 data-id 精确判定：credits(积分) 是 S 层、platform-dash 是 A 层用户决定保留，都不拦。 */
+      var af = t.closest && t.closest('.af-item');
+      if (af) {
+        var AF_G = ['wallet', 'invoice', 'member', 'upgrades', 'delegate', 'agency-plaza',
+          'my-jobs', 'org-members', 'dist', 'uni-workbench', 'pay-method'];
+        if (AF_G.indexOf(af.getAttribute('data-id')) >= 0) {
+          e.preventDefault(); e.stopPropagation(); showDownloadSheet(); return;
+        }
+      }
+
+      /* (2c) 我的页顶部「团队」统计：企业身份下显示，点进去是企业成员管理(G)。
+             其余三项收藏/发布/订单是 S 层，放行。 */
+      var kpi = t.closest && t.closest('[onclick]');
+      if (kpi && (kpi.getAttribute('onclick') || '').indexOf("pfKpiJump('team')") >= 0) {
+        e.preventDefault(); e.stopPropagation(); showDownloadSheet(); return;
+      }
+
+      /* (2d) 省代卡：省代身份下整卡与「查看详情」都指向省代工作台(G，
+             pfAgentEnter → workbenchHref → province-agent/uni/pages/home.html) */
+      if (t.closest && t.closest('.wb-agent-hero, .agent-more')) {
+        e.preventDefault(); e.stopPropagation(); showDownloadSheet(); return;
+      }
+
+      /* (2e) 三张交叉推荐卡：建企买卖/招聘/资质招商页都指向服务广场(G) */
+      if (t.closest && t.closest('.cross-sell-card')) {
+        e.preventDefault(); e.stopPropagation(); showDownloadSheet(); return;
+      }
+
+      /* (2f) 招聘页右上的「我的招聘」圆钮：onclick = location.href='../profile/my-jobs.html'(G) */
+      if (t.closest && t.closest('#navMyJobs')) {
+        e.preventDefault(); e.stopPropagation(); showDownloadSheet(); return;
+      }
+
+      /* (2g) 一句话发布成功弹窗的「回服务广场」：动态按钮，bind 到 location.href='../agency/index.html'(G) */
+      if (t.closest && t.closest('#suc-plaza')) {
+        e.preventDefault(); e.stopPropagation(); showDownloadSheet(); return;
+      }
+
+      /* (2h) 解锁支付失败后的「去充值」弹窗：
+             标题「余额不足」→ wallet/recharge(G)，要拦；
+             标题「积分不足」→ wallet/credits(S)，积分购买入口保留，必须放行。
+             三个来源（detail.js / apply-resume.js / delegates.js）文案一致，按 d-title 文本判定。 */
+      var ok = t.closest && t.closest('.d-ok');
+      if (ok) {
+        var box = ok.closest('.modal-overlay');
+        var ttl = box && box.querySelector('.d-title');
+        var titleText = ttl ? (ttl.textContent || '') : '';
+        if (titleText.indexOf('余额不足') >= 0) {
+          e.preventDefault(); e.stopPropagation(); showDownloadSheet(); return;
+        }
+      }
+
+      /* (3) 详细类发布：editor.html 是详细类编辑器（简要类走 brief-editor.html）。
+         文档口径是「选择详细类时触发引导浮层」，不能等填完表单再拦。 */
+      var a = t.closest('a[href]');
+      if (a) {
+        var h = a.getAttribute('href') || '';
+        if (/publish\/editor\.html/.test(h)) {
+          e.preventDefault(); e.stopPropagation();
+          /* 发布助手的确认卡挂了一个 5 秒自动跳转，一并掐掉，否则浮层下面页面自己会溜进去 */
+          try { clearTimeout(window.goTimer); } catch (err) {}
+          showDownloadSheet(); return;
+        }
+      }
+    }, true);
+  }
+
+  /* ---------- 7.6 详细类发布门禁（类型选择器） ----------
+     发布类型弹窗是全产品唯一的类型选择交互，选到详细类时走它自己的 onPick 回调拦下，
+     不进入 editor.html。简要类照常放行。 */
+  function patchPublishGate() {
+    var S = window.PublishTypeSheet;
+    if (!S || typeof S.open !== 'function' || S.__miniGated) return;
+    S.__miniGated = true;
+    var origOpen = S.open;
+    S.open = function (opts) {
+      var o = opts || {};
+      var origPick = o.onPick;
+      o.onPick = function (href, k) {
+        var t = window.PUBLISH_TYPES && window.PUBLISH_TYPES[k];
+        if (t && t.detailLevel === 'detail') {
+          setTimeout(showDownloadSheet, 0);  // 等底部弹窗收起，再压引导浮层
+          return false;                       // false = 调用方接管导航，这里就是不导航
+        }
+        return origPick ? origPick(href, k) : undefined;
+      };
+      return origOpen.call(S, o);
+    };
+  }
+
   /* ---------- 8. G 层入口加角标 ---------- */
   function tagGEntries() {
-    var items = document.querySelectorAll('.kk-item, .home-channel');
+    var items = document.querySelectorAll('.kk-item, .home-channel, .tool-item, .af-item');
+    /* 全部功能页里 App 专享的 data-id（与 patchLeakEntries 的 AF_G 保持一致） */
+    var AF_G = ['wallet', 'invoice', 'member', 'upgrades', 'delegate', 'agency-plaza',
+      'my-jobs', 'org-members', 'dist', 'uni-workbench', 'pay-method'];
     for (var i = 0; i < items.length; i++) {
       var el = items[i];
       if (el.querySelector('.mini-g-tag')) continue;
-      var label = (el.textContent || '').trim();
+      /* 常用服务里带数字角标的项（如「我的招聘」的待处理数）已经被红点占位，
+         再叠一枚 App 角标会糊在一起，这一项只靠点击拦截，不加角标。 */
+      if (el.classList.contains('tool-item') && el.querySelector('.tool-badge')) continue;
+      var lb = el.querySelector('.kk-label, .tool-label');
+      var label = ((lb || el).textContent || '').trim();
       var href = el.getAttribute('href') || '';
+      /* 首页金刚区用入口名判定；常用服务项名不带「服务」二字，单独一张表 */
       var gWords = ['圈子', '需求池', '委托服务', '企业服务'];
-      var isGEntry = isG(href) || gWords.some(function (w) { return label.indexOf(w) >= 0; });
+      var toolGWords = ['我的委托', '分销中心', '发票管理', '我的招聘', '企业成员'];
+      var isGEntry = isG(href)
+        || gWords.some(function (w) { return label.indexOf(w) >= 0; })
+        || (el.classList.contains('tool-item') && toolGWords.some(function (w) { return label.indexOf(w) >= 0; }))
+        || (el.classList.contains('af-item') && AF_G.indexOf(el.getAttribute('data-id')) >= 0);
       if (isGEntry) {
         var tag = document.createElement('span');
         tag.className = 'mini-g-tag';
@@ -421,8 +737,147 @@
   }
 
   /* ---------- 9. 首页小程序化改造 ---------- */
+  /* ---------- 9.5 首页主视觉轮播：4 张真实项目图，自动 + 触摸 + 指示点 ----------
+     原型 home.html 自带一套轮播脚本，但当时只有 1 张卡片，定时器每 4.5s 把 transform
+     写回第 0 张。这里直接替换 track / dots 节点：旧节点连同原型的定时器与事件一起脱离
+     DOM，新节点由本函数全权控制，避免两套逻辑互相把对方切走。 */
+  function patchHeroCarousel() {
+    var box = document.querySelector('.hero-carousel.home-hero');
+    if (!box) return;
+    var slides = [
+      {
+        id: '1001', img: 'assets/hero/network.jpg', pos: 'center',
+        tag: '重点项目 · 成都', title: '成都天府新区商业综合体',
+        meta: '商品混凝土 C30/C40 · 需方直连 · 已平台核验',
+        price: '¥135万', unit: '预算'
+      },
+      {
+        id: '1004', img: 'assets/covers/cover-labor-scaffold.jpg', pos: '68% center',
+        tag: '劳务供应 · 成都', title: '钢筋工木工劳务班组',
+        meta: '钢筋工 / 木工 / 混凝土工 · 持证可进场',
+        price: '可进场', unit: '劳务'
+      },
+      {
+        id: '1003', img: 'assets/covers/cover-equipment-crane.jpg', pos: 'center',
+        tag: '设备租赁 · 成都', title: '盘扣式脚手架钢管租赁',
+        meta: '西南自营仓库 · 现货两万吨 · 可租可售',
+        price: '¥0.32', unit: '吨/天'
+      },
+      {
+        id: '1002', img: 'assets/hero/project-sunset.jpg', pos: 'center',
+        tag: '材料采购 · 重庆', title: '重庆江津区市政道路护栏',
+        meta: '波形梁护栏 · 热镀锌国标 · 询价中',
+        price: '¥28.6万', unit: '预算'
+      }
+    ];
+    var arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+    var track = document.createElement('div');
+    track.className = 'hc-track';
+    track.setAttribute('data-swipe-ignore', '');
+    track.innerHTML = slides.map(function (s) {
+      return '<a href="pages/supply/detail.html?id=' + s.id + '" class="hero-card hc-slide project-feature home-hc" ' +
+        'style="background-image:url(' + s.img + ');background-position:' + s.pos + '" ' +
+        'aria-label="' + s.title + '，点击查看详情">' +
+        '<div class="hh-body">' +
+        '<span class="hh-tag">' + s.tag + '</span>' +
+        '<h3 class="hh-title">' + s.title + '</h3>' +
+        '<p class="hh-meta">' + s.meta + '</p>' +
+        '<div class="hh-bottom">' +
+        '<span class="hh-price">' + s.price + '<span class="unit">' + s.unit + '</span></span>' +
+        '<span class="hh-cta">查看详情' + arrow + '</span>' +
+        '</div></div></a>';
+    }).join('');
+
+    var dots = document.createElement('div');
+    dots.className = 'hc-dots';
+    var dotEls = slides.map(function () {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'hc-dot';
+      dots.appendChild(b);
+      return b;
+    });
+
+    var oldTrack = box.querySelector('.hc-track');
+    var oldDots = box.querySelector('.hc-dots');
+    if (oldTrack && oldTrack.parentNode) oldTrack.parentNode.removeChild(oldTrack);
+    if (oldDots && oldDots.parentNode) oldDots.parentNode.removeChild(oldDots);
+    box.insertBefore(track, box.firstChild);
+    box.appendChild(dots);
+
+    var n = slides.length, idx = 0, timer = null;
+    function go(x) {
+      idx = (x + n) % n;
+      track.style.transform = 'translateX(-' + (idx * 100) + '%)';
+      for (var i = 0; i < n; i++) dotEls[i].classList.toggle('active', i === idx);
+    }
+    function play() {
+      if (timer) clearInterval(timer);
+      timer = setInterval(function () { go(idx + 1); }, 4500);
+    }
+    for (var i = 0; i < n; i++) {
+      (function (j) {
+        dotEls[j].addEventListener('click', function () { go(j); play(); });
+      })(i);
+    }
+    var sx = 0, dx = 0, dragging = false, moved = false;
+    track.addEventListener('touchstart', function (e) {
+      dragging = true; moved = false; sx = e.touches[0].clientX; dx = 0;
+      if (timer) clearInterval(timer);
+      track.style.transition = 'none';
+    }, { passive: true });
+    track.addEventListener('touchmove', function (e) {
+      if (!dragging) return;
+      dx = e.touches[0].clientX - sx;
+      if (Math.abs(dx) > 6) moved = true;
+      track.style.transform = 'translateX(calc(-' + (idx * 100) + '% + ' + dx + 'px))';
+    }, { passive: true });
+    function endDrag() {
+      if (!dragging) return;
+      dragging = false;
+      track.style.transition = '';
+      var w = box.clientWidth || 358;
+      if (dx < -w * 0.18) go(idx + 1);
+      else if (dx > w * 0.18) go(idx - 1);
+      else go(idx);
+      dx = 0;
+      play();
+    }
+    track.addEventListener('touchend', endDrag);
+    track.addEventListener('touchcancel', endDrag);
+    /* 滑动过就不触发卡片点击，避免翻页时误入详情页 */
+    track.addEventListener('click', function (e) {
+      if (moved) { e.preventDefault(); moved = false; }
+    }, true);
+    go(0);
+    play();
+  }
+
   function patchHome() {
     if (location.pathname.indexOf('home.html') < 0) return;
+
+    // (0) 头图占位 + 白纸包裹：白纸随内容滚动，滑上去盖住固定的照片
+    //     只在第一次执行；已包裹则跳过（防止 setTimeout 多次调用重复包）
+    var scroller = document.querySelector('.phone > .scroll');
+    if (scroller && !scroller.querySelector('.mini-home-sheet')) {
+      var sheet = document.createElement('div');
+      sheet.className = 'mini-home-sheet';
+      while (scroller.firstChild) sheet.appendChild(scroller.firstChild);
+      var hero = document.createElement('div');
+      hero.className = 'mini-home-hero';
+      hero.setAttribute('aria-hidden', 'true');
+      scroller.appendChild(hero);
+      scroller.appendChild(sheet);
+
+      // 白纸顶边两角的圆角随滚动收平：滑到顶时无缝接上，不留半截弧线
+      scroller.addEventListener('scroll', function () {
+        var hh = hero.offsetHeight || 92;
+        var p = Math.min(1, scroller.scrollTop / Math.max(1, hh - 10));
+        var r = (28 * (1 - p)).toFixed(1);
+        sheet.style.borderRadius = r + 'px ' + r + 'px 0 0';
+      }, { passive: true });
+    }
+
     if (document.documentElement.__miniHomePatched) return; // 已改造
 
     var appTop = document.querySelector('.app-top');
@@ -451,58 +906,46 @@
     var oldLocRow = document.querySelector('.mini-loc-row');
     if (oldLocRow) oldLocRow.parentNode.removeChild(oldLocRow);
 
-    // (4) 金刚区：只显示前 4 个，平均分布（改成 4 列 grid）
-    var kk = document.querySelector('.home-kk');
-    if (kk) {
-      var rows = kk.querySelectorAll('.kk-row');
-      var allItems = [];
-      rows.forEach(function (r) { allItems = allItems.concat(Array.prototype.slice.call(r.querySelectorAll('.kk-item'))); });
-      // 第一行设为 4 列平均分布
-      if (rows[0]) rows[0].classList.add('mini-kk-four');
-      // 隐藏第 5 个之后（含展开按钮本身除外的所有）
-      for (var i = 4; i < allItems.length; i++) {
-        if (!allItems[i].classList.contains('mini-kk-more')) allItems[i].classList.add('mini-hidden');
-      }
-      // 添加展开按钮，单独一行
-      var moreWrap = document.createElement('div');
-      moreWrap.className = 'kk-row mini-kk-more-wrap';
-      var more = document.createElement('button');
-      more.className = 'kk-item mini-kk-more';
-      more.type = 'button';
-      more.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg><span>展开全部</span>';
-      moreWrap.appendChild(more);
-      kk.appendChild(moreWrap);
-      more.addEventListener('click', function () {
-        var isOpen = more.classList.toggle('open');
-        for (var j = 4; j < allItems.length; j++) allItems[j].classList.toggle('mini-hidden', !isOpen);
-        more.querySelector('span').textContent = isOpen ? '收起' : '展开全部';
+    // (4) 搜索框内左侧：城市名 + 定位图标 + 竖线，点它仍可切换城市
+    var searchBox = document.querySelector('.mini-search-row .brand-search');
+    if (searchBox && !searchBox.querySelector('.mini-city')) {
+      var cityName = '成都';
+      try { cityName = localStorage.getItem('engchain-city') || '成都'; } catch (e) {}
+      var cityChip = document.createElement('span');
+      cityChip.className = 'mini-city';
+      cityChip.setAttribute('role', 'button');
+      cityChip.innerHTML = '<span class="mc-city-name">' + cityName + '</span>' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.2-7-11a7 7 0 1 1 14 0c0 5.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>';
+      var citySep = document.createElement('span');
+      citySep.className = 'mini-city-sep';
+      searchBox.insertBefore(citySep, searchBox.firstChild);
+      searchBox.insertBefore(cityChip, searchBox.firstChild);
+      cityChip.addEventListener('click', function (e) {
+        e.stopPropagation();
+        e.preventDefault();
+        if (!(window.UI && UI.cityPicker)) return;
+        UI.cityPicker({
+          current: cityName,
+          onSelect: function (c) {
+            cityName = String(c).replace(/市$/, '');
+            cityChip.querySelector('.mc-city-name').textContent = cityName;
+            try { localStorage.setItem('engchain-city', cityName); } catch (err) {}
+            if (UI.toast) UI.toast('已切换至 ' + cityName, 'ok');
+          }
+        });
       });
     }
 
-    // (5) 资源/供需 tab 右侧"成都"入口：点击弹切换城市弹窗
-    var seg = document.querySelector('.home-tabs .seg');
-    if (seg && !document.querySelector('.mini-loc-tab')) {
-      var locTab = document.createElement('div');
-      locTab.className = 'mini-loc-tab';
-      locTab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.2-7-11a7 7 0 1 1 14 0c0 5.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>成都';
-      locTab.addEventListener('click', function (e) {
-        e.stopPropagation();
-        // 调用 App 原型自带的城市选择 Bottom Sheet（当前定位+搜索+热门+省份A-Z）
-        var city = (locTab.textContent || '成都').trim();
-        if (window.UI && UI.cityPicker) {
-          UI.cityPicker({
-            current: city,
-            onSelect: function (c) {
-              var name = c.replace(/市$/, '');
-              locTab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.2-7-11a7 7 0 1 1 14 0c0 5.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>' + name;
-              try { localStorage.setItem('engchain-city', name); } catch (err) {}
-              if (UI.toast) UI.toast('已切换至 ' + name, 'ok');
-            }
-          });
-        }
-      });
-      seg.appendChild(locTab);
-    }
+    // (5) 金刚区：恢复原型原样（两排 × 5 个全部常驻，不再折叠、不留"展开全部"）
+    var staleMore = document.querySelector('.mini-kk-more-wrap');
+    if (staleMore && staleMore.parentNode) staleMore.parentNode.removeChild(staleMore);
+    var hiddenItems = document.querySelectorAll('.home-kk .kk-item.mini-hidden');
+    for (var hi = 0; hi < hiddenItems.length; hi++) hiddenItems[hi].classList.remove('mini-hidden');
+    var fourRows = document.querySelectorAll('.home-kk .kk-row.mini-kk-four');
+    for (var fi = 0; fi < fourRows.length; fi++) fourRows[fi].classList.remove('mini-kk-four');
+
+    // (6) 主视觉轮播替换成 4 张真实项目图
+    patchHeroCarousel();
 
     document.documentElement.__miniHomePatched = true;
   }
@@ -548,10 +991,16 @@
   function init() {
     injectCapsule();
     patchLogin();
+    patchRegisterEntries();
     patchGLinks();
+    patchLeakEntries();
+    patchPublishGate();
     tagGEntries();
     patchShare();
     patchHome();
+    patchWalletPrivacy();
+    patchMeTopbar();
+    injectPublishTab();
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
@@ -560,5 +1009,5 @@
   }
   // 延迟再跑，等待 common.js 注入 tabbar / 登录入口 / 金刚区渲染
   setTimeout(function () { init(); }, 600);
-  setTimeout(function () { tagGEntries(); patchLogin(); patchHome(); }, 1500);
+  setTimeout(function () { tagGEntries(); patchLogin(); patchPublishGate(); patchHome(); }, 1500);
 })();

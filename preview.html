@@ -112,6 +112,13 @@ body{
 .pv-info .legend{margin-top:16px;font-size:10px;color:var(--ink-3);line-height:1.9;}
 .pv-info .legend b{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:5px;}
 
+/* iframe 的「换页遮罩」：切页时先把屏幕压回手机壳底色，等小程序适配层打好补丁再淡入。
+   不加这一层的话，新页面会先按 App 原样渲染一帧（原版 tab 栏、我的页邀请横幅…），
+   再被适配层改造成小程序样式，视觉上就是「多余内容一闪而过」。 */
+#frame{opacity:0;transition:none;background:#F4F2EE;}
+/* 收起时不要过渡（必须在下一帧渲染前就彻底藏住），只在放出来时淡入 */
+#frame.ready{opacity:1;transition:opacity .16s ease;}
+
 /* ============ 引导下载浮层（注入 iframe 内使用同一份样式） ============ */
 .dl-mask{
   position:fixed;inset:0;z-index:9999;background:rgba(20,18,15,.46);
@@ -336,6 +343,33 @@ nav.querySelectorAll('.pv-link').forEach(function(b){
 });
 
 var frame=document.getElementById('frame');
+
+/* ---- 换页遮罩：先藏、打好补丁再放 ---- */
+function hideFrame(){ frame.classList.remove('ready'); }
+function showFrame(){ frame.classList.add('ready'); }
+function waitPatched(w, cb){
+  var t0=Date.now();
+  (function loop(){
+    var ok=false;
+    try{ ok = !!(w.document && w.document.documentElement && w.document.documentElement.hasAttribute('data-mini')); }catch(e){}
+    if(ok || Date.now()-t0>1600){ cb(); return; }
+    setTimeout(loop,30);
+  })();
+}
+function bindFrameUnload(){
+  try{
+    var w=frame.contentWindow;
+    if(!w || w.__miniUnloadBound) return;
+    w.__miniUnloadBound=true;
+    // 页面内任何跳转（tab 栏、列表、location 跳转）都会先触发 beforeunload，此刻就把屏幕藏起来
+    w.addEventListener('beforeunload', hideFrame);
+    // 返回/前进走 bfcache 时不会再触发 load，这里把已打过补丁的页面直接放出来
+    w.addEventListener('pageshow', function(){
+      try{ if(w.document.documentElement.hasAttribute('data-mini')) showFrame(); }catch(e){}
+    });
+  }catch(e){}
+}
+
 function loadPage(it){
   document.getElementById('info-title').textContent=it.n;
   document.getElementById('info-module').textContent=it.m;
@@ -343,11 +377,12 @@ function loadPage(it){
   document.getElementById('info-path').textContent=it.p;
   document.getElementById('info-handle').textContent=it.h;
   document.getElementById('info-desc').textContent=it.d;
+  hideFrame();
   frame.src=it.p;
 }
 
 /* ============ 顶部按钮 ============ */
-document.getElementById('btn-reload').addEventListener('click',function(){frame.src=frame.src;});
+document.getElementById('btn-reload').addEventListener('click',function(){hideFrame();frame.src=frame.src;});
 document.getElementById('btn-login').addEventListener('click',function(){
   try{
     var w=frame.contentWindow;
@@ -418,9 +453,8 @@ window.showDownloadSheet=showDownloadSheet;
 function injectMiniAdapter(){
   try{
     var d=frame.contentDocument, w=frame.contentWindow;
-    if(!d || !d.body) return;
-    // 1) 先同步注入 critical CSS：立刻藏掉 App 原版外壳（悬浮 Dock / 假状态栏 / 灵动岛 / 玻璃球），
-    //    否则切页时会先闪一下 App 原版 tab 样式，再变成小程序样式
+    if(!d || !d.documentElement) return;
+    // 1) 先同步注入 critical CSS：立刻藏掉 App 原版外壳（悬浮 Dock / 假状态栏 / 灵动岛 / 玻璃球）
     if(!d.getElementById('mini-critical')){
       var cs=d.createElement('style');
       cs.id='mini-critical';
@@ -428,7 +462,8 @@ function injectMiniAdapter(){
       (d.head||d.documentElement).appendChild(cs);
     }
     var dropCritical=function(){try{var cc=d.getElementById('mini-critical');if(cc)cc.remove();}catch(e){}};
-    if(w.miniAdapter){ dropCritical(); return; } // 已注入，critical 可撤掉
+    if(w.miniAdapter || w.__miniInjecting){ dropCritical(); return; } // 已注入或正在注入
+    w.__miniInjecting = true;
     var s=d.createElement('script');
     // 必须用绝对 URL：iframe 内页面在 pages/xxx/ 子目录时，相对路径会解析成 pages/xxx/js/... 导致 404
     // 附带时间戳，避免浏览器缓存旧版适配层
@@ -439,8 +474,11 @@ function injectMiniAdapter(){
   }catch(err){}
 }
 frame.addEventListener('load',function(){
+  bindFrameUnload();
   injectMiniAdapter();
-  setTimeout(injectMiniAdapter, 400); // 兜底：等待 body 就绪
+  setTimeout(injectMiniAdapter, 300); // 兜底：等待 body 就绪
+  // 适配层打上 data-mini（样式已注入）后才把屏幕放出来，中间这段时间只露手机壳底色
+  waitPatched(frame.contentWindow, showFrame);
 });
 
 var DL_CSS = [

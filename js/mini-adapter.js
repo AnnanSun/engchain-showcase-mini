@@ -314,48 +314,66 @@
     return false;
   }
 
-  /* ---------- 4. 引导下载浮层（iframe 内） ---------- */
-  function showDownloadSheet() {
-    if (document.querySelector('.dl-root')) return;
+  /* ---------- 4. App 专享功能说明页（iframe 内） ----------
+     合规改造：原「引导下载浮层 + 98 积分激励」已移除。
+     新形态为一个有内容、可返回、无奖励的功能说明页：
+       点击 G 层入口 → 进入说明页（陈述功能归属）→ 用户自主选择「打开 App」或「返回」。
+     依据《微信小程序平台运营规范》5.20：不得利益诱导下载、不得强制下载后才能继续。 */
+  function showFeaturePage(name) {
+    if (document.querySelector('.mini-feature-page')) return;
+    var feat = (name && String(name).trim()) ? String(name).trim() : '该功能';
     var root = document.createElement('div');
-    root.className = 'dl-root';
-    root.style.cssText = 'position:fixed;inset:0;z-index:100002;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;';
+    root.className = 'mini-feature-page';
+    root.style.cssText = 'position:fixed;inset:0;z-index:100002;background:#fff;display:flex;flex-direction:column;';
     root.innerHTML =
-      '<div class="dl-sheet" style="width:100%;background:#fff;border-radius:14px 14px 0 0;padding:8px 20px calc(22px + env(safe-area-inset-bottom,34px));animation:wx-up .25s cubic-bezier(.2,.9,.3,1);position:relative;">' +
-        '<div style="width:38px;height:4px;border-radius:4px;background:#DDD;margin:4px auto 18px;"></div>' +
-        '<button class="dl-x" style="position:absolute;top:16px;right:18px;width:26px;height:26px;border:0;border-radius:50%;background:#F2F2F2;color:#888;font-size:16px;cursor:pointer;">×</button>' +
-        '<div style="text-align:center;margin-bottom:16px;">' +
-          '<div style="width:56px;height:56px;border-radius:14px;background:linear-gradient(145deg,#B08A3C,#8A6A2C);margin:0 auto 10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;font-weight:700;">工</div>' +
-          '<h4 style="margin:0 0 6px;font-size:17px;font-weight:600;color:#181818;">下载 App，解锁完整功能</h4>' +
-          '<span style="display:inline-block;padding:5px 12px;border-radius:999px;background:rgba(176,138,60,.12);border:1px solid rgba(176,138,60,.25);color:#8A6A2C;font-size:12px;font-weight:600;">下载即送 98 积分 · 可解锁一条供需详情</span>' +
+      '<div style="height:44px;display:flex;align-items:center;padding:0 16px;flex:none;border-bottom:1px solid #F0EEE8;">' +
+        '<button class="mfp-back" style="width:32px;height:32px;border:0;background:none;color:#2A2723;font-size:20px;cursor:pointer;line-height:32px;">‹</button>' +
+        '<span style="flex:1;text-align:center;font-size:15px;font-weight:600;color:#2A2723;margin-right:32px;">功能说明</span>' +
+      '</div>' +
+      '<div style="flex:1;overflow-y:auto;padding:28px 24px;">' +
+        '<div style="width:60px;height:60px;border-radius:16px;background:linear-gradient(145deg,#B08A3C,#8A6A2C);margin:0 auto 16px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;font-weight:700;">工</div>' +
+        '<h4 style="margin:0 0 8px;text-align:center;font-size:19px;font-weight:600;color:#181818;">' + feat + '</h4>' +
+        '<p style="margin:0 0 24px;text-align:center;font-size:13px;color:#969187;">App 端专享功能</p>' +
+        '<div style="border-top:1px solid #F0EEE8;padding-top:20px;">' +
+          '<div style="font-size:14px;font-weight:600;color:#2A2723;margin-bottom:12px;">功能说明</div>' +
+          '<p style="font-size:13px;line-height:1.8;color:#6B675E;margin:0 0 18px;">「' + feat + '」需在工程链 App 中使用，以获得完整的操作流程与更稳定的服务体验。您可返回小程序继续浏览其他内容。</p>' +
+          '<div style="display:flex;flex-direction:column;gap:12px;">' +
+            '<div style="display:flex;align-items:flex-start;gap:10px;font-size:13px;color:#4A4A4A;line-height:1.6;"><span style="width:6px;height:6px;border-radius:50%;background:#B08A3C;margin-top:7px;flex:none;"></span>完整的操作与管理能力</div>' +
+            '<div style="display:flex;align-items:flex-start;gap:10px;font-size:13px;color:#4A4A4A;line-height:1.6;"><span style="width:6px;height:6px;border-radius:50%;background:#B08A3C;margin-top:7px;flex:none;"></span>更稳定的服务体验</div>' +
+            '<div style="display:flex;align-items:flex-start;gap:10px;font-size:13px;color:#4A4A4A;line-height:1.6;"><span style="width:6px;height:6px;border-radius:50%;background:#B08A3C;margin-top:7px;flex:none;"></span>持续的功能更新与专属权益</div>' +
+          '</div>' +
         '</div>' +
-        '<div style="margin:14px 0 18px;">' +
-          '<div style="display:flex;align-items:center;gap:9px;padding:6px 0;font-size:12px;color:#4A4A4A;"><span style="width:16px;height:16px;border-radius:50%;background:#07C160;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;flex:none;">✓</span>详细类信息发布与管理</div>' +
-          '<div style="display:flex;align-items:center;gap:9px;padding:6px 0;font-size:12px;color:#4A4A4A;"><span style="width:16px;height:16px;border-radius:50%;background:#07C160;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;flex:none;">✓</span>资金账户、提现与发票</div>' +
-          '<div style="display:flex;align-items:center;gap:9px;padding:6px 0;font-size:12px;color:#4A4A4A;"><span style="width:16px;height:16px;border-radius:50%;background:#07C160;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;flex:none;">✓</span>分销返佣与省代工作台</div>' +
-        '</div>' +
-        '<div style="display:flex;flex-direction:column;gap:9px;">' +
-          '<button class="dl-primary" style="width:100%;height:44px;border:0;border-radius:8px;background:#B08A3C;color:#fff;font-size:15px;font-weight:600;cursor:pointer;">立即下载 · 领 98 积分</button>' +
-          '<button class="dl-open" style="width:100%;height:44px;border:1px solid #DDD;border-radius:8px;background:#fff;color:#4A4A4A;font-size:14px;cursor:pointer;">已安装，打开 App</button>' +
-        '</div>' +
-        '<div style="text-align:center;font-size:10px;color:#999;margin-top:12px;">演示版本 · 下载行为为模拟展示</div>' +
+      '</div>' +
+      '<div style="flex:none;padding:16px 24px calc(20px + env(safe-area-inset-bottom,0px));border-top:1px solid #F0EEE8;display:flex;flex-direction:column;gap:10px;">' +
+        '<button class="mfp-open" style="width:100%;height:44px;border:1px solid #B08A3C;border-radius:8px;background:#fff;color:#8A6A2C;font-size:15px;font-weight:600;cursor:pointer;">打开 App</button>' +
+        '<button class="mfp-back2" style="width:100%;height:44px;border:0;border-radius:8px;background:#F5F3EE;color:#6B675E;font-size:14px;cursor:pointer;">返回小程序</button>' +
+        '<div style="text-align:center;font-size:10px;color:#B0ABA2;margin-top:4px;">演示版本 · 页面内容为模拟展示</div>' +
       '</div>';
     document.body.appendChild(root);
-    var sheet = root.querySelector('.dl-sheet');
     function close() { if (root.parentNode) root.parentNode.removeChild(root); }
-    root.querySelector('.dl-x').addEventListener('click', close);
-    root.addEventListener('click', function (e) { if (e.target === root) close(); });
-    root.querySelector('.dl-primary').addEventListener('click', function () {
-      sheet.innerHTML = '<div style="text-align:center;padding:40px 0;"><div class="dl-spin" style="width:28px;height:28px;border:3px solid #F0E5CC;border-top-color:#B08A3C;border-radius:50%;margin:0 auto 14px;animation:spin .8s linear infinite;"></div><p style="font-size:13px;color:#888;">正在准备下载…</p></div>';
-      setTimeout(close, 1500);
+    root.querySelector('.mfp-back').addEventListener('click', close);
+    root.querySelector('.mfp-back2').addEventListener('click', close);
+    root.querySelector('.mfp-open').addEventListener('click', function () {
+      var btn = root.querySelector('.mfp-open');
+      btn.textContent = '正在唤起…';
+      btn.disabled = true;
+      setTimeout(function () {
+        btn.textContent = '未检测到 App，返回小程序继续浏览';
+        btn.disabled = false;
+      }, 1200);
     });
-    root.querySelector('.dl-open').addEventListener('click', function () {
-      sheet.innerHTML = '<div style="text-align:center;padding:36px 8px 8px;"><h4 style="margin:0 0 8px;font-size:15px;">未检测到 App</h4><p style="font-size:12px;color:#999;line-height:1.6;margin-bottom:16px;">当前设备未安装工程链 App，是否前往下载？</p><button class="dl-go" style="width:100%;height:44px;border:0;border-radius:8px;background:#B08A3C;color:#fff;font-size:15px;cursor:pointer;">前往下载 · 领 98 积分</button></div>';
-      sheet.querySelector('.dl-go').addEventListener('click', function () {
-        sheet.innerHTML = '<div style="text-align:center;padding:40px 0;"><div class="dl-spin" style="width:28px;height:28px;border:3px solid #F0E5CC;border-top-color:#B08A3C;border-radius:50%;margin:0 auto 14px;animation:spin .8s linear infinite;"></div><p style="font-size:13px;color:#888;">正在准备下载…</p></div>';
-        setTimeout(close, 1500);
-      });
-    });
+  }
+  /* 兼容入口：preview.html 顶部「演示下载引导」按钮与对外 API 仍可调用，
+     但统一落到功能说明页，不再出现下载浮层与积分奖励文案。 */
+  function showDownloadSheet() { showFeaturePage('App 专享功能'); }
+  /* 从点击事件里取功能名，供各拦截点传入说明页 */
+  function labelOf(e) {
+    var t = e && e.target;
+    if (!t || !t.closest) return '';
+    var el = t.closest('.kk-item, .tool-item, .af-item, .home-channel, .link-card, button, a');
+    if (!el) return '';
+    var lb = el.querySelector('.kk-label, .tool-label');
+    return ((lb || el).textContent || '').trim();
   }
   var spinCss = document.createElement('style');
   spinCss.textContent = '@keyframes spin{to{transform:rotate(360deg);}}';
@@ -550,7 +568,7 @@
       if (a) {
         var href = a.getAttribute('href') || '';
         if (/^https?:|^tel:|^javascript:|^#/.test(href)) return;
-        if (isG(href)) { e.preventDefault(); e.stopPropagation(); showDownloadSheet(); return; }
+        if (isG(href)) { e.preventDefault(); e.stopPropagation(); showFeaturePage(labelOf(e)); return; }
       }
       // 无 href 但 data-action / onclick 触发的 G 层入口（通过文案/类名判断）
       // 注意：[data-dev] 是「开发中」占位入口，由页面自身弹 Toast，这里不拦截
@@ -560,9 +578,9 @@
         /* 只收首页金刚区那 4 类真 App 专享入口。
            「客服」曾经也在这张表里，把首页金刚区的「联系客服」误拦成了下载 App——
            客服是小程序内就能完成的动作，不该拦，已移除。 */
-        var gWords = ['圈子', '需求池', '委托'];
+        var gWords = ['工程圈子', '项目合作', '委托代办'];
         for (var i = 0; i < gWords.length; i++) {
-          if (label.indexOf(gWords[i]) >= 0) { e.preventDefault(); e.stopPropagation(); showDownloadSheet(); return; }
+          if (label.indexOf(gWords[i]) >= 0) { e.preventDefault(); e.stopPropagation(); showFeaturePage(labelOf(e)); return; }
         }
       }
     }, true);
@@ -572,11 +590,11 @@
       var origAssign = window.location.assign.bind(window.location);
       var origReplace = window.location.replace.bind(window.location);
       window.location.assign = function (v) {
-        if (isG(v)) { showDownloadSheet(); return; }
+        if (isG(v)) { showFeaturePage('该功能'); return; }
         return origAssign(v);
       };
       window.location.replace = function (v) {
-        if (isG(v)) { showDownloadSheet(); return; }
+        if (isG(v)) { showFeaturePage('该功能'); return; }
         return origReplace(v);
       };
     } catch (e) {
@@ -599,7 +617,7 @@
 
       /* (1) 「我的」页钱包卡：余额整行、查看详情、充值按钮 —— 钱包首页是 App 专享 */
       if (t.closest('.wb-wallet-row, .wb-card-more, .wb-btn')) {
-        e.preventDefault(); e.stopPropagation(); showDownloadSheet(); return;
+        e.preventDefault(); e.stopPropagation(); showFeaturePage(labelOf(e)); return;
       }
 
       /* (2) 常用服务里 5 个指向 App 专享页的项 */
@@ -608,7 +626,7 @@
         var lb = ti.querySelector('.tool-label');
         var name = ((lb || ti).textContent || '').trim();
         for (var i = 0; i < TOOL_G.length; i++) {
-          if (name.indexOf(TOOL_G[i]) >= 0) { e.preventDefault(); e.stopPropagation(); showDownloadSheet(); return; }
+          if (name.indexOf(TOOL_G[i]) >= 0) { e.preventDefault(); e.stopPropagation(); showFeaturePage(labelOf(e)); return; }
         }
       }
 
@@ -621,7 +639,7 @@
         var AF_G = ['wallet', 'invoice', 'member', 'upgrades', 'delegate', 'agency-plaza',
           'my-jobs', 'org-members', 'dist', 'uni-workbench', 'pay-method'];
         if (AF_G.indexOf(af.getAttribute('data-id')) >= 0) {
-          e.preventDefault(); e.stopPropagation(); showDownloadSheet(); return;
+          e.preventDefault(); e.stopPropagation(); showFeaturePage(labelOf(e)); return;
         }
       }
 
@@ -629,28 +647,28 @@
              其余三项收藏/发布/订单是 S 层，放行。 */
       var kpi = t.closest && t.closest('[onclick]');
       if (kpi && (kpi.getAttribute('onclick') || '').indexOf("pfKpiJump('team')") >= 0) {
-        e.preventDefault(); e.stopPropagation(); showDownloadSheet(); return;
+        e.preventDefault(); e.stopPropagation(); showFeaturePage(labelOf(e)); return;
       }
 
       /* (2d) 省代卡：省代身份下整卡与「查看详情」都指向省代工作台(G，
              pfAgentEnter → workbenchHref → province-agent/uni/pages/home.html) */
       if (t.closest && t.closest('.wb-agent-hero, .agent-more')) {
-        e.preventDefault(); e.stopPropagation(); showDownloadSheet(); return;
+        e.preventDefault(); e.stopPropagation(); showFeaturePage(labelOf(e)); return;
       }
 
       /* (2e) 三张交叉推荐卡：建企买卖/招聘/资质招商页都指向服务广场(G) */
       if (t.closest && t.closest('.cross-sell-card')) {
-        e.preventDefault(); e.stopPropagation(); showDownloadSheet(); return;
+        e.preventDefault(); e.stopPropagation(); showFeaturePage(labelOf(e)); return;
       }
 
       /* (2f) 招聘页右上的「我的招聘」圆钮：onclick = location.href='../profile/my-jobs.html'(G) */
       if (t.closest && t.closest('#navMyJobs')) {
-        e.preventDefault(); e.stopPropagation(); showDownloadSheet(); return;
+        e.preventDefault(); e.stopPropagation(); showFeaturePage(labelOf(e)); return;
       }
 
       /* (2g) 一句话发布成功弹窗的「回服务广场」：动态按钮，bind 到 location.href='../agency/index.html'(G) */
       if (t.closest && t.closest('#suc-plaza')) {
-        e.preventDefault(); e.stopPropagation(); showDownloadSheet(); return;
+        e.preventDefault(); e.stopPropagation(); showFeaturePage(labelOf(e)); return;
       }
 
       /* (2h) 解锁支付失败后的「去充值」弹窗：
@@ -663,7 +681,7 @@
         var ttl = box && box.querySelector('.d-title');
         var titleText = ttl ? (ttl.textContent || '') : '';
         if (titleText.indexOf('余额不足') >= 0) {
-          e.preventDefault(); e.stopPropagation(); showDownloadSheet(); return;
+          e.preventDefault(); e.stopPropagation(); showFeaturePage(labelOf(e)); return;
         }
       }
 
@@ -674,9 +692,9 @@
         var h = a.getAttribute('href') || '';
         if (/publish\/editor\.html/.test(h)) {
           e.preventDefault(); e.stopPropagation();
-          /* 发布助手的确认卡挂了一个 5 秒自动跳转，一并掐掉，否则浮层下面页面自己会溜进去 */
+          /* 发布助手的确认卡挂了一个 5 秒自动跳转，一并掐掉，否则说明页下面页面自己会溜进去 */
           try { clearTimeout(window.goTimer); } catch (err) {}
-          showDownloadSheet(); return;
+          showFeaturePage(labelOf(e) || '详细类发布'); return;
         }
       }
     }, true);
@@ -696,7 +714,7 @@
       o.onPick = function (href, k) {
         var t = window.PUBLISH_TYPES && window.PUBLISH_TYPES[k];
         if (t && t.detailLevel === 'detail') {
-          setTimeout(showDownloadSheet, 0);  // 等底部弹窗收起，再压引导浮层
+          setTimeout(function () { showFeaturePage('详细类发布'); }, 0);  // 等底部弹窗收起，再压功能说明页
           return false;                       // false = 调用方接管导航，这里就是不导航
         }
         return origPick ? origPick(href, k) : undefined;
@@ -721,7 +739,7 @@
       var label = ((lb || el).textContent || '').trim();
       var href = el.getAttribute('href') || '';
       /* 首页金刚区用入口名判定；常用服务项名不带「服务」二字，单独一张表 */
-      var gWords = ['圈子', '需求池', '委托服务', '企业服务'];
+      var gWords = ['工程圈子', '项目合作', '委托代办', '企业服务商'];
       var toolGWords = ['我的委托', '分销中心', '发票管理', '我的招聘', '企业成员'];
       var isGEntry = isG(href)
         || gWords.some(function (w) { return label.indexOf(w) >= 0; })
@@ -958,6 +976,29 @@
     }
   }
 
+  /* ---------- 10.5 我的页：常设「App 专享功能」入口 ----------
+     合规要求：下载入口不放在业务流程中，只在「我的」页常驻，用户主动查看。
+     点击后进入功能说明页，陈述 App 端有哪些专享能力，不诱导、不奖励、不阻断。 */
+  function injectAppFeatureEntry() {
+    if (document.documentElement.getAttribute('data-mini-tab') !== 'me' && !/pages\/profile\/index/.test(location.href)) return;
+    if (document.getElementById('mini-app-feature-entry')) return;
+    var grid = document.querySelector('.v12-tool-grid');
+    if (!grid) return;
+    var card = document.createElement('button');
+    card.id = 'mini-app-feature-entry';
+    card.type = 'button';
+    card.className = 'tool-item';
+    card.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0;border:0;background:none;cursor:pointer;border-radius:12px;';
+    card.innerHTML =
+      '<span class="kk-ic" style="width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#B08A3C,#8A6A2C);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:700;">工</span>' +
+      '<span class="tool-label" style="font-size:11px;color:var(--wb-text-2,#6B675E);font-weight:500;line-height:1.3;text-align:center;">App 专享功能</span>';
+    card.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      showFeaturePage('App 专享功能');
+    });
+    grid.appendChild(card);
+  }
+
   /* ---------- 对外 API ---------- */
   window.miniAdapter = {
     showWxAuth: showWxAuth,
@@ -1000,6 +1041,7 @@
     patchHome();
     patchWalletPrivacy();
     patchMeTopbar();
+    injectAppFeatureEntry();
     injectPublishTab();
   }
   if (document.readyState === 'loading') {
@@ -1009,5 +1051,5 @@
   }
   // 延迟再跑，等待 common.js 注入 tabbar / 登录入口 / 金刚区渲染
   setTimeout(function () { init(); }, 600);
-  setTimeout(function () { tagGEntries(); patchLogin(); patchPublishGate(); patchHome(); }, 1500);
+  setTimeout(function () { tagGEntries(); patchLogin(); patchPublishGate(); patchHome(); injectAppFeatureEntry(); }, 1500);
 })();

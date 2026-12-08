@@ -93,24 +93,49 @@
     '[data-mini] .af-item .mini-g-tag{top:-4px;right:-3px;}',
     '[data-mini] .kk-item{overflow:visible!important;}',
 
-    /* === 4. 微信登录授权弹窗 === */
+    /* === 4. 微信手机号授权弹窗（对齐 getPhoneNumber 系统样式） === */
     '.wx-mask{position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;}',
     '.wx-auth{width:100%;background:#fff;border-radius:14px 14px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom,34px));animation:wx-up .25s cubic-bezier(.2,.9,.3,1);}',
     '@keyframes wx-up{from{transform:translateY(100%);}to{transform:translateY(0);}}',
-    '.wx-auth-hd{text-align:center;margin-bottom:20px;}',
-    '.wx-auth-hd .wx-appico{width:56px;height:56px;border-radius:14px;background:linear-gradient(145deg,#C9A45C,#B08A3C);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;font-weight:700;}',
+    '.wx-auth-hd{text-align:left;margin-bottom:18px;}',
+    '.wx-auth-hd .wx-appico{width:46px;height:46px;border-radius:11px;background:linear-gradient(145deg,#C9A45C,#B08A3C);margin:0 0 12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;font-weight:700;}',
     '.wx-auth-hd h4{margin:0 0 6px;font-size:16px;font-weight:600;color:#181818;}',
     '.wx-auth-hd p{margin:0;font-size:12px;color:#888;}',
-    '.wx-scope{padding:14px;background:#F7F7F7;border-radius:10px;margin-bottom:18px;}',
-    '.wx-scope-t{font-size:13px;font-weight:600;color:#181818;margin-bottom:10px;}',
-    '.wx-scope-i{display:flex;align-items:center;gap:10px;font-size:12px;color:#4A4A4A;padding:5px 0;}',
-    '.wx-scope-i .ic{width:18px;height:18px;border-radius:50%;background:#07C160;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;flex:none;}',
-    /* 微信小程序授权弹窗：拒绝 / 允许 左右并排，允许在右 */
-    '.wx-btns{display:flex;flex-direction:row;gap:10px;}',
-    '.wx-btn{flex:1;width:auto;height:44px;border-radius:8px;border:0;font-size:15px;font-weight:500;cursor:pointer;}',
-    '.wx-btn.primary{background:#07C160;color:#fff;}',
+    '.wx-scope{background:#fff;border-radius:10px;margin-bottom:14px;}',
+    '.wx-scope-t{display:none;}',
+    '.wx-scope-i{display:flex;align-items:center;justify-content:center;gap:0;min-height:64px;background:#F7F7F7;border-radius:10px;font-size:16px;color:#181818;padding:10px 14px;flex-wrap:wrap;}',
+    '.wx-scope-i .wx-phone{font-weight:500;}',
+    '.wx-scope-i .wx-last{width:100%;text-align:center;font-size:12px;color:#07C160;margin-top:4px;}',
+    '.wx-scope-i .ic{display:none;}',
+    '.wx-btns{display:flex;flex-direction:column;gap:0;}',
+    '.wx-btn{width:100%;height:50px;border-radius:10px;border:0;font-size:16px;font-weight:500;cursor:pointer;margin-bottom:14px;}',
+    '.wx-btn.primary{background:#F2F2F2;color:#181818;}',
     '.wx-btn.default{background:#F2F2F2;color:#181818;}',
-    '.wx-btn.ghost{background:transparent;color:#576B95;}',
+    '.wx-btn.ghost{background:transparent;color:#576B95;font-size:15px;margin-bottom:0;height:40px;}',
+    /* 「使用其它号码」→ 微信手机号一键登录页（整页，状态栏/胶囊仍悬浮在其上） */
+    '.wx-phone-page{position:fixed;inset:0;z-index:99999;background:#F7F7F7;display:flex;flex-direction:column;animation:wx-page-in .2s ease-out;}',
+    '@keyframes wx-page-in{from{opacity:0;transform:translateX(18px);}to{opacity:1;transform:translateX(0);}}',
+    '.wx-ph-nav{height:72px;flex:none;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;position:relative;}',
+    '.wx-ph-back{position:absolute;left:12px;bottom:6px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1;color:#181818;cursor:pointer;}',
+    '.wx-ph-title{font-size:17px;font-weight:600;color:#181818;line-height:1.2;}',
+    '.wx-ph-body{flex:1;overflow:auto;padding:26px 22px calc(30px + env(safe-area-inset-bottom,34px));}',
+    '.wx-ph-logo{width:56px;height:56px;border-radius:13px;background:linear-gradient(145deg,#C9A45C,#B08A3C);color:#fff;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;}',
+    '.wx-ph-app{text-align:center;font-size:17px;font-weight:600;color:#181818;margin-bottom:8px;}',
+    '.wx-ph-desc{text-align:center;font-size:13px;color:#8A8A8A;line-height:1.6;margin-bottom:26px;}',
+    '.wx-ph-card{background:#fff;border-radius:12px;padding:16px;margin-bottom:26px;}',
+    '.wx-ph-label{font-size:12px;color:#9C968B;margin-bottom:8px;}',
+    '.wx-ph-num{font-size:20px;color:#181818;font-weight:500;letter-spacing:.5px;}',
+    '.wx-ph-btn{width:100%;height:48px;border:0;border-radius:10px;background:#07C160;color:#fff;font-size:16px;font-weight:600;cursor:pointer;}',
+    '.wx-ph-btn:active{opacity:.88;}',
+    '.wx-ph-agree{margin-top:14px;text-align:center;font-size:11px;color:#A0A0A0;line-height:1.6;}',
+    /* 钱包只读概览：替代原「钱包首页」跳转，不提供充提操作 */
+    '.wb-overlay{position:fixed;inset:0;z-index:100003;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:24px;}',
+    '.wb-overlay-card{width:100%;max-width:300px;background:#fff;border-radius:16px;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.16);}',
+    '.wb-overlay-title{font-size:16px;font-weight:600;color:#2A2723;margin-bottom:16px;}',
+    '.wb-overlay-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #F1EFEA;font-size:14px;color:#6B675E;}',
+    '.wb-overlay-row b{font-size:16px;color:#2A2723;font-weight:600;}',
+    '.wb-overlay-note{font-size:12px;color:#9C968B;line-height:1.6;margin:14px 0 18px;}',
+    '.wb-overlay-ok{width:100%;height:42px;border:0;border-radius:9px;background:#B08A3C;color:#fff;font-size:15px;font-weight:600;cursor:pointer;}',
 
     /* === 5. 非首页顶部避让（页面自带 topbar / wb-head，不再额外插导航栏） === */
     /* 状态栏 4~36px + 胶囊行 40~72px → 顶部内容从 44px 起；右上操作区避让胶囊 */
@@ -314,13 +339,32 @@
     return false;
   }
 
+  /* App 账号密码登录/注册页：小程序里不存在，统一由微信授权弹窗承接。
+     同时匹配原始相对写法（../auth/login.html）与绝对化后的 pages/auth/login.html。 */
+  function isAppLoginHref(v) {
+    if (!v) return false;
+    var raw = String(v).split('?')[0].split('#')[0];
+    if (/pages\/auth\/(login|register)\.html/.test(raw)) return true;
+    var abs = raw;
+    try { abs = new URL(raw, location.href).pathname; } catch (e) {}
+    return /pages\/auth\/(login|register)\.html/.test(abs);
+  }
+
   /* ---------- 4. App 专享功能说明页（iframe 内） ----------
      合规改造：原「引导下载浮层 + 98 积分激励」已移除。
      新形态为一个有内容、可返回、无奖励的功能说明页：
        点击 G 层入口 → 进入说明页（陈述功能归属）→ 用户自主选择「打开 App」或「返回」。
      依据《微信小程序平台运营规范》5.20：不得利益诱导下载、不得强制下载后才能继续。 */
-  function showFeaturePage(name) {
+  function showFeaturePage(name, force) {
     if (document.querySelector('.mini-feature-page')) return;
+    /* 拦截触发的说明页每次会话只展示一次，避免反复点击反复打扰（也规避微信"频繁提示"）。
+       用户主动点「我的 → App 专享功能」时传 force=true，不受此限制。 */
+    if (!force) {
+      try {
+        if (sessionStorage.getItem('mini-feature-shown') === '1') return;
+        sessionStorage.setItem('mini-feature-shown', '1');
+      } catch (e) {}
+    }
     var feat = (name && String(name).trim()) ? String(name).trim() : '该功能';
     var root = document.createElement('div');
     root.className = 'mini-feature-page';
@@ -365,7 +409,63 @@
   }
   /* 兼容入口：preview.html 顶部「演示下载引导」按钮与对外 API 仍可调用，
      但统一落到功能说明页，不再出现下载浮层与积分奖励文案。 */
-  function showDownloadSheet() { showFeaturePage('App 专享功能'); }
+  function showDownloadSheet() { showFeaturePage('App 专享功能', true); }
+
+  /* 钱包只读概览：余额/积分可见，但不提供充值、提现等资金操作。
+     原型的钱包首页是 App 专享；这里只把「看一眼」留在小程序，不触碰支付合规红线。 */
+  function showWalletOverview() {
+    if (document.querySelector('.wb-overlay')) return;
+    var bal = ((document.getElementById('pf-wallet-balance') || {}).textContent || '0.00').trim();
+    var pts = ((document.getElementById('pf-wallet-credits') || {}).textContent || '0').trim();
+    var ov = document.createElement('div');
+    ov.className = 'wb-overlay';
+    ov.innerHTML =
+      '<div class="wb-overlay-card">' +
+        '<div class="wb-overlay-title">我的钱包</div>' +
+        '<div class="wb-overlay-row"><span>余额</span><b>¥' + bal + '</b></div>' +
+        '<div class="wb-overlay-row"><span>积分</span><b>' + pts + '</b></div>' +
+        '<div class="wb-overlay-note">当前页面仅展示余额信息。充值、提现及资金管理需在工程链 App 内完成。</div>' +
+        '<button class="wb-overlay-ok">知道了</button>' +
+      '</div>';
+    document.body.appendChild(ov);
+    function close() { if (ov.parentNode) ov.parentNode.removeChild(ov); }
+    ov.querySelector('.wb-overlay-ok').addEventListener('click', close);
+    ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+  }
+
+  /* 微信手机号一键登录页：由授权弹窗的「使用其它号码」进入。
+     页面形态对齐微信 getPhoneNumber 授权页：应用图标 + 手机号 + 一键登录按钮。
+     点「手机号一键登录」才完成授权并登录，返回则回到原授权弹窗。 */
+  function showPhoneAuthPage() {
+    if (document.querySelector('.wx-phone-page')) return;
+    var page = document.createElement('div');
+    page.className = 'wx-phone-page';
+    page.innerHTML =
+      '<div class="wx-ph-nav">' +
+        '<span class="wx-ph-back" id="wx-ph-back">‹</span>' +
+        '<span class="wx-ph-title">手机号授权</span>' +
+      '</div>' +
+      '<div class="wx-ph-body">' +
+        '<div class="wx-ph-logo">工</div>' +
+        '<div class="wx-ph-app">工程链</div>' +
+        '<div class="wx-ph-desc">申请获取你的手机号，用于一键登录</div>' +
+        '<div class="wx-ph-card">' +
+          '<div class="wx-ph-label">手机号</div>' +
+          '<div class="wx-ph-num">138****8888</div>' +
+        '</div>' +
+        '<button class="wx-ph-btn" id="wx-ph-login">手机号一键登录</button>' +
+        '<div class="wx-ph-agree">登录即表示同意《用户服务协议》和《隐私政策》</div>' +
+      '</div>';
+    document.body.appendChild(page);
+    function close() { if (page.parentNode) page.parentNode.removeChild(page); }
+    page.querySelector('#wx-ph-back').addEventListener('click', function () {
+      close();
+      setTimeout(function () { showWxAuth('phone'); }, 60);
+    });
+    page.querySelector('#wx-ph-login').addEventListener('click', function () {
+      grantMiniAuth();
+    });
+  }
   /* 从点击事件里取功能名，供各拦截点传入说明页 */
   function labelOf(e) {
     var t = e && e.target;
@@ -379,69 +479,199 @@
   spinCss.textContent = '@keyframes spin{to{transform:rotate(360deg);}}';
   document.head.appendChild(spinCss);
 
-  /* ---------- 5. 微信登录授权弹窗 ---------- */
+  /* ---------- 4.9 游客态身份显示同步 ----------
+     原型 renderHeader() 优先读 UI.state.user，而 DataBus.logout 不清这个字段，
+     于是退出后虽然 loggedIn=false / status=guest，名字仍显示上一账号；
+     KPI 也按全量数据计算，游客不应看到。这里在注入层统一纠正，原型源码零改动。 */
+  function syncIdentityView() {
+    if (!document.body || document.body.getAttribute('data-tab') !== 'me') return;
+    var guest = false, st = {};
+    try { st = (window.UI && UI.state) ? UI.state.get() : {}; } catch (e) {}
+    try {
+      guest = (window.DataBus && DataBus.isGuest && DataBus.isGuest()) ||
+        st.loggedIn === false || st.status === 'guest';
+    } catch (e) {}
+    var nameEl = document.getElementById('pf-username');
+    if (nameEl) nameEl.textContent = guest ? '游客' : (st.user || (st.loggedIn ? '工程用户' : '游客'));
+    if (!guest) return;
+    /* 数字动画 animateNum 有 600ms 过渡，这里立即置零后还要在 init 里延迟补两次 */
+    var ids = ['pf-kpi-fav', 'pf-kpi-pub', 'pf-kpi-order'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = document.getElementById(ids[i]);
+      if (el) el.textContent = '0';
+    }
+    var fourth = document.querySelector('#pf-kpi-stats .wb-stat:last-child .wb-stat-num');
+    if (fourth) fourth.textContent = '0';
+    var badges = document.getElementById('pf-badges');
+    if (badges) badges.innerHTML = '';
+  }
+
+  /* 授权成功统一入口：底部弹窗点手机号、一键登录页点按钮都走这里。
+     用演示主账号 u1 完成登录，不跳 App 登录页、不填验证码。 */
+  function grantMiniAuth() {
+    var pg = document.querySelector('.wx-phone-page');
+    if (pg && pg.parentNode) pg.parentNode.removeChild(pg);
+    var mask = document.querySelector('.wx-mask');
+    if (mask && mask.parentNode) mask.parentNode.removeChild(mask);
+    /* 若授权是从游客门控（GuestGate）点进来的，授权成功后要把门控层收掉；
+       replace 模式原页内容已被清空，必须重载才能看到登录后的内容。 */
+    var gate = document.querySelector('.gg');
+    /* 「我的」页授权成功后重载一次，让原型按登录态重新渲染身份/KPI；
+       否则页面会停留在游客显示（名字仍为「游客」、数字为 0）。 */
+    var onMePage = !!(document.body && document.body.getAttribute('data-tab') === 'me');
+    var needReload = onMePage || !!(gate && gate.classList.contains('gg--screen'));
+    if (gate && gate.parentNode) gate.parentNode.removeChild(gate);
+    try { sessionStorage.setItem('mini-auth-dismissed', '1'); } catch (e) {}
+    try {
+      if (window.DataBus && DataBus.login) DataBus.login('u1');
+    } catch (e) {}
+    if (window.UI && UI.toast) UI.toast('登录成功', 'ok');
+    if (typeof window.refreshMiniMe === 'function') window.refreshMiniMe();
+    if (needReload) setTimeout(function () { try { location.reload(); } catch (e) {} }, 200);
+  }
+
+  /* ---------- 5. 微信手机号授权弹窗（对齐 getPhoneNumber 系统样式） ----------
+     首次进入默认游客态 → 底部弹此授权框：
+       点手机号（允许）→ 跳原型登录页，走验证码登录；
+       点「不允许」→ 保持游客，我的页显示游客，本次会话不再自动弹。 */
   function showWxAuth(mode) {
     if (document.querySelector('.wx-mask')) return;
     var mask = document.createElement('div');
     mask.className = 'wx-mask';
-    var isPhone = mode === 'phone';
     mask.innerHTML =
       '<div class="wx-auth">' +
         '<div class="wx-auth-hd">' +
           '<div class="wx-appico">工</div>' +
-          '<h4>工程链申请' + (isPhone ? '获取你的手机号' : '获取你的头像昵称') + '</h4>' +
-          '<p>用于' + (isPhone ? '账号登录与安全验证' : '完善你的个人资料') + '</p>' +
+          '<h4>工程链申请获取并验证你的手机号</h4>' +
+          '<p>用户登录，</p>' +
         '</div>' +
         '<div class="wx-scope">' +
           '<div class="wx-scope-t">申请获取以下权限</div>' +
-          '<div class="wx-scope-i"><span class="ic">✓</span>' + (isPhone ? '获得你的手机号码' : '获得你的公开信息（昵称、头像等）') + '</div>' +
+          '<div class="wx-scope-i">' +
+            '<span class="wx-phone">183****1526</span>' +
+            '<span class="wx-last">上次提供</span>' +
+          '</div>' +
         '</div>' +
         '<div class="wx-btns">' +
-          '<button class="wx-btn default" id="wx-deny">拒绝</button>' +
-          '<button class="wx-btn primary" id="wx-allow">允许</button>' +
+          '<button class="wx-btn primary" id="wx-allow">183****1526</button>' +
+          '<button class="wx-btn default" id="wx-deny">不允许</button>' +
+          '<button class="wx-btn ghost" id="wx-other">使用其它号码</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(mask);
-    mask.querySelector('#wx-allow').addEventListener('click', function () {
-      var state = {
-        logged: true,
-        mode: isPhone ? 'phone' : 'profile',
-        nickName: isPhone ? '微信用户' : '工程链用户',
-        avatar: '',
-        phone: isPhone ? '138****0000' : '',
-        ts: Date.now()
-      };
-      try { localStorage.setItem(KEY.login, JSON.stringify(state)); } catch (e) {}
-      if (mask.parentNode) mask.parentNode.removeChild(mask);
-      if (window.UI && UI.toast) UI.toast('授权成功', 'ok');
-      // 刷新"我的"页显示
+    function close() { if (mask.parentNode) mask.parentNode.removeChild(mask); }
+    /* 点手机号 = 微信授权成功 = 直接登录；「使用其它号码」= 进入微信一键登录页，不直接登录。 */
+    mask.querySelector('#wx-allow').addEventListener('click', grantMiniAuth);
+    mask.querySelector('#wx-other').addEventListener('click', function () {
+      close();
+      showPhoneAuthPage();
+    });
+    /* 不允许：保持游客态，本次加载不再弹（刷新父页或退出账号会重新弹） */
+    mask.querySelector('#wx-deny').addEventListener('click', function () {
+      close();
+      try { sessionStorage.setItem('mini-auth-dismissed', '1'); } catch (e) {}
+      try { if (window.DataBus && DataBus.isGuest && !DataBus.isGuest()) DataBus.logout(); } catch (e) {}
+      if (window.UI && UI.toast) UI.toast('已以游客身份浏览', 'ok');
+      /* 原型 renderHeader 读 st.user 残留旧账号名，这里立刻纠正为游客态 */
+      syncIdentityView();
       if (typeof window.refreshMiniMe === 'function') window.refreshMiniMe();
     });
-    mask.querySelector('#wx-deny').addEventListener('click', function () {
-      if (mask.parentNode) mask.parentNode.removeChild(mask);
-    });
-    mask.addEventListener('click', function (e) { if (e.target === mask) mask.parentNode.removeChild(mask); });
+    mask.addEventListener('click', function (e) { if (e.target === mask) close(); });
   }
+
+  /* ---------- 5.5 首访登录门禁：默认游客 → 底部弹手机号授权 ---------- */
+  function autoLoginGate() {
+    /* 只在首页/页面本体加载时跑一次；登录页本身不弹（否则死循环） */
+    if (/pages\/auth\/(login|register)\.html/.test(location.href)) return;
+    var dismissed = false, logged = false;
+    try { dismissed = sessionStorage.getItem('mini-auth-dismissed') === '1'; } catch (e) {}
+    try {
+      var st = (window.UI && UI.state) ? UI.state.get() : {};
+      logged = !!st.loggedIn;
+    } catch (e) {}
+    if (logged || dismissed) return;
+    /* 强制游客态：把原型默认的已登录账号（u1 等）清掉 */
+    window.__miniAutoGating = true;
+    try {
+      if (window.DataBus && DataBus.isGuest && !DataBus.isGuest()) DataBus.logout();
+    } catch (e) {}
+    setTimeout(function () { window.__miniAutoGating = false; }, 100);
+    /* 等页面渲染稳定后再弹，避免遮挡注入过程 */
+    setTimeout(function () {
+      var stillDismissed = false;
+      try { stillDismissed = sessionStorage.getItem('mini-auth-dismissed') === '1'; } catch (e) {}
+      if (!stillDismissed) showWxAuth('phone');
+    }, 500);
+  }
+  /* 退出账号（DataBus.logout 广播 engchain:login，detail.id='u7'）→ 清标记，
+     下次页面加载会重新弹授权。登录成功则写标记，避免已登录还弹。 */
+  try {
+    window.addEventListener('engchain:login', function (e) {
+      var d = (e && e.detail) || {};
+      if (d.id === 'u7') {
+        try { sessionStorage.removeItem('mini-auth-dismissed'); } catch (err) {}
+        /* 用户主动退出 → 当前页直接重新弹授权；autoLoginGate 自己清游客态时不重复弹 */
+        if (!window.__miniAutoGating) setTimeout(function () { showWxAuth('phone'); }, 400);
+      } else if (d.id) {
+        try { sessionStorage.setItem('mini-auth-dismissed', '1'); } catch (err) {}
+      }
+      syncIdentityView();
+    });
+  } catch (e) {}
 
   /* ---------- 6. 拦截登录入口 ---------- */
   /* 首页顶部的「未登录」小胶囊（#home-auth-entry）在小程序版是隐藏的（见样式表第 124 行），
      小程序不设 App 那套登录入口，注册统一走微信授权弹窗。
      这里原来还给它挂了微信登录按钮和点击事件——挂在一个永远看不见的元素上，属于死代码，已移除。 */
   function patchLogin() {
-    // 登录页：拦截表单提交，改弹授权
-    if (location.pathname.indexOf('pages/auth/login.html') >= 0) {
-      var form = document.querySelector('.auth-card') || document.querySelector('.phone');
-      if (form && !form.__miniPatched) {
-        form.__miniPatched = true;
-        form.addEventListener('click', function (e) {
-          var t = e.target;
-          if (t.tagName === 'BUTTON' && /登录|注册/.test(t.textContent)) {
-            e.preventDefault(); e.stopPropagation();
-            showWxAuth('profile');
-          }
-        }, true);
+    if (document.documentElement.__miniLoginBound) return;
+    document.documentElement.__miniLoginBound = true;
+
+    /* 1) 所有指向 App 登录/注册页的入口，一律改弹微信手机号授权。
+       覆盖 <a href>、GuestGate 的 .gg-btn、以及内联 onclick 里的 location.href。 */
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (a && isAppLoginHref(a.getAttribute('href'))) {
+        e.preventDefault(); e.stopPropagation();
+        showWxAuth('profile'); return;
       }
-    }
+      var el = e.target.closest && e.target.closest('button,[onclick]');
+      if (el && !a) {
+        var oc = el.getAttribute('onclick') || '';
+        if (isAppLoginHref(oc)) { e.preventDefault(); e.stopPropagation(); showWxAuth('profile'); }
+      }
+    }, true);
+
+    /* 2) 「退出登录」：原型 window.logout 会跳 App 登录页。
+       小程序语义改为：退出 → 游客态 → 回到「我的」页 → 重新弹微信授权。 */
+    window.logout = function () {
+      function doExit() {
+        try {
+          if (window.DataBus && DataBus.logout) {
+            DataBus.logout();
+          } else if (window.UI && UI.state) {
+            /* 账号安全页未引入 databus.js，这里按 DataBus.logout 的口径补齐游客快照，
+               避免 member / 企业身份等字段残留到下一页。 */
+            UI.state.set({
+              loggedIn: false, status: 'guest', member: false,
+              demoOverride: null, displayOrgId: null, currentOrgId: null,
+              orgRole: '', orgName: '', company: ''
+            });
+          }
+        } catch (e) {}
+        /* 与父页面冷启动口径一致：清掉授权标记，回到「我的」页后重弹授权 */
+        try { sessionStorage.removeItem('mini-auth-dismissed'); } catch (e) {}
+        try { sessionStorage.removeItem('mini-feature-shown'); } catch (e) {}
+        location.href = ROOT + 'pages/profile/index.html';
+      }
+      if (!window.UI || !UI.dialog) { doExit(); return; }
+      UI.dialog({
+        title: '退出登录',
+        text: '确定要退出当前账号？退出后将返回「我的」页并以游客身份浏览。',
+        ok: '退出', cancel: '取消', danger: true,
+        onOk: doExit
+      });
+    };
   }
 
   /* ---------- 6.5 注册引导入口：直接弹微信授权，不经过 App 登录页 ----------
@@ -590,10 +820,12 @@
       var origAssign = window.location.assign.bind(window.location);
       var origReplace = window.location.replace.bind(window.location);
       window.location.assign = function (v) {
+        if (isAppLoginHref(v)) { showWxAuth('profile'); return; }
         if (isG(v)) { showFeaturePage('该功能'); return; }
         return origAssign(v);
       };
       window.location.replace = function (v) {
+        if (isAppLoginHref(v)) { showWxAuth('profile'); return; }
         if (isG(v)) { showFeaturePage('该功能'); return; }
         return origReplace(v);
       };
@@ -615,9 +847,18 @@
       var t = e.target;
       if (!t || !t.closest) return;
 
-      /* (1) 「我的」页钱包卡：余额整行、查看详情、充值按钮 —— 钱包首页是 App 专享 */
-      if (t.closest('.wb-wallet-row, .wb-card-more, .wb-btn')) {
-        e.preventDefault(); e.stopPropagation(); showFeaturePage(labelOf(e)); return;
+      /* 眼睛开关自己的点击交给 patchWalletPrivacy，捕获阶段不要抢 */
+      if (t.closest('.mini-eye')) return;
+
+      /* (1) 「我的」页钱包卡：余额行/查看详情 → 只读概览；充值 → App 专享说明。
+         其余卡片上的「查看详情/查看全部/送达设置」是普通功能，放行。 */
+      if (t.closest('.wb-btn')) {
+        e.preventDefault(); e.stopPropagation(); showFeaturePage('充值'); return;
+      }
+      var wcard = t.closest('.wb-card');
+      if (wcard && wcard.querySelector('.wb-wallet-row') &&
+          t.closest('.wb-wallet-row, .wb-card-more')) {
+        e.preventDefault(); e.stopPropagation(); showWalletOverview(); return;
       }
 
       /* (2) 常用服务里 5 个指向 App 专享页的项 */
@@ -752,6 +993,44 @@
         el.appendChild(tag);
       }
     }
+  }
+
+  /* ---------- 8.5 移除小程序层面不必要的入口（第二档，27 页对应） ----------
+     原则：这些能力（省代工作台 / 分销返佣 / 资金操作 / 发票）在微信生态里
+     要么有合规风险（多级分销、资金敏感），要么频次极低（企业财务），
+     因此连「功能说明页」都不给——直接从界面隐藏，用户看不到、点不到。
+     只做 display:none，不删 DOM 节点，避免原型自身脚本报错。 */
+  var REMOVE_TOOL = ['分销中心', '发票管理', '企业成员'];       /* 常用服务：保留我的委托/我的招聘 */
+  var REMOVE_AF = ['wallet', 'invoice', 'member', 'upgrades', 'dist', 'uni-workbench', 'pay-method']; /* 全部功能页：保留 delegate/agency-plaza/my-jobs/org-members */
+  function hideEl(el) {
+    if (!el) return;
+    try { el.style.setProperty('display', 'none', 'important'); } catch (e) { el.style.display = 'none'; }
+  }
+  function removeUnfitEntries() {
+    /* (1) 我的页钱包：保留余额/积分区的只读展示，只隐藏「充值」按钮。
+         余额行不再整块隐藏，眼睛开关因此可见可用；资金操作仍为 App 专享。 */
+    var wallet = document.querySelectorAll('.wb-wallet-row .wb-btn');
+    for (var i = 0; i < wallet.length; i++) hideEl(wallet[i]);
+    /* (2) 省代卡：整卡 + 查看详情 */
+    var agent = document.querySelectorAll('.wb-agent-hero, .agent-more');
+    for (var j = 0; j < agent.length; j++) hideEl(agent[j]);
+    /* (3) 常用服务里的分销/发票/企业成员 */
+    var tools = document.querySelectorAll('.tool-item');
+    for (var k = 0; k < tools.length; k++) {
+      var lb = tools[k].querySelector('.tool-label');
+      var nm = ((lb || tools[k]).textContent || '').trim();
+      for (var m = 0; m < REMOVE_TOOL.length; m++) {
+        if (nm.indexOf(REMOVE_TOOL[m]) >= 0) { hideEl(tools[k]); break; }
+      }
+    }
+    /* (4) 全部功能页里的资金/分销/会员/运营包/省代 */
+    var afs = document.querySelectorAll('.af-item');
+    for (var n = 0; n < afs.length; n++) {
+      if (REMOVE_AF.indexOf(afs[n].getAttribute('data-id')) >= 0) hideEl(afs[n]);
+    }
+    /* (5) 三张交叉推荐卡（指向服务广场，属弱化功能，直接不出现） */
+    var cross = document.querySelectorAll('.cross-sell-card');
+    for (var p = 0; p < cross.length; p++) hideEl(cross[p]);
   }
 
   /* ---------- 9. 首页小程序化改造 ---------- */
@@ -994,7 +1273,7 @@
       '<span class="tool-label" style="font-size:11px;color:var(--wb-text-2,#6B675E);font-weight:500;line-height:1.3;text-align:center;">App 专享功能</span>';
     card.addEventListener('click', function (e) {
       e.preventDefault(); e.stopPropagation();
-      showFeaturePage('App 专享功能');
+      showFeaturePage('App 专享功能', true);
     });
     grid.appendChild(card);
   }
@@ -1030,6 +1309,7 @@
 
   /* ---------- 初始化 ---------- */
   function init() {
+    autoLoginGate();
     injectCapsule();
     patchLogin();
     patchRegisterEntries();
@@ -1037,12 +1317,14 @@
     patchLeakEntries();
     patchPublishGate();
     tagGEntries();
+    removeUnfitEntries();
     patchShare();
     patchHome();
     patchWalletPrivacy();
     patchMeTopbar();
     injectAppFeatureEntry();
     injectPublishTab();
+    syncIdentityView();
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
@@ -1051,5 +1333,8 @@
   }
   // 延迟再跑，等待 common.js 注入 tabbar / 登录入口 / 金刚区渲染
   setTimeout(function () { init(); }, 600);
-  setTimeout(function () { tagGEntries(); patchLogin(); patchPublishGate(); patchHome(); injectAppFeatureEntry(); }, 1500);
+  setTimeout(function () { tagGEntries(); removeUnfitEntries(); patchLogin(); patchPublishGate(); patchHome(); injectAppFeatureEntry(); syncIdentityView(); }, 1500);
+  /* 原型 KPI 数字有 600ms 动画，动画帧会覆盖置零，动画结束后再补两次 */
+  setTimeout(syncIdentityView, 900);
+  setTimeout(syncIdentityView, 1700);
 })();

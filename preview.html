@@ -246,11 +246,9 @@ var PAGES = [
     {n:'我的收藏',p:'pages/favorite/index.html',lv:'S',m:'平台·规则',h:'直接迁移',d:'收藏列表。'},
     {n:'协议中心',p:'pages/agreement/user.html',lv:'S',m:'平台·规则',h:'状态合并',d:'12 项协议同页切换。'},
     {n:'帮助中心',p:'pages/help/index.html',lv:'S',m:'平台·规则',h:'直接迁移',d:'帮助入口与意见反馈。'}
-  ]},
-  {g:'注册登录', items:[
-    {n:'登录',p:'pages/auth/login.html',lv:'S',m:'注册登录',h:'模拟实现',d:'手机号授权模拟。'},
-    {n:'注册',p:'pages/auth/register.html',lv:'S',m:'注册登录',h:'直接迁移',d:'注册流程。'}
   ]}
+  /* 原「注册登录」分组已移除：小程序登录/注册统一走微信手机号授权弹窗，
+     App 账号密码登录页不参与演示（见 js/mini-adapter.js 的 patchLogin / 退出登录改造）。 */
 ];
 
 /* G 层页面路径前缀（用于 iframe 内跳转拦截） */
@@ -293,6 +291,11 @@ nav.querySelectorAll('.pv-link').forEach(function(b){
 });
 
 var frame=document.getElementById('frame');
+
+/* 父页面加载（F5 刷新 / 重新打开）= 一次新的小程序冷启动：
+   清掉「授权已处理」标记，让 iframe 里的首访门禁重新弹手机号授权框。
+   iframe 内点 tab 切换不会重载父页面，因此标记保留、不会重复弹。 */
+try { sessionStorage.removeItem('mini-auth-dismissed'); } catch (e) {}
 
 /* ---- 换页遮罩：先藏、打好补丁再放 ---- */
 function hideFrame(){ frame.classList.remove('ready'); }
@@ -374,6 +377,16 @@ function injectMiniAdapter(){
   }catch(err){}
 }
 frame.addEventListener('load',function(){
+  /* App 账号密码登录/注册页在小程序版不存在。任何遗留直链（原型内联 location.href
+     等注入层拦不到的路径）都拉回「我的」页，由首访门禁弹微信手机号授权。 */
+  try{
+    var _p = frame.contentWindow.location.pathname;
+    if(/\/pages\/auth\/(login|register)\.html$/.test(_p)){
+      hideFrame();
+      frame.src = 'pages/profile/index.html';
+      return;
+    }
+  }catch(e){}
   bindFrameUnload();
   injectMiniAdapter();
   setTimeout(injectMiniAdapter, 300); // 兜底：等待 body 就绪

@@ -536,6 +536,8 @@
        点「不允许」→ 保持游客，我的页显示游客，本次会话不再自动弹。 */
   function showWxAuth(mode) {
     if (document.querySelector('.wx-mask')) return;
+    /* 授权弹窗是小程序系统样式，不能再压着原型自己的 sheet（页面预览/登录引导） */
+    try { if (window.UI && UI.closeSheet) UI.closeSheet(); } catch (e) {}
     var mask = document.createElement('div');
     mask.className = 'wx-mask';
     mask.innerHTML =
@@ -638,7 +640,16 @@
       var el = e.target.closest && e.target.closest('button,[onclick]');
       if (el && !a) {
         var oc = el.getAttribute('onclick') || '';
-        if (isAppLoginHref(oc)) { e.preventDefault(); e.stopPropagation(); showWxAuth('profile'); }
+        if (isAppLoginHref(oc)) { e.preventDefault(); e.stopPropagation(); showWxAuth('profile'); return; }
+      }
+      /* 3) 登录动作按钮：原型的 sheet / 弹窗按钮用 addEventListener 写 location.href，
+         没有 href 也没有内联 onclick，上面两条捞不到。按文案兜底，避免旧登录页被渲染。 */
+      var cta = e.target.closest && e.target.closest('button,.n-btn,.n-link,.gg-btn,.d-ok,.cta-action');
+      if (cta && !a && !cta.closest('.wx-mask,.wx-phone-page')) {
+        var txt = (cta.textContent || '').replace(/[›>\s]/g, '');
+        if (/^(立即登录|去登录|登录|注册新账号|登录后查看|登录\/注册|立即注册)$/.test(txt)) {
+          e.preventDefault(); e.stopPropagation(); showWxAuth('profile');
+        }
       }
     }, true);
 
@@ -672,6 +683,43 @@
         onOk: doExit
       });
     };
+  }
+
+  /* ---------- 6.2 登录 UI 全局收口 ----------
+     消息页等页面在捕获阶段先用 openNoticePreview() 把链接渲染成「页面预览」弹窗，
+     注入层的授权弹窗晚一步注册，结果两个一起出现（预览里还是 App 登录页）。
+     这里把预览/登录 sheet 的入口统一改道：凡是 App 登录/注册页，不再渲染旧页面，
+     只弹微信授权；已有 sheet 一并收起。 */
+  function patchLoginUI() {
+    if (document.documentElement.__miniLoginUIBound) return;
+    document.documentElement.__miniLoginUIBound = true;
+    ['openPagePreview', 'openNoticePreview'].forEach(function (key) {
+      var orig = window[key];
+      if (typeof orig !== 'function') return;
+      window[key] = function (href) {
+        if (isAppLoginHref(href)) {
+          try { if (window.UI && UI.closeSheet) UI.closeSheet(); } catch (e) {}
+          showWxAuth('profile');
+          return;
+        }
+        return orig.apply(window, arguments);
+      };
+    });
+    /* 「我的」页游客受限功能：原型先弹「登录/注册」sheet 再跳登录页，
+       小程序里直接弹微信授权，不留旧 sheet。 */
+    if (typeof window.requireLoginSheet === 'function') {
+      window.requireLoginSheet = function () { showWxAuth('profile'); };
+    }
+    /* 会员/身份入口：游客态原本跳 App 登录页 */
+    if (typeof window.openMember === 'function') {
+      var origMember = window.openMember;
+      window.openMember = function () {
+        var st = {};
+        try { st = (window.UI && UI.state) ? UI.state.get() : {}; } catch (e) {}
+        if (!st.loggedIn || st.status === 'guest') { showWxAuth('profile'); return; }
+        return origMember.apply(window, arguments);
+      };
+    }
   }
 
   /* ---------- 6.5 注册引导入口：直接弹微信授权，不经过 App 登录页 ----------
@@ -1312,6 +1360,7 @@
     autoLoginGate();
     injectCapsule();
     patchLogin();
+    patchLoginUI();
     patchRegisterEntries();
     patchGLinks();
     patchLeakEntries();
@@ -1333,7 +1382,7 @@
   }
   // 延迟再跑，等待 common.js 注入 tabbar / 登录入口 / 金刚区渲染
   setTimeout(function () { init(); }, 600);
-  setTimeout(function () { tagGEntries(); removeUnfitEntries(); patchLogin(); patchPublishGate(); patchHome(); injectAppFeatureEntry(); syncIdentityView(); }, 1500);
+  setTimeout(function () { tagGEntries(); removeUnfitEntries(); patchLogin(); patchLoginUI(); patchPublishGate(); patchHome(); injectAppFeatureEntry(); syncIdentityView(); }, 1500);
   /* 原型 KPI 数字有 600ms 动画，动画帧会覆盖置零，动画结束后再补两次 */
   setTimeout(syncIdentityView, 900);
   setTimeout(syncIdentityView, 1700);

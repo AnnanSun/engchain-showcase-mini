@@ -292,6 +292,10 @@ nav.querySelectorAll('.pv-link').forEach(function(b){
 
 var frame=document.getElementById('frame');
 
+/* iframe 首次加载加时间戳，强制绕过浏览器对 home.html 的缓存。
+   否则改了页面本体后，旧标签页仍显示缓存版本，看起来像「没改」。 */
+frame.src = 'home.html?v=' + Date.now();
+
 /* 父页面加载（F5 刷新 / 重新打开）= 一次新的小程序冷启动：
    清掉「授权已处理」标记，让 iframe 里的首访门禁重新弹手机号授权框。
    iframe 内点 tab 切换不会重载父页面，因此标记保留、不会重复弹。 */

@@ -93,6 +93,11 @@
     '[data-mini] .af-item .mini-g-tag{top:-4px;right:-3px;}',
     '[data-mini] .kk-item{overflow:visible!important;}',
 
+    /* 首页金刚区：投资融资（与发现页重叠、带金融属性）、联系客服（收敛至我的→设置）
+       运行时强隐藏，防止 iframe 缓存旧版 home.html 时这两个入口重新出现 */
+    '[data-mini] .kk-item.mini-kk-removed{display:none!important;}',
+    '[data-mini] .home-kk .kk-row{grid-template-columns:repeat(4,1fr)!important;}',
+
     /* === 4. 微信手机号授权弹窗（对齐 getPhoneNumber 系统样式） === */
     '.wx-mask{position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;}',
     '.wx-auth{width:100%;background:#fff;border-radius:14px 14px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom,34px));animation:wx-up .25s cubic-bezier(.2,.9,.3,1);}',
@@ -141,8 +146,8 @@
     /* 状态栏 4~36px + 胶囊行 40~72px → 顶部内容从 44px 起；右上操作区避让胶囊 */
     '[data-mini] body:not([data-tab="home"]) .page-header{padding-top:44px!important;}',
     '[data-mini] body:not([data-tab="home"]) .wb-head{padding-top:44px!important;}',
-    '[data-mini] body:not([data-tab="home"]) .topbar{padding-top:44px!important;padding-right:77px!important;}',
-    '[data-mini] body:not([data-tab="home"]) .ph-top{padding-right:80px!important;}',
+    '[data-mini] body:not([data-tab="home"]) .topbar{padding-top:44px!important;padding-right:96px!important;}',
+    '[data-mini] body:not([data-tab="home"]) .ph-top{padding-right:96px!important;}',
     /* 发布助手（.topbar）与一句话发布（.be-top）原来只避让了右侧胶囊、没避让上方，
        返回圆钮正好画在状态栏时间底下、标题与时间同一行。这里补 44px 上边距。 */
     '[data-mini] body:not([data-tab="home"]) .be-top{padding-top:44px!important;padding-right:46px!important;}',
@@ -150,8 +155,14 @@
        隐藏掉，同时补一个等宽 36px 的占位，让标题的居中位置保持不变。 */
     '[data-mini] .be-top #btn-preview{display:none!important;}',
     '[data-mini] .be-top::after{content:"";flex:none;width:36px;height:36px;}',
-    /* 二级页导航条（.navbar，86 个页面）：下移到状态栏下方，右侧避让胶囊 */
-    '[data-mini] body:not([data-tab="home"]) .navbar{margin-top:44px!important;padding-right:80px!important;}',
+    /* 二级页导航条（.navbar，86 个页面）：下移到状态栏下方，右侧避让胶囊。
+       中心线对齐胶囊：胶囊固定 top:40 / height:32（占 40~72，中心线 56）；
+       .navbar 高 50px，margin-top 取 31 → 占 31~81、中心线 56，与胶囊重合，
+       返回箭头/标题/右侧操作图标都在 56 这条线上，与发现页/消息页顶栏同口径。
+       （原 margin-top:44 → 中心 69，比胶囊低 13px，图标与胶囊错位。）
+       右侧留白：胶囊 right:8 / 宽 78 → 左缘距屏边 86px；图标右端距屏边 96px，
+       两者相距 10px，不再贴胶囊。 */
+    '[data-mini] body:not([data-tab="home"]) .navbar{margin-top:31px!important;padding-right:96px!important;}',
 
     /* === 6. 通用：隐藏 App 的悬浮玻璃球相关 === */
     '[data-mini] .glass-orb,[data-mini] .orb-guide-tip,[data-mini] .back-to-top{display:none!important;}',
@@ -206,9 +217,11 @@
        胶囊固定为 top:40px / height:32px（占 40~72），中心线 56px。
        这里把两页顶栏行也做成 40~72、高 32px，三者中心线完全重合。
        发现页右侧＝刷新 + 搜索两枚，消息页本来只有搜索一枚，保持原样不加按钮；
-       两页的搜索钮都落在同一条右对齐线上（右端 297，胶囊左缘 304）。 */
+       注意 .topbar 自身 x=16 / width=358（右缘 374），padding-right 按容器算：
+       取 80 → 按钮右端 374-80=294，胶囊左缘 304，相距 10px，与二级页同口径。
+       （写 92 实测按钮右端只到 282、离胶囊 22px，太靠左。）标题由 alignNavTitles 同步避让。 */
     '[data-mini] body[data-tab="message"] .page-header,[data-mini] body[data-tab="discover"] .page-header{padding-top:40px!important;}',
-    '[data-mini] body[data-tab="message"] .topbar,[data-mini] body[data-tab="discover"] .topbar{position:relative!important;display:flex!important;grid-template-columns:none!important;align-items:center!important;justify-content:space-between!important;height:32px!important;min-height:32px!important;max-height:32px!important;padding:0 77px 0 0!important;margin:0!important;column-gap:0!important;}',
+    '[data-mini] body[data-tab="message"] .topbar,[data-mini] body[data-tab="discover"] .topbar{position:relative!important;display:flex!important;grid-template-columns:none!important;align-items:center!important;justify-content:space-between!important;height:32px!important;min-height:32px!important;max-height:32px!important;padding:0 80px 0 0!important;margin:0!important;column-gap:0!important;}',
     /* 中标题：相对整屏水平居中 + 行内垂直居中（不受右侧胶囊避让的 padding 影响） */
     '[data-mini] body[data-tab="message"] .topbar .topbar-title,[data-mini] body[data-tab="discover"] .topbar .topbar-title{position:absolute!important;left:50%!important;right:auto!important;top:50%!important;transform:translate(-50%,-50%)!important;margin:0!important;padding:0!important;font-size:17px!important;font-weight:600!important;line-height:1!important;}',
     /* 左侧品牌：两页同字号、同行高 */
@@ -219,6 +232,16 @@
     '[data-mini] body[data-tab="message"] .topbar-right .icon-btn,[data-mini] body[data-tab="discover"] .topbar-right .tb-ic{position:relative!important;width:30px!important;height:30px!important;min-width:30px!important;flex:none!important;border-radius:50%!important;padding:0!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important;background:rgba(255,255,255,.78)!important;border:1px solid rgba(120,100,70,.14)!important;box-shadow:0 1px 2px rgba(120,100,70,.06)!important;color:#2A2723!important;-webkit-tap-highlight-color:transparent;}',
     '[data-mini] body[data-tab="message"] .topbar-right .icon-btn svg,[data-mini] body[data-tab="discover"] .topbar-right .tb-ic svg{width:16px!important;height:16px!important;stroke-width:1.8!important;}',
     '[data-mini] body[data-tab="message"] .topbar-right .icon-btn::after,[data-mini] body[data-tab="discover"] .topbar-right .tb-ic::after{content:"";position:absolute;inset:-4px;border-radius:50%;}',
+
+    /* === 8.5 二级页 navbar 操作图标统一（招商加盟/建企转让/人才交流/行业资讯等）===
+       发现页/消息页的操作图标已统一为 30×30 圆形白底按钮 + 16px 描边图标，
+       但这些二级页原型用的是裸 18px 图标（无圆底、大小不一），视觉不对齐。
+       这里把二级页 .nav-right 内的操作图标统一成同一规格；
+       左侧 .nav-back / .nav-home 是返回/回首页导航箭头，保留原样不动。 */
+    '[data-mini] .navbar .nav-right{display:flex!important;align-items:center!important;gap:8px!important;}',
+    '[data-mini] .navbar .nav-right .icon-btn,[data-mini] .navbar .nav-right .kefu-nav-btn{position:relative!important;width:30px!important;height:30px!important;min-width:30px!important;flex:none!important;border-radius:50%!important;padding:0!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important;background:rgba(255,255,255,.78)!important;border:1px solid rgba(120,100,70,.14)!important;box-shadow:0 1px 2px rgba(120,100,70,.06)!important;color:#2A2723!important;-webkit-tap-highlight-color:transparent;}',
+    '[data-mini] .navbar .nav-right .icon-btn svg,[data-mini] .navbar .nav-right .kefu-nav-btn svg{width:16px!important;height:16px!important;stroke-width:1.8!important;}',
+    '[data-mini] .navbar .nav-right .icon-btn::after,[data-mini] .navbar .nav-right .kefu-nav-btn::after{content:"";position:absolute;inset:-4px;border-radius:50%;}',
 
     /* === 9. 回到顶部按钮：去掉外圈滚动进度环 ===
        进度环（.bt-ring）的进度弧带 stroke-linecap:round，弧长很短时会在环上
@@ -357,14 +380,10 @@
      依据《微信小程序平台运营规范》5.20：不得利益诱导下载、不得强制下载后才能继续。 */
   function showFeaturePage(name, force) {
     if (document.querySelector('.mini-feature-page')) return;
-    /* 拦截触发的说明页每次会话只展示一次，避免反复点击反复打扰（也规避微信"频繁提示"）。
-       用户主动点「我的 → App 专享功能」时传 force=true，不受此限制。 */
-    if (!force) {
-      try {
-        if (sessionStorage.getItem('mini-feature-shown') === '1') return;
-        sessionStorage.setItem('mini-feature-shown', '1');
-      } catch (e) {}
-    }
+    /* 用户主动点入口 → 每次都要有反馈。说明页是点击后的导航结果，不是自动弹窗，
+       不存在微信"频繁提示"风险；原先的会话级节流（mini-feature-shown）会让
+       第二次及之后点任何角标入口都毫无反应，属实测 bug，已移除。force 参数保留兼容。 */
+    try { sessionStorage.removeItem('mini-feature-shown'); } catch (e) {}
     var feat = (name && String(name).trim()) ? String(name).trim() : '该功能';
     var root = document.createElement('div');
     root.className = 'mini-feature-page';
@@ -853,9 +872,8 @@
       var el = e.target.closest && e.target.closest('[data-action],button');
       if (el && !a && !el.closest('[data-dev]')) {
         var label = (el.textContent || '').trim();
-        /* 只收首页金刚区那 4 类真 App 专享入口。
-           「客服」曾经也在这张表里，把首页金刚区的「联系客服」误拦成了下载 App——
-           客服是小程序内就能完成的动作，不该拦，已移除。 */
+        /* 只收首页金刚区剩下的真 App 专享入口。
+           客服入口已从首页移除并收敛到「我的 → 设置」，不在此表内。 */
         var gWords = ['工程圈子', '项目合作', '委托代办'];
         for (var i = 0; i < gWords.length; i++) {
           if (label.indexOf(gWords[i]) >= 0) { e.preventDefault(); e.stopPropagation(); showFeaturePage(labelOf(e)); return; }
@@ -1281,13 +1299,23 @@
       });
     }
 
-    // (5) 金刚区：恢复原型原样（两排 × 5 个全部常驻，不再折叠、不留"展开全部"）
+    // (5) 金刚区：清理历史折叠状态，并运行时删除两个已下线的入口。
+    //     不能只改 home.html 源码——iframe 缓存旧版时源码改动不生效，
+    //     从其他页切回首页会重新出现。故在注入层按文案强隐藏（两行固定 4 列由 CSS !important 保证）。
     var staleMore = document.querySelector('.mini-kk-more-wrap');
     if (staleMore && staleMore.parentNode) staleMore.parentNode.removeChild(staleMore);
     var hiddenItems = document.querySelectorAll('.home-kk .kk-item.mini-hidden');
     for (var hi = 0; hi < hiddenItems.length; hi++) hiddenItems[hi].classList.remove('mini-hidden');
     var fourRows = document.querySelectorAll('.home-kk .kk-row.mini-kk-four');
     for (var fi = 0; fi < fourRows.length; fi++) fourRows[fi].classList.remove('mini-kk-four');
+
+    var removeLabels = ['投资融资', '联系客服'];
+    var kkItems = document.querySelectorAll('.home-kk .kk-item');
+    for (var ki = 0; ki < kkItems.length; ki++) {
+      var labelEl = kkItems[ki].querySelector('.kk-label');
+      var labelTxt = labelEl ? (labelEl.textContent || '').trim() : '';
+      if (removeLabels.indexOf(labelTxt) >= 0) kkItems[ki].classList.add('mini-kk-removed');
+    }
 
     // (6) 主视觉轮播替换成 4 张真实项目图
     patchHeroCarousel();
@@ -1355,6 +1383,52 @@
     }
   };
 
+  /* ---------- 顶栏标题：按可用空间居中，避免被右侧图标压住 ----------
+     原型 .nav-title / .topbar-title 写死 left:50%（整屏中心）。右侧有 2 枚图标时，
+     nav-right 左缘退到 226px，4 字标题右缘到 229px（压 3px）；发现页顶栏同样压 2px。
+     这里按「右图标左缘 - 8px」反推标题中心，优先贴屏幕中心，空间不够再左移；
+     并限制最大宽度，绝不压左右导航。二级页与发现/消息页统一处理。 */
+  function alignNavTitles() {
+    var specs = [
+      { nav: '.navbar', title: '.nav-title', right: '.nav-right', left: '.nav-back, .nav-divider, .nav-home' },
+      { nav: '.topbar', title: '.topbar-title', right: '.topbar-right', left: '.topbar-left' }
+    ];
+    for (var s = 0; s < specs.length; s++) {
+      var spec = specs[s];
+      var navs = document.querySelectorAll(spec.nav);
+      for (var i = 0; i < navs.length; i++) {
+        var nav = navs[i];
+        var title = nav.querySelector(spec.title);
+        var right = nav.querySelector(spec.right);
+        if (!title || !right) continue;
+        var nr = nav.getBoundingClientRect();
+        var rr = right.getBoundingClientRect();
+        if (!nr.width) continue;
+        var leftEnd = nr.left;
+        var leftNodes = nav.querySelectorAll(spec.left);
+        for (var j = 0; j < leftNodes.length; j++) {
+          var lr = leftNodes[j].getBoundingClientRect();
+          if (lr.right > leftEnd) leftEnd = lr.right;
+        }
+        var rightStart = rr.left;
+        var avail = rightStart - leftEnd - 16;
+        if (avail <= 0) continue;
+        title.style.maxWidth = avail + 'px';
+        title.style.overflow = 'hidden';
+        title.style.textOverflow = 'ellipsis';
+        title.style.whiteSpace = 'nowrap';
+        var tw = title.offsetWidth;
+        var center = nr.width / 2;
+        var maxCenter = (rightStart - nr.left) - 8 - tw / 2;
+        var minCenter = (leftEnd - nr.left) + 8 + tw / 2;
+        if (center > maxCenter) center = maxCenter;
+        if (center < minCenter) center = minCenter;
+        /* 发现/消息页标题原型带 left:50%!important，必须同级写入才能覆盖 */
+        title.style.setProperty('left', center + 'px', 'important');
+      }
+    }
+  }
+
   /* ---------- 初始化 ---------- */
   function init() {
     autoLoginGate();
@@ -1374,6 +1448,7 @@
     injectAppFeatureEntry();
     injectPublishTab();
     syncIdentityView();
+    alignNavTitles();
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
@@ -1382,7 +1457,7 @@
   }
   // 延迟再跑，等待 common.js 注入 tabbar / 登录入口 / 金刚区渲染
   setTimeout(function () { init(); }, 600);
-  setTimeout(function () { tagGEntries(); removeUnfitEntries(); patchLogin(); patchLoginUI(); patchPublishGate(); patchHome(); injectAppFeatureEntry(); syncIdentityView(); }, 1500);
+  setTimeout(function () { tagGEntries(); removeUnfitEntries(); patchLogin(); patchLoginUI(); patchPublishGate(); patchHome(); injectAppFeatureEntry(); syncIdentityView(); alignNavTitles(); }, 1500);
   /* 原型 KPI 数字有 600ms 动画，动画帧会覆盖置零，动画结束后再补两次 */
   setTimeout(syncIdentityView, 900);
   setTimeout(syncIdentityView, 1700);

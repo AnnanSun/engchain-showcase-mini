@@ -24,8 +24,8 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
   padding: 0 var(--page-pad); margin: 0 0 16px;
 }
 .kk-row { display: grid; gap: 4px; }
-.kk-row-a { grid-template-columns: repeat(5, 1fr); }
-.kk-row-b { grid-template-columns: repeat(5, 1fr); }
+.kk-row-a { grid-template-columns: repeat(4, 1fr); }
+.kk-row-b { grid-template-columns: repeat(4, 1fr); }
 .kk-item {
   display: flex; flex-direction: column; align-items: center; gap: 7px;
   text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
@@ -425,14 +425,6 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
           </span>
           <span class="kk-label">项目合作</span>
         </a>
-        <!-- 资金投资 → 投资融资 -->
-        <a class="kk-item kk-row-a" href="pages/supply/list.html?type=biz&cat=investment">
-          <span class="kk-ic">
-            <img class="kk-l" src="assets/icons/kk-investment.png" alt="">
-            <img class="kk-d" src="assets/icons/kk-investment-dark.png" alt="">
-          </span>
-          <span class="kk-label">投资融资</span>
-        </a>
       </div>
       <!-- 第二行：Tabler Icons (MIT © Tabler) outline，24×24 网格，stroke 2，单色 currentColor -->
       <!-- design-intent: system-icons -->
@@ -465,13 +457,6 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
           </span>
           <span class="kk-label">委托代办</span>
         </a>
-        <!-- 联系客服（统一客服弹窗）· headphones -->
-        <button type="button" class="kk-item kk-row-b" data-action="kefu">
-          <span class="kk-ic">
-            <svg class="kk-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2l0 -3"/><path d="M15 15a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2l0 -3"/><path d="M4 15v-3a8 8 0 0 1 16 0v3"/></svg>
-          </span>
-          <span class="kk-label">联系客服</span>
-        </button>
       </div>
     </nav>
 
@@ -692,24 +677,6 @@ body.di-alert-on .dynamic-island { display: none !important; }
     /* 运营周期在 preview / 后台切换时（跨窗口 storage 事件）重载，保证状态同步 */
     window.addEventListener('storage', function (ev) { if (ev.key === 'engchain-mode') location.reload(); });
     hgo(0); hplay();
-  })();
-
-  /* ---- 金刚区占位入口：开发中 Toast / 统一客服弹窗 ---- */
-  (function () {
-    var nav = document.querySelector('.home-kk');
-    if (!nav) return;
-    nav.addEventListener('click', function (e) {
-      var dev = e.target.closest('[data-dev]');
-      if (dev) {
-        if (window.UI && UI.toast) UI.toast('「' + dev.dataset.dev + '」功能开发中，敬请期待', 'warn');
-        return;
-      }
-      var kf = e.target.closest('[data-action="kefu"]');
-      if (kf) {
-        if (window.openKefu) window.openKefu();
-        else if (window.UI && window.UI.openKefu) window.UI.openKefu();
-      }
-    });
   })();
 
   /* ---- 定位：仅显示城市名（不显示区县）；未获取城市时显示「设置城市」文字链接 ---- */

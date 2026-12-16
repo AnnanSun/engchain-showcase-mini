@@ -1103,13 +1103,32 @@ window.MOCK = (function () {
         { id: 'agency',       name: '服务商企业', creditDiscount: 0.7, badge: '金V' }
         /* [M4-4] 旧企业合伙人 partner 会员档已摘除 */
       ],
-      /* [FEAT 9.2-1] 年度解锁会员（P1）：年费订阅，全部详情免费解锁 + 积分折扣提升至 0.5x */
-      membershipAnnual: {
-        price: 999,
-        cycle: 'year',
-        label: '年度解锁会员',
-        creditDiscount: 0.5,
-        benefits: ['全部详情免费解锁', '积分折扣提升至0.5x', '专属标识', '优先客服']
+      /* [身份对齐 2026-12-05] VIP/SVIP 两级会员配置（与 App 端对齐）。
+         价格 / 条数基线 / 折扣均为 demo 演示参数，可后台调整，不构成对外承诺。
+         - tier：会员等级，承载可发类型范围 + 解锁折扣；运营包继续承载曝光额度（条数/置顶/席位）。
+         - billings：month / year 两档周期与天数。
+         - daily：会员档位条数基线加成；最终限额取"身份基线 + 会员加成"，已购运营包 daily 覆盖。 */
+      tiers: {
+        vip: {
+          label: 'VIP 会员',
+          creditDiscount: 0.7,
+          daily: 5,
+          billings: {
+            month: { price: 39, days: 30 },
+            year:  { price: 399, days: 365 }
+          },
+          benefits: ['全部类型发布（简要·详细·应聘）', '解锁折扣 0.7x', '每日条数基线 +5', '优先客服']
+        },
+        svip: {
+          label: 'SVIP 会员',
+          creditDiscount: 0.5,
+          daily: 10,
+          billings: {
+            month: { price: 99, days: 30 },
+            year:  { price: 999, days: 365 }
+          },
+          benefits: ['全部类型发布（同 VIP）', '解锁折扣 0.5x', '更高每日条数基线 +10', '专属标识 + 优先客服']
+        }
       }
     },
     /* 增值道具与经营规则：平台不设随成交额浮动的收费科目，

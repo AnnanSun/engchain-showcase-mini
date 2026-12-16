@@ -238,10 +238,10 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
   </div>
 </div>
 
-<script src="../../js/data.js?v=20261128c"></script>
+<script src="../../js/data.js?v=20261212c"></script>
 <script src="../../js/common.js?v=20261129a"></script>
 <script src="../../js/file-download.js?v=2"></script>
-<script src="../../js/stores.js?v=20261128d"></script>
+<script src="../../js/stores.js?v=20261212c"></script>
 <script src="../../js/pay-panel.js?v=20261126e"></script>
 <script src="../../js/pay-promo.js?v=20261126d"></script>
 <script src="../../js/databus.js?v=20261127"></script>
@@ -702,7 +702,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
 
   function _cnRate() { var r = (MOCK.business.credits || {}).cnyToCreditRate; return (typeof r === 'number' && r > 0) ? r : 1; }
 
-  /* ---- 解锁流程 (M3: 统一积分体系)：年度会员 / 省代省内免费 → 多方式支付 → 持久化 ---- */
+  /* ---- 解锁流程 (M3: 统一积分体系)：会员按折扣付费 / 省代省内免费 → 多方式支付 → 持久化 ---- */
   function openUnlockSheet() {
     var sh = UI.sheet();
     sh.setText(isResume ? '解锁查看完整简历与联系方式' : '解锁查看联系方式');
@@ -714,12 +714,13 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
     var bal = window.CreditStore ? CreditStore.read().balance : 0;
     var balCash = window.BalanceStore ? BalanceStore.available() : 0;
     var isMember = !!(window.MemberStore && MemberStore.isActive());
+    /* 会员不免费：仅享解锁折扣（disc 已折算），与非会员统一进入付费面板；仅省代省内免费仍直接放行 */
     var isAgentFree = !!(window.AgentRegion && AgentRegion.isProvinceFreeUnlock(pwRec));
-    var freeUnlock = isMember || isAgentFree;
+    var freeUnlock = isAgentFree;
 
     function unlockDone() { saveUnlock(); renderCore(true); refreshPwViews(); }
 
-    /* 免费态（年度会员 / 省代省内）：不出方式面板 */
+    /* 免费态（省代省内）：不出方式面板 */
     if (freeUnlock) {
       sh.html(
         '<div style="padding:4px 4px 16px;">' +
@@ -731,7 +732,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
       var freeBtn = sh.body().querySelector('#confirm-unlock');
       if (freeBtn) freeBtn.addEventListener('click', function () {
         sh.close(); unlockDone();
-        UI.toast(isMember ? '年度会员免费解锁 · 已开放完整信息' : '省内免费解锁', 'ok');
+        UI.toast('省内免费解锁', 'ok');
       });
       sh.show();
       return;

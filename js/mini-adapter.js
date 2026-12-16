@@ -195,8 +195,9 @@
     '[data-mini] .mini-home-hero{height:92px;flex:none;pointer-events:none;}',
     '[data-mini] .mini-home-sheet{position:relative;z-index:1;background:#fff;border-radius:28px 28px 0 0;box-shadow:0 -14px 36px rgba(60,45,20,.20),0 -1px 0 rgba(255,255,255,.85);padding-bottom:96px;}',
     '[data-mini] body[data-tab="home"] .home-kk{padding-top:20px!important;}',
-    /* 资源/供需 tab：吸顶时与上方留 8px，文字不贴边；底色跟白纸一致，不留米灰色带 */
-    '[data-mini] .home-tabs{padding-top:8px!important;background:#fff!important;}',
+    /* 资源/供需 tab：吸顶时与上方留 8px，文字不贴边；底色跟白纸一致，不留米灰色带。
+       底部留 12px：二级胶囊下方与列表卡片之间留出呼吸带，下滑吸顶时卡片不紧贴胶囊。 */
+    '[data-mini] .home-tabs{padding-top:8px!important;padding-bottom:12px!important;background:#fff!important;}',
     /* 一级：粗体大字 + 金色下划线；与二级胶囊形成明确层级 */
     '[data-mini] .home-tabs .seg{background:transparent!important;padding:0!important;gap:28px!important;border-bottom:0!important;margin:0 16px 8px!important;}',
     '[data-mini] .home-tabs .seg .seg-item{flex:0 1 auto!important;padding:0 0 8px!important;font-size:17px!important;font-weight:500!important;color:#9C968B!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;position:relative!important;letter-spacing:.01em!important;}',
@@ -273,7 +274,78 @@
     '[data-mini] .mini-me-topbar{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 84px);z-index:99990;pointer-events:none;opacity:0;transition:opacity .2s ease;background:var(--bg);box-shadow:0 1px 0 rgba(120,100,70,.07),0 6px 18px rgba(60,45,20,.05);}',
     '[data-mini] .mini-me-topbar.on{opacity:1;}',
     /* 我的页邀请横幅：统一收口到消息 tab，这里不再重复展示 */
-    '[data-mini] body[data-tab="me"] #org-identity-bar .pf-banner{display:none!important;}'
+    '[data-mini] body[data-tab="me"] #org-identity-bar .pf-banner{display:none!important;}',
+
+    /* === 11. 「我的」页常用服务宫格：一行 4 格 + 去掉外层包裹 ===
+       原型 #pf-quick-card 是 .wb-card.lg-card（白底/圆角/边框/阴影/内边距 + WebGL 玻璃层）。
+       小程序里收成一行 4 格，包裹层彻底透明；玻璃 canvas 由 fixQuickGrid() 运行时摘除，
+       因为库生成的节点类名不可预判，用 CSS 兜不住。 */
+    '[data-mini] #pf-quick-card{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0 0 10px!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}',
+    '[data-mini] #pf-quick-scroll.v12-tool-grid{grid-template-columns:repeat(4,1fr)!important;gap:14px 4px!important;}',
+    '[data-mini] #pf-quick-scroll .tool-item{position:relative!important;}',
+
+    /* === 12. 「全部」页五档状态（全部由 class 驱动，抗搜索/重绘冲刷）===
+       h/d 不露出：!important 压住 filterFunctions() 的 item.style.display="" 复位，
+       这正是原先「搜一下隐藏项就全部复活」的根因。
+       l 置灰保留入口；g 红 App 角标引导；s 正常可用但清掉原型按身份渲染的灰锁与装饰角标。 */
+    '[data-mini] .af-item.mini-af-hide,[data-mini] .af-item.mini-af-del{display:none!important;}',
+    '[data-mini] .af-item.mini-af-locked{opacity:.45!important;cursor:not-allowed!important;}',
+    '[data-mini] .af-item.mini-af-locked:hover,[data-mini] .af-item.mini-af-locked:active{transform:none!important;}',
+    '[data-mini] .af-item.mini-af-clean .af-lock,[data-mini] .af-item.mini-af-clean .af-badge{display:none!important;}',
+    '[data-mini] .af-group-title.mini-af-empty,[data-mini] .af-grid.mini-af-empty{display:none!important;}',
+    /* 置灰项右下角统一灰锁，不用原型按身份着色的蓝/金锁 */
+    '.mini-af-lock{position:absolute;bottom:-2px;right:-2px;width:16px;height:16px;border-radius:50%;background:#EDEAE3;border:1.5px solid rgba(120,110,95,.22);display:flex;align-items:center;justify-content:center;color:#9A9185;}',
+    '.mini-af-lock svg{width:9px;height:9px;}',
+    /* 「App 专享功能」总入口：从宫格撤掉后改放「全部」页置顶，作为唯一引导落点 */
+    '.mini-af-banner{display:flex;align-items:center;gap:12px;margin:14px 2px 2px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#F7F0E2,#FBF7EC);border:1px solid rgba(176,138,60,.24);cursor:pointer;-webkit-tap-highlight-color:transparent;}',
+    '.mini-af-banner .mab-ic{width:38px;height:38px;flex:none;border-radius:11px;background:linear-gradient(145deg,#B08A3C,#8A6A2C);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:700;}',
+    '.mini-af-banner .mab-tx{flex:1;min-width:0;}',
+    '.mini-af-banner .mab-t{font-size:14px;font-weight:600;color:#2A2723;}',
+    '.mini-af-banner .mab-s{font-size:11px;color:#8A8275;margin-top:3px;line-height:1.5;}',
+    '.mini-af-banner .mab-ar{flex:none;color:#B08A3C;font-size:18px;}',
+    /* 液态玻璃库生成的 canvas / backdrop 不受卡片 CSS 控制，兜底隐藏 */
+    '[data-mini] #pf-quick-card > *:not(#pf-quick-scroll){display:none!important;}',
+    '[data-mini] .lg-backdrop,[data-mini] .lg-canvas{display:none!important;}',
+
+    /* === 13. 「我的」页：钱包与业务统计拆成两张卡；最近浏览收口到「查看全部」 ===
+       原型把 #pf-kpi-stats（收藏/发布/订单/分享）塞在钱包卡内、共用一条分隔线。
+       小程序里钱包是脱敏只读、四数是业务统计，语义与合规属性都不同，运行时把
+       stats 节点搬进独立 .wb-card，清掉卡内分隔线；原型 renderKPI() 仍按 id 重写
+       innerHTML，移动 DOM 不影响。最近浏览卡不在「我的」页露出。 */
+    '[data-mini] #mini-kpi-card{margin-top:10px;}',
+    '[data-mini] #mini-kpi-card #pf-kpi-stats{margin-top:0!important;padding-top:0!important;border-top:0!important;}',
+    '[data-mini] .mini-me-recent-hidden{display:none!important;}',
+
+    /* === 14. 钱包卡：余额 / 积分由左右排版改为上下结构（金额在上、标签在下），左右两列 ===
+       原型把「余额」标签、¥金额、「积分」标签+数字用 baseline 挤在同一行，视觉松散。
+       运行时把 .wb-bal-line 重排为两个 .mini-wallet-cell：左列金额在上、「余额」在下；
+       右列 .wb-points 用 column-reverse 让积分数字在上、「积分」在下。
+       眼睛由 patchWalletPrivacy() 挂到标题「总资产」后，不在本行内，重排无需处理。
+       只移动既有节点、不重建金额节点：renderKPI 按 #pf-wallet-balance /
+       #pf-wallet-credits 更新文本、脱敏圆点 .num::after / .wb-pts-num::after、
+       游客归零改 .int/.dec —— 移动 DOM 均不影响。 */
+    '[data-mini] .wb-wallet-row{display:block!important;}',
+    '[data-mini] .wb-bal-line{position:relative;display:grid!important;grid-template-columns:1fr 1fr!important;align-items:start!important;gap:0!important;width:100%!important;}',
+    '[data-mini] .mini-wallet-cell{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;padding:2px 0;}',
+    '[data-mini] .mini-wallet-cell + .mini-wallet-cell{padding-left:20px;border-left:1px solid var(--wb-line);}',
+    '[data-mini] .mini-wallet-val{display:flex;align-items:center;gap:4px;min-width:0;min-height:35px;}',
+    '[data-mini] .mini-wallet-cell .wb-balance{line-height:1.15;}',
+    '[data-mini] .mini-wallet-cell .wb-bal-label,[data-mini] .mini-wallet-cell .wb-pts-label{font-size:11px;font-weight:500;color:var(--wb-text-3);line-height:1.2;}',
+    /* 积分数字比余额矮，若不拉齐数字行高，两列标签会错开约 11px；
+       给两侧数字行同一 min-height，标签自然落在同一水平线上 */
+    '[data-mini] .mini-wallet-cell .wb-pts-wrap{min-height:35px;display:flex;align-items:center;}',
+    '[data-mini] .mini-wallet-cell .wb-points{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:5px;margin-left:0;}',
+    /* 眼睛挂在标题「总资产」文字后面，随标题排布，不再独立于数字行 */
+    '[data-mini] .wb-card-title > .mini-eye{margin-left:1px;top:1px;flex:none;}',
+
+    /* 「查看全部」页：最近浏览模块收进来后的直达入口（页顶，与 App 专享横幅并列） */
+    '[data-mini] .mini-af-recent{display:flex;align-items:center;gap:12px;margin:10px 2px 2px;padding:12px 16px;border-radius:14px;background:#fff;border:1px solid #EBE7DE;cursor:pointer;-webkit-tap-highlight-color:transparent;}',
+    '[data-mini] .mini-af-recent .mar-ic{width:34px;height:34px;flex:none;border-radius:10px;background:#F3F0E9;display:flex;align-items:center;justify-content:center;color:#8A6A2C;}',
+    '[data-mini] .mini-af-recent .mar-ic svg{width:18px;height:18px;}',
+    '[data-mini] .mini-af-recent .mar-tx{flex:1;min-width:0;}',
+    '[data-mini] .mini-af-recent .mar-t{font-size:14px;font-weight:600;color:#2A2723;}',
+    '[data-mini] .mini-af-recent .mar-s{font-size:11px;color:#8A8275;margin-top:3px;}',
+    '[data-mini] .mini-af-recent .mar-ar{flex:none;color:#B08A3C;font-size:18px;}'
   ].join('\n');
   document.head.appendChild(css);
 
@@ -338,7 +410,9 @@
   var G_PREFIXES = [
     'pages/province-agent/', 'pages/distribution/', 'pages/wallet/recharge',
     'pages/wallet/withdraw', 'pages/wallet/bank-cards', 'pages/wallet/invoice',
-    'pages/wallet/corp-transfer', 'pages/wallet/payment-method', 'pages/wallet/membership',
+    /* v2.9.4：会员订阅页放开为 S 层（可访问只读展示 VIP/SVIP 档位与权益）；
+       充值/提现/绑卡/发票/对公转账/支付方式仍为 G 层 App 专享。 */
+    'pages/wallet/corp-transfer', 'pages/wallet/payment-method',
     'pages/wallet/index', 'pages/agency/', 'pages/vendor/', 'pages/circles/',
     'pages/demand-pool/', 'pages/platform/', 'pages/profile/delegates',
     'pages/profile/delegate-', 'pages/profile/my-jobs', 'pages/profile/org-members',
@@ -795,8 +869,23 @@
     setTimeout(forceGuestZero, 800);
     setTimeout(forceGuestZero, 1600);
 
-    // 眼睛开关：默认隐藏（闭眼），点击切换明文 / 圆点。整行宽度不随状态变化。
-    if (line.querySelector('.mini-eye')) return;
+    // 标题改名：原型「我的钱包」→「总资产」（用户要求）。运行时只替换文本节点，
+    // 保留前置钱包图标 svg；幂等（文本已改则 replace 不到，不会重复）。
+    var wcard = line.closest ? line.closest('.wb-card') : null;
+    var title = wcard ? wcard.querySelector('.wb-card-title') : null;
+    if (title) {
+      for (var ti = 0; ti < title.childNodes.length; ti++) {
+        var tn = title.childNodes[ti];
+        if (tn.nodeType === 3 && tn.nodeValue && tn.nodeValue.indexOf('我的钱包') >= 0) {
+          tn.nodeValue = tn.nodeValue.replace('我的钱包', '总资产');
+        }
+      }
+    }
+
+    // 眼睛开关：默认隐藏（闭眼），点击切换明文 / 圆点。眼睛挂在标题「总资产」
+    // 文字后面（用户要求），故幂等按标题找；不再按 .wb-bal-line 找，否则移出后
+    // 重绘会误判为未注入而重复创建。
+    if (title && title.querySelector('.mini-eye')) return;
 
     var ICON_OPEN = '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
     var ICON_OFF = '<svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.2A9.9 9.9 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.1 4.2"/><path d="M6.3 6.5C3.5 8.4 2 12 2 12s3.5 7 10 7a10.5 10.5 0 0 0 4.4-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
@@ -820,7 +909,46 @@
     ['pointerdown', 'mousedown', 'touchstart'].forEach(function (t) {
       eye.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true });
     });
-    line.appendChild(eye);
+    // 挂到标题文字后面（「总资产 👁」），不再留在数字行
+    if (title) title.appendChild(eye);
+    else line.appendChild(eye);
+  }
+
+  /* ---------- 6.55b 钱包卡：余额 / 积分由左右排版改为上下结构 ----------
+     用户示意：数字在上、标签在下，左右两列
+         123        123213
+         余额        积分
+     原型把「余额」标签、¥金额、「积分」标签+数字用 baseline 挤在同一行，视觉松散。
+     这里把 .wb-bal-line 重排为两个 .mini-wallet-cell：
+       左列 = 金额(+眼睛) 在上 / 「余额」标签在下；
+       右列 = .wb-points 用 column-reverse，让积分数字在上 / 「积分」标签在下。
+     只移动既有节点、不重建金额节点：renderKPI 按 #pf-wallet-balance /
+     #pf-wallet-credits 更新文本、脱敏圆点 ::after、游客归零改 .int/.dec 全部保持。
+     必须在 patchWalletPrivacy() 之后调用（眼睛注入到 line），幂等 + 身份重绘后补跑。 */
+  function refineWalletRow() {
+    if (document.body.getAttribute('data-tab') !== 'me') return;
+    var line = document.querySelector('.wb-bal-line');
+    if (!line || line.querySelector('.mini-wallet-cell')) return;
+    var label = line.querySelector('.wb-bal-label');
+    var bal = line.querySelector('.wb-balance');
+    var pts = line.querySelector('.wb-points');
+    if (!label || !bal || !pts) return;
+
+    var left = document.createElement('div');
+    left.className = 'mini-wallet-cell mini-wallet-left';
+    var valWrap = document.createElement('div');
+    valWrap.className = 'mini-wallet-val';
+    valWrap.appendChild(bal);
+    left.appendChild(valWrap);
+    left.appendChild(label);
+
+    var right = document.createElement('div');
+    right.className = 'mini-wallet-cell mini-wallet-right';
+    right.appendChild(pts);
+
+    line.textContent = '';
+    line.appendChild(left);
+    line.appendChild(right);
   }
 
   /* ---------- 6.6 底部 tabBar 中间发布入口 ----------
@@ -867,6 +995,22 @@
         if (/^https?:|^tel:|^javascript:|^#/.test(href)) return;
         if (isG(href)) { e.preventDefault(); e.stopPropagation(); showFeaturePage(labelOf(e)); return; }
       }
+      /* button[onclick="location.href='...'"] 型 G 层入口：location.href= 赋值
+         不受 assign/replace 劫持，只能在捕获阶段按目标地址吃掉。
+         「查看详情」放开后钱包页变为可达，其内「充余额/提现/支付方式/发票」
+         正是这种写法，若不兜住会真跳进资金页（含首充营销文案），因此统一
+         收口到 App 专享说明页，保持「资金操作 App 专享」口径不倒退。
+         排除指向钱包首页自身的跳转，避免误伤「查看详情」。 */
+      if (!a) {
+        var btn = e.target.closest && e.target.closest('button[onclick]');
+        if (btn && !btn.closest('[data-dev]')) {
+          var oc = btn.getAttribute('onclick') || '';
+          var m = oc.match(/location\.href\s*=\s*['"]([^'"]+)['"]/);
+          if (m && isG(m[1]) && !/(^|\/)index\.html/.test(m[1])) {
+            e.preventDefault(); e.stopPropagation(); showFeaturePage(labelOf(e)); return;
+          }
+        }
+      }
       // 无 href 但 data-action / onclick 触发的 G 层入口（通过文案/类名判断）
       // 注意：[data-dev] 是「开发中」占位入口，由页面自身弹 Toast，这里不拦截
       var el = e.target.closest && e.target.closest('[data-action],button');
@@ -874,7 +1018,7 @@
         var label = (el.textContent || '').trim();
         /* 只收首页金刚区剩下的真 App 专享入口。
            客服入口已从首页移除并收敛到「我的 → 设置」，不在此表内。 */
-        var gWords = ['工程圈子', '项目合作', '委托代办'];
+        var gWords = ['工程圈子', '供需广场', '委托服务'];
         for (var i = 0; i < gWords.length; i++) {
           if (label.indexOf(gWords[i]) >= 0) { e.preventDefault(); e.stopPropagation(); showFeaturePage(labelOf(e)); return; }
         }
@@ -916,15 +1060,22 @@
       /* 眼睛开关自己的点击交给 patchWalletPrivacy，捕获阶段不要抢 */
       if (t.closest('.mini-eye')) return;
 
-      /* (1) 「我的」页钱包卡：余额行/查看详情 → 只读概览；充值 → App 专享说明。
-         其余卡片上的「查看详情/查看全部/送达设置」是普通功能，放行。 */
+      /* (1) 「我的」页钱包卡：充值 → App 专享说明（按钮已在 removeUnfitEntries 隐藏，
+         这里保留兜底）。「查看详情」/余额整行不再弹只读概览，也不走
+         pfWalletAction 的游客登录引导，直接进钱包页（用户要求「可访问」）：
+         location.href= 赋值不受 assign/replace 劫持，父级 preview 的 G 名单
+         也不含 pages/wallet/index，故能真正进页。游客态由钱包页自身的
+         guest-gate 承接，资金入口仍由 G 层拦截收口，合规口径不倒退。
+         其余卡片上的「查看详情/查看全部/送达设置」是普通功能，本就放行。 */
       if (t.closest('.wb-btn')) {
         e.preventDefault(); e.stopPropagation(); showFeaturePage('充值'); return;
       }
       var wcard = t.closest('.wb-card');
       if (wcard && wcard.querySelector('.wb-wallet-row') &&
           t.closest('.wb-wallet-row, .wb-card-more')) {
-        e.preventDefault(); e.stopPropagation(); showWalletOverview(); return;
+        e.preventDefault(); e.stopPropagation();
+        location.href = '../wallet/index.html';
+        return;
       }
 
       /* (2) 常用服务里 5 个指向 App 专享页的项 */
@@ -937,16 +1088,23 @@
         }
       }
 
-      /* (2b) 全部功能页（我的 → 全部）的功能矩阵：43 项里 11 项是 App 专享。
-         这面墙用 <div class="af-item" data-id="..."> + 事件委托 location.href=en.href 跳转，
-         既不是 <a href>，也不在常用服务名单里，是上一轮漏得最多的一处。
-         按 data-id 精确判定：credits(积分) 是 S 层、platform-dash 是 A 层用户决定保留，都不拦。 */
+      /* (2b) 全部功能页（我的 → 查看全部）的功能矩阵：41 项按五档收敛后，
+         点击行为统一由 data-mini-af 决定，不再用散落的 AF_G 名单。
+         g / l → 拦下并弹说明页；s → 自己接管跳转，绕过原型 stateOf() 的
+         登录/实名门控（否则游客点「我的订单」会弹 App 登录页，破坏全身份一致）；
+         h / d 已被 class 隐藏，点不到。 */
       var af = t.closest && t.closest('.af-item');
       if (af) {
-        var AF_G = ['wallet', 'invoice', 'member', 'upgrades', 'delegate', 'agency-plaza',
-          'my-jobs', 'org-members', 'dist', 'uni-workbench', 'pay-method'];
-        if (AF_G.indexOf(af.getAttribute('data-id')) >= 0) {
-          e.preventDefault(); e.stopPropagation(); showFeaturePage(labelOf(e)); return;
+        var st = af.getAttribute('data-mini-af');
+        if (st === 'g' || st === 'l') {
+          e.preventDefault(); e.stopPropagation();
+          var aflb = af.querySelector('.af-label');
+          showFeaturePage(aflb ? aflb.textContent.trim() : '该功能');
+          return;
+        }
+        if (st === 's') {
+          var to = af.getAttribute('data-mini-href');
+          if (to) { e.preventDefault(); e.stopPropagation(); location.href = to; return; }
         }
       }
 
@@ -1038,6 +1196,8 @@
       'my-jobs', 'org-members', 'dist', 'uni-workbench', 'pay-method'];
     for (var i = 0; i < items.length; i++) {
       var el = items[i];
+      /* 「查看全部」页完全由 8.6 五档模块接管，跳过旧 AF_G 角标逻辑 */
+      if (el.classList.contains('af-item') && el.hasAttribute('data-mini-af')) continue;
       if (el.querySelector('.mini-g-tag')) continue;
       /* 常用服务里带数字角标的项（如「我的招聘」的待处理数）已经被红点占位，
          再叠一枚 App 角标会糊在一起，这一项只靠点击拦截，不加角标。 */
@@ -1046,7 +1206,7 @@
       var label = ((lb || el).textContent || '').trim();
       var href = el.getAttribute('href') || '';
       /* 首页金刚区用入口名判定；常用服务项名不带「服务」二字，单独一张表 */
-      var gWords = ['工程圈子', '项目合作', '委托代办', '企业服务商'];
+      var gWords = ['工程圈子', '供需广场', '委托服务', '企业服务'];
       var toolGWords = ['我的委托', '分销中心', '发票管理', '我的招聘', '企业成员'];
       var isGEntry = isG(href)
         || gWords.some(function (w) { return label.indexOf(w) >= 0; })
@@ -1089,14 +1249,405 @@
         if (nm.indexOf(REMOVE_TOOL[m]) >= 0) { hideEl(tools[k]); break; }
       }
     }
-    /* (4) 全部功能页里的资金/分销/会员/运营包/省代 */
-    var afs = document.querySelectorAll('.af-item');
-    for (var n = 0; n < afs.length; n++) {
-      if (REMOVE_AF.indexOf(afs[n].getAttribute('data-id')) >= 0) hideEl(afs[n]);
-    }
+    /* (4) 全部功能页的隐藏项改由 8.6 的 mini-af-hide class 统一处理（抗搜索重绘）。
+       这里不再写 inline style，避免 filterFunctions() 把隐藏项复活。 */
     /* (5) 三张交叉推荐卡（指向服务广场，属弱化功能，直接不出现） */
     var cross = document.querySelectorAll('.cross-sell-card');
     for (var p = 0; p < cross.length; p++) hideEl(cross[p]);
+  }
+
+  /* ========================================================================
+     8.6 「查看全部」页：41 项五档收敛
+     ------------------------------------------------------------------------
+     方式 A：原型 10 分组骨架不动，注入层按 data-id 打状态。
+       s 正常可用  —— 小程序里真正可浏览的轻操作/静态页，清掉原型按身份加的灰锁与装饰角标
+       g 角标引导  —— 红「App」角标，点击弹功能说明页；看起来该能用、需要解释为什么不能用
+       l 置灰保留  —— 入口仍展示但置灰不可进业务页，点击给说明页；一眼就是 App 重身份能力
+       h 隐藏      —— 资金/虚拟付费/分销/省代/发票/B 端后台，合规红线，不露出
+       d 删除      —— 重复项、空壳设置、演示假数据、内部后台，不露出
+     实现要点：全部用 class 驱动（CSS 带 !important），绝不用 inline style.display，
+     否则原型 filterFunctions() 的 item.style.display="" 会把隐藏项全部复活（实测漏洞）。
+     renderAll() 整体重写 #af-groups 会冲掉 class，用 MutationObserver 在重绘后重打。
+     ======================================================================== */
+  var AF_STATE = {
+    /* 交易服务 */
+    'orders':'s',        'wallet':'h',      'invoice':'h',     'refund':'s',
+    'member':'h',        'upgrades':'h',    'match':'d',       'delegate':'g',
+    /* 内容管理（history 收进页顶「最近浏览」入口，矩阵里不再重复露出） */
+    'pub-records':'g',   'pub-center':'s',  'fav':'s',         'history':'d',
+    'industry':'d',
+    /* 市场与服务 */
+    'trade':'s',         'personnel':'s',   'agency-plaza':'g','franchise':'s',
+    /* 人才服务 */
+    'resume':'d',        'my-applies':'s',  'my-jobs':'g',
+    /* 认证入驻 */
+    'auth-center':'g',   'auth-realname':'l','auth-pro':'l',   'auth-partner':'d',
+    'auth-ent':'l',      'auth-entry':'l',  'org-members':'h',
+    /* 消息互动 */
+    'message':'d',       'feedback':'s',
+    /* 分销与邀请 */
+    'dist':'h',          'share':'d',       'uni-workbench':'h',
+    /* 钱包与积分 */
+    'credits':'s',       'pay-method':'h',
+    /* 平台治理 */
+    'platform-dash':'d',
+    /* 系统设置 */
+    'guide':'s',         'general':'s',     'security':'h',    'notify':'s',
+    'help':'s',          'about':'s'
+  };
+
+  /* s 档跳转地址（相对 pages/profile/），与 all-functions.html 的 GROUPS 逐项一致。
+     由注入层自己接管跳转，绕过原型 openOrGuide → requireLogin / guideDialog 的
+     App 登录与实名门控，保证「任何身份点进去都能看到内容」。 */
+  var AF_HREF = {
+    'orders':'../order/index.html',      'refund':'../refund/index.html',
+    'pub-center':'../publish/index.html','fav':'../favorite/index.html',
+    'history':'history.html',            'trade':'../trade/index.html',
+    'personnel':'../personnel/index.html','franchise':'../franchise/index.html',
+    'my-applies':'my-applies.html',      'feedback':'../help/feedback.html',
+    'credits':'../wallet/credits.html',  'guide':'../guide/index.html',
+    'general':'general-setting.html',    'notify':'notify.html',
+    'help':'../help/index.html',         'about':'about.html'
+  };
+
+  function afVisible(item) {
+    if (item.classList.contains('mini-af-hide') || item.classList.contains('mini-af-del')) return false;
+    return item.style.display !== 'none';
+  }
+
+  /* 分组：空组连标题一起隐藏，计数改成真实可见数 */
+  function refreshAFGroups(withCount) {
+    var host = document.getElementById('af-groups');
+    if (!host) return;
+    var titles = host.querySelectorAll('.af-group-title');
+    var grids = host.querySelectorAll('.af-grid');
+    for (var i = 0; i < grids.length; i++) {
+      var items = grids[i].querySelectorAll('.af-item');
+      var visible = 0;
+      for (var j = 0; j < items.length; j++) { if (afVisible(items[j])) visible++; }
+      if (visible === 0) {
+        grids[i].classList.add('mini-af-empty');
+        if (titles[i]) titles[i].classList.add('mini-af-empty');
+      } else {
+        grids[i].classList.remove('mini-af-empty');
+        if (titles[i]) titles[i].classList.remove('mini-af-empty');
+      }
+      if (withCount && titles[i]) {
+        var cnt = titles[i].querySelector('.af-group-count');
+        if (cnt) cnt.textContent = visible + '项';
+      }
+    }
+  }
+
+  /* 给每个 .af-item 打档位标记；幂等，可被反复调用 */
+  function applyAllFunctionStates() {
+    var host = document.getElementById('af-groups');
+    if (!host) return;
+    var items = host.querySelectorAll('.af-item');
+    if (!items.length) return;
+    for (var i = 0; i < items.length; i++) {
+      var el = items[i];
+      var id = el.getAttribute('data-id') || '';
+      var st = AF_STATE[id] || 's';
+      /* 清掉原型按身份渲染的灰锁 / ¥ / 耳麦 / 绿勾，避免与红 App 角标叠成双角标 */
+      el.classList.remove('locked');
+      var deco = el.querySelectorAll('.af-lock, .af-badge');
+      for (var d = 0; d < deco.length; d++) {
+        if (deco[d].parentNode) deco[d].parentNode.removeChild(deco[d]);
+      }
+      el.classList.add('mini-af-clean');
+      el.classList.remove('mini-af-hide', 'mini-af-del', 'mini-af-locked');
+      var oldTag = el.querySelector('.mini-g-tag');
+      if (oldTag && oldTag.parentNode) oldTag.parentNode.removeChild(oldTag);
+      var oldLock = el.querySelector('.mini-af-lock');
+      if (oldLock && oldLock.parentNode) oldLock.parentNode.removeChild(oldLock);
+      el.setAttribute('data-mini-af', st);
+      var href = AF_HREF[id];
+      if (href) el.setAttribute('data-mini-href', href);
+      if (st === 'h') el.classList.add('mini-af-hide');
+      else if (st === 'd') el.classList.add('mini-af-del');
+      else if (st === 'l') {
+        el.classList.add('mini-af-locked');
+        var ic = el.querySelector('.af-icon') || el;
+        var lk = document.createElement('span');
+        lk.className = 'mini-af-lock';
+        lk.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+        ic.appendChild(lk);
+      } else if (st === 'g') {
+        var tag = document.createElement('span');
+        tag.className = 'mini-g-tag';
+        tag.textContent = 'App';
+        el.appendChild(tag);
+      }
+    }
+    refreshAFGroups(true);
+  }
+
+  /* 「App 专享功能」总入口：从「我的」宫格撤掉后，移到「查看全部」页置顶，
+     作为唯一引导落点；不放下截按钮/二维码/外链（合规）。 */
+  function injectAFBanner() {
+    var host = document.getElementById('af-groups');
+    if (!host || !host.parentNode) return;
+    if (document.getElementById('mini-af-banner')) return;
+    var b = document.createElement('div');
+    b.className = 'mini-af-banner';
+    b.id = 'mini-af-banner';
+    b.innerHTML =
+      '<span class="mab-ic">工</span>' +
+      '<span class="mab-tx"><span class="mab-t">App 专享功能</span>' +
+      '<span class="mab-s">认证、发布、招聘、委托等完整能力在工程链 App 中提供</span></span>' +
+      '<span class="mab-ar">›</span>';
+    b.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      showFeaturePage('App 专享功能', true);
+    }, true);
+    host.parentNode.insertBefore(b, host);
+  }
+
+  /* 包装原型搜索：它会写 item.style.display，但隐藏档是 class !important，
+     不会被复活；随后重算分组显隐，避免空组标题在搜索时冒出来。 */
+  function wrapAFFilter() {
+    if (typeof window.filterFunctions !== 'function' || window.filterFunctions.__miniWrapped) return;
+    var orig = window.filterFunctions;
+    var wrapped = function () {
+      orig.apply(this, arguments);
+      refreshAFGroups(false);
+    };
+    wrapped.__miniWrapped = true;
+    window.filterFunctions = wrapped;
+  }
+
+  /* renderAll() 会 host.innerHTML=... 整体重绘，class 全丢。
+     只在出现「未打标」的 .af-item 时才重打，避免自己打标时触发的 childList 造成死循环。 */
+  function watchAllFunctions() {
+    var host = document.getElementById('af-groups');
+    if (!host || host.__miniAFWatched) return;
+    host.__miniAFWatched = true;
+    var pending = false;
+    var mo = new MutationObserver(function () {
+      if (pending) return;
+      pending = true;
+      setTimeout(function () {
+        pending = false;
+        var untagged = host.querySelector('.af-item:not([data-mini-af])');
+        if (untagged) applyAllFunctionStates();
+        else refreshAFGroups(false);
+        injectAFBanner();
+        injectRecentEntry();
+      }, 0);
+    });
+    mo.observe(host, { childList: true, subtree: true });
+  }
+
+  function initAllFunctions() {
+    if (!document.getElementById('af-groups')) return;
+    applyAllFunctionStates();
+    injectAFBanner();
+    injectRecentEntry();
+    wrapAFFilter();
+    watchAllFunctions();
+  }
+
+  /* ========================================================================
+     8.7 「我的」页常用服务宫格：一行 4 格 + 去掉外层包裹
+     ------------------------------------------------------------------------
+     用户确认：前三格 = 我的订单 / 发布中心 / 退款售后，第 4 格 = 查看全部。
+     前三格不受 QuickConfig.visibleIds 的身份过滤影响（那两个动态项才是），
+     但原型 renderQuick() 会按身份/配置整体重写 grid，且 QuickConfig.clean()
+     会把 auth-center 恒必选补回 → 光改配置必变 5 格。
+     因此注入层直接重写 grid.innerHTML，并用 MutationObserver 抗重绘。
+     订单/发布中心与「查看全部」页里同名项行为完全一致：直接跳业务页，
+     不再弹只读概览（原先宫格弹窗、全部页能进页，同一功能两套行为）。
+     业务页的游客 + 实名双重门控由 patchQuickPages() 事后摘除，保证全身份一致。
+     ======================================================================== */
+  var QUICK_4 = [
+    { id: 'orders',     n: '01', label: '我的订单', href: '../order/index.html' },
+    { id: 'pub-center', n: '12', label: '发布中心', href: '../publish/index.html' },
+    { id: 'refund',     n: '04', label: '退款售后', href: '../refund/index.html' },
+    { id: 'all',                 label: '查看全部', href: 'all-functions.html', nav: true }
+  ];
+
+  function stripQuickGlass() {
+    var card = document.getElementById('pf-quick-card');
+    if (!card) return;
+    /* 液态玻璃库会在卡片内插 canvas / backdrop 层，CSS 只能压背景压不住这层，
+       直接把除 grid 外的子节点摘掉 */
+    for (var i = card.children.length - 1; i >= 0; i--) {
+      var c = card.children[i];
+      if (c.id !== 'pf-quick-scroll') {
+        try { card.removeChild(c); } catch (e) {}
+      }
+    }
+    if (card.getAttribute('data-liquid-glass')) card.setAttribute('data-liquid-glass', 'off');
+  }
+
+  function fixQuickGrid() {
+    var grid = document.getElementById('pf-quick-scroll');
+    if (!grid) return;
+    var all = grid.querySelectorAll('.tool-item');
+    var own = grid.querySelectorAll('.tool-item[data-mini-quick]');
+    if (own.length === 4 && all.length === 4) { stripQuickGlass(); return; }
+    var html = QUICK_4.map(function (it) {
+      var inner;
+      if (it.nav) {
+        inner = '<div class="tool-icon has-svg">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-grid"/></svg>' +
+          '</div>';
+      } else {
+        var icStyle = '--af-ic:url(../../assets/af-icons/liquid-glass/icon-' + it.n + '-light.png);'
+                    + '--af-ic-dark:url(../../assets/af-icons/liquid-glass/icon-' + it.n + '-dark.png);';
+        inner = '<div class="tool-icon" style="' + icStyle + '"></div>';
+      }
+      return '<div class="tool-item" data-mini-quick="' + it.id + '">' +
+        inner + '<span class="tool-label">' + it.label + '</span></div>';
+    }).join('');
+    grid.innerHTML = html;
+    var nodes = grid.querySelectorAll('.tool-item[data-mini-quick]');
+    for (var i = 0; i < nodes.length; i++) {
+      (function (node, cfg) {
+        node.addEventListener('click', function (e) {
+          e.preventDefault(); e.stopPropagation();
+          if (cfg.href) location.href = cfg.href;
+        }, true);
+      })(nodes[i], QUICK_4[i]);
+    }
+    stripQuickGlass();
+  }
+
+  function wrapQuickRender() {
+    if (typeof window.renderQuick !== 'function' || window.renderQuick.__miniWrapped) return;
+    var orig = window.renderQuick;
+    var wrapped = function () {
+      orig.apply(this, arguments);
+      setTimeout(fixQuickGrid, 0);
+    };
+    wrapped.__miniWrapped = true;
+    window.renderQuick = wrapped;
+  }
+
+  function watchQuickGrid() {
+    var grid = document.getElementById('pf-quick-scroll');
+    if (!grid || grid.__miniQuickWatched) return;
+    grid.__miniQuickWatched = true;
+    var pending = false;
+    var mo = new MutationObserver(function () {
+      if (pending) return;
+      pending = true;
+      setTimeout(function () {
+        pending = false;
+        var own = grid.querySelectorAll('.tool-item[data-mini-quick]');
+        if (own.length !== 4) fixQuickGrid();
+        else stripQuickGlass();
+        /* 身份切换常与 renderKPI 同时发生，顺带保证拆卡、钱包上下结构与最近浏览隐藏不被冲掉。
+           原型重绘 .wb-bal-line 会丢掉眼睛，故先补眼睛再重排，顺序不能反。 */
+        splitMeWallet();
+        hideRecentCard();
+        patchWalletPrivacy();
+        refineWalletRow();
+      }, 0);
+    });
+    mo.observe(grid, { childList: true });
+  }
+
+  function initQuickGrid() {
+    if (!document.getElementById('pf-quick-scroll')) return;
+    fixQuickGrid();
+    wrapQuickRender();
+    watchQuickGrid();
+  }
+
+  /* ========================================================================
+     8.7.5 「我的」页：钱包卡拆分 + 最近浏览模块收口
+     ------------------------------------------------------------------------
+     1) 原型把 #pf-kpi-stats（收藏/发布/订单/分享）塞在「我的钱包」卡内，
+        用一条 border-top 连着余额行。小程序里钱包是脱敏只读的资金信息，
+        四数是业务统计，两者性质不同，运行时把 stats 搬进独立 .wb-card，
+        与钱包卡彻底拆开；renderKPI() 按 id 重写 innerHTML，移动节点不影响。
+     2) 「最近浏览」卡不再在「我的」页下方展示，功能收进「查看全部」页，
+        由 injectRecentEntry() 生成唯一直达入口。隐藏用 class 而非 inline
+        style，避免身份重绘把显示状态冲掉。
+     ======================================================================== */
+  function splitMeWallet() {
+    var stats = document.getElementById('pf-kpi-stats');
+    if (!stats) return;
+    var own = document.getElementById('mini-kpi-card');
+    /* 身份重绘若把整张钱包卡重建，新卡会残留而 stats 回到钱包卡内 → 重新搬运 */
+    if (own && own.querySelector('#pf-kpi-stats')) return;
+    if (own && own.parentNode) own.parentNode.removeChild(own);
+    var walletCard = stats.closest ? stats.closest('.wb-card') : null;
+    if (!walletCard || !walletCard.querySelector('.wb-wallet-row')) return;
+    stats.removeAttribute('style');   /* 去掉卡内分隔线的内联样式 */
+    var card = document.createElement('div');
+    card.className = 'wb-card';
+    card.id = 'mini-kpi-card';
+    /* 不设标题与图标，只留四个数字 */
+    card.appendChild(stats);
+    if (walletCard.parentNode) walletCard.parentNode.insertBefore(card, walletCard.nextSibling);
+  }
+
+  function hideRecentCard() {
+    var host = document.getElementById('pf-history');
+    if (!host) return;
+    var card = host.closest ? host.closest('.wb-card') : null;
+    if (card) card.classList.add('mini-me-recent-hidden');
+  }
+
+  /* 「查看全部」页：最近浏览收进来后的唯一入口，点击直接进 history.html。
+     放在「App 专享功能」横幅下方；矩阵里的 history 项仍是功能索引，两者不冲突。
+     用捕获阶段 + id 幂等，renderAll() 重绘 host 不会冲掉 host 外的兄弟节点。 */
+  function injectRecentEntry() {
+    var host = document.getElementById('af-groups');
+    if (!host || !host.parentNode || document.getElementById('mini-af-recent')) return;
+    var b = document.createElement('div');
+    b.className = 'mini-af-recent';
+    b.id = 'mini-af-recent';
+    b.innerHTML =
+      '<span class="mar-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></span>' +
+      '<span class="mar-tx"><span class="mar-t">最近浏览</span>' +
+      '<span class="mar-s">查看全部浏览记录</span></span>' +
+      '<span class="mar-ar">›</span>';
+    b.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      location.href = 'history.html';
+    }, true);
+    var banner = document.getElementById('mini-af-banner');
+    if (banner && banner.parentNode) banner.parentNode.insertBefore(b, banner.nextSibling);
+    else host.parentNode.insertBefore(b, host);
+  }
+
+  /* ========================================================================
+     8.8 前三格相关业务页：门控降级（全身份一致）
+     ------------------------------------------------------------------------
+     宫格现在直接进业务页（与「查看全部」页一致），tabBar 中间「+」也指向
+     publish/index.html。原型这两页有游客登录门控、实名门控、
+     「注册即送 50 积分」诱导文案，登录但非实名的身份会看到拦路页。
+     这里事后把门控摘掉、恢复主内容，并把订单空态改成中性文案。
+     ======================================================================== */
+  function patchQuickPages() {
+    var p = location.pathname;
+    if (/pages\/publish\/index\.html/.test(p)) {
+      var ggs = document.querySelectorAll('.gg');
+      for (var i = 0; i < ggs.length; i++) {
+        if (ggs[i].parentNode) ggs[i].parentNode.removeChild(ggs[i]);
+      }
+      var gates = ['pub-gate-login', 'pub-gate-realname'];
+      for (var j = 0; j < gates.length; j++) {
+        var g = document.getElementById(gates[j]);
+        if (g) g.style.display = 'none';
+      }
+      var content = document.getElementById('pub-content');
+      if (content) content.style.display = '';
+    }
+    if (/pages\/order\/index\.html/.test(p)) {
+      var empty = document.getElementById('order-empty');
+      if (empty && /登录后查看订单/.test(empty.textContent || '')) {
+        empty.innerHTML = '<div class="empty-state">' +
+          '<div class="e-title">暂无订单</div>' +
+          '<div class="e-desc">小程序提供只读浏览，完整订单管理请在工程链 App 中查看</div></div>';
+      }
+      var loginBtn = empty && empty.querySelector('a[href*="auth/login"]');
+      if (loginBtn && loginBtn.parentNode) loginBtn.parentNode.removeChild(loginBtn);
+    }
   }
 
   /* ---------- 9. 首页小程序化改造 ---------- */
@@ -1335,23 +1886,9 @@
      合规要求：下载入口不放在业务流程中，只在「我的」页常驻，用户主动查看。
      点击后进入功能说明页，陈述 App 端有哪些专享能力，不诱导、不奖励、不阻断。 */
   function injectAppFeatureEntry() {
-    if (document.documentElement.getAttribute('data-mini-tab') !== 'me' && !/pages\/profile\/index/.test(location.href)) return;
-    if (document.getElementById('mini-app-feature-entry')) return;
-    var grid = document.querySelector('.v12-tool-grid');
-    if (!grid) return;
-    var card = document.createElement('button');
-    card.id = 'mini-app-feature-entry';
-    card.type = 'button';
-    card.className = 'tool-item';
-    card.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0;border:0;background:none;cursor:pointer;border-radius:12px;';
-    card.innerHTML =
-      '<span class="kk-ic" style="width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#B08A3C,#8A6A2C);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:700;">工</span>' +
-      '<span class="tool-label" style="font-size:11px;color:var(--wb-text-2,#6B675E);font-weight:500;line-height:1.3;text-align:center;">App 专享功能</span>';
-    card.addEventListener('click', function (e) {
-      e.preventDefault(); e.stopPropagation();
-      showFeaturePage('App 专享功能', true);
-    });
-    grid.appendChild(card);
+    /* 宫格入口已撤：引导落点统一为「查看全部」页置顶的 mini-af-banner（8.6）。
+       保留函数签名供 preview.html / miniAdapter 兼容调用，不再往 grid 追加第 5 格。 */
+    return;
   }
 
   /* ---------- 对外 API ---------- */
@@ -1444,11 +1981,17 @@
     patchShare();
     patchHome();
     patchWalletPrivacy();
+    refineWalletRow();
     patchMeTopbar();
     injectAppFeatureEntry();
     injectPublishTab();
     syncIdentityView();
     alignNavTitles();
+    initQuickGrid();
+    initAllFunctions();
+    patchQuickPages();
+    splitMeWallet();
+    hideRecentCard();
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
@@ -1457,7 +2000,7 @@
   }
   // 延迟再跑，等待 common.js 注入 tabbar / 登录入口 / 金刚区渲染
   setTimeout(function () { init(); }, 600);
-  setTimeout(function () { tagGEntries(); removeUnfitEntries(); patchLogin(); patchLoginUI(); patchPublishGate(); patchHome(); injectAppFeatureEntry(); syncIdentityView(); alignNavTitles(); }, 1500);
+  setTimeout(function () { tagGEntries(); removeUnfitEntries(); patchLogin(); patchLoginUI(); patchPublishGate(); patchHome(); injectAppFeatureEntry(); syncIdentityView(); alignNavTitles(); initQuickGrid(); initAllFunctions(); patchQuickPages(); splitMeWallet(); hideRecentCard(); patchWalletPrivacy(); refineWalletRow(); }, 1500);
   /* 原型 KPI 数字有 600ms 动画，动画帧会覆盖置零，动画结束后再补两次 */
   setTimeout(syncIdentityView, 900);
   setTimeout(syncIdentityView, 1700);

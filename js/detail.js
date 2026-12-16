@@ -2312,8 +2312,7 @@ window.DETAIL = (function () {
   }
   function payGoLabel(up) {
     if (up.mode === 'free') return '免费解锁';
-    /* [FEAT 9.2-1] 年度会员：详情免费解锁，不消耗积分 */
-    if (window.MemberStore && MemberStore.isActive() && up.mode === 'credit') return '年度会员免费解锁';
+    /* 会员仅享解锁折扣（VIP 7折 / SVIP 5折），不免费，按钮统一为「立即解锁」，折后价在付费 Sheet 体现 */
     /* 付费态固定文案：价格与余额差额在弹窗内体现，按钮不再随余额切换 */
     return '立即解锁';
   }
@@ -2325,13 +2324,13 @@ window.DETAIL = (function () {
     var label = '<div class="la-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#i-lock"/></svg>核心信息<span class="unlocked-badge">· 已解锁</span></div>';
     var rowsHtml = rows.map(function (x) { return '<div class="la-row"><span class="k">' + x.k + '</span><span class="v masked">' + x.v + '</span></div>'; }).join('');
     var origHtml = up.tiered ? '<span style="font-size:12px;color:var(--text-3);text-decoration:line-through;margin-left:6px;">¥' + up.original + '</span>' : ''; /* 划线价人民币元 */
-    /* [FIX E1-16/E2-20/E3-8] 锁区价格体现入驻折扣/年度会员/破冰恢复原价；[FIX E2-07] 取消伪造人数 */
+    /* [FIX E1-16/E2-20/E3-8] 锁区价格体现入驻折扣/会员折扣/破冰恢复原价；[FIX E2-07] 取消伪造人数 */
     var _disc = creditDiscountRate();
     var _discNum = Math.round(_disc * 100) / 10;
-    var _isAnnualLock = !!(window.MemberStore && MemberStore.isActive() && up.mode === 'credit');
+    var _isMember = !!(window.MemberStore && MemberStore.isActive() && up.mode === 'credit');
     var _priceShow = Math.round(up.price * (_disc < 1 ? _disc : 1));
     var price = _priceShow.toLocaleString();
-    var priceBadge = _isAnnualLock ? '<span style="font-size:11px;color:var(--success);font-weight:600;margin-left:6px;">会员免费解锁</span>' : (_disc < 1 ? '<span style="font-size:11px;color:var(--primary-dim);font-weight:600;margin-left:6px;">入驻' + _discNum + '折</span>' : '');
+    var priceBadge = _isMember ? '<span style="font-size:11px;color:var(--primary-dim);font-weight:600;margin-left:6px;">会员' + _discNum + '折</span>' : (_disc < 1 ? '<span style="font-size:11px;color:var(--primary-dim);font-weight:600;margin-left:6px;">入驻' + _discNum + '折</span>' : '');
     var calcLine = (_disc < 1 && up.price) ? '<div style="font-size:10px;color:var(--text-3);margin-top:2px;">原价 ¥' + up.price + ' × ' + _disc + ' = ¥' + _priceShow + '</div>' : '';
     var breakNote = (window.ModeStore && ModeStore.isBreakIn() && (up.original || up.price)) ? '<div style="font-size:10px;color:var(--accent);margin-top:2px;">限时优惠 · 正式期恢复原价 ¥' + (up.original || up.price) + '</div>' : '';
     var _uc = 0; try { _uc = Object.keys(UnlockStore._read()).length; } catch (e) {}
@@ -3023,15 +3022,15 @@ window.DETAIL = (function () {
       if (isFree) {
         priceHtml = '<div class="unlock-price free"><span class="up-amt">免费</span><div class="up-sub">免费咨询 · 留资即开放联系方式</div></div>';
       } else {
-        /* [FIX E1-16/E2-20] 解锁 Sheet 价格区：折扣价 + 计算过程 + 年度会员标识 + 入驻折扣提示 */
-        var _isAnnual = !!(window.MemberStore && MemberStore.isActive() && up.mode === 'credit');
+        /* [FIX E1-16/E2-20] 解锁 Sheet 价格区：折扣价 + 计算过程 + 会员折扣标识 + 入驻折扣提示 */
+        var _isMember = !!(window.MemberStore && MemberStore.isActive() && up.mode === 'credit');
         var _discNum = Math.round(discM3 * 100) / 10; /* 0.8 -> 8 折 */
         var _origShow = up.original || (discM3 < 1 ? up.price : null);
-        var _discBadge = _isAnnual ? '<span class="up-disc">会员免费解锁</span>' : (discM3 < 1 ? '<span class="up-disc">入驻' + _discNum + ' 折</span>' : '');
+        var _discBadge = _isMember ? '<span class="up-disc">会员' + _discNum + ' 折</span>' : (discM3 < 1 ? '<span class="up-disc">入驻' + _discNum + ' 折</span>' : '');
         var _calcLine = (discM3 < 1 && up.price) ? '<div style="font-size:10px;color:var(--text-3);margin-top:2px;">¥' + up.price + ' × ' + discM3 + ' = ¥' + costM3 + '</div>' : '';
         var _freeHint = '账户余额 ' + balM3 + ' 积分' + (creditEnough ? '' : '，积分不足');
         /* [V4.0 首单限时价] 有新营销态时走“限时凭证”，否则保持原价格块（零回归） */
-        promoOn = PromoCard.eligible({ scene: 'unlock', mode: up.mode, regular: regularCostM3, categoryKey: catKeyM3, memberActive: _isAnnual });
+        promoOn = PromoCard.eligible({ scene: 'unlock', mode: up.mode, regular: regularCostM3, categoryKey: catKeyM3, memberActive: _isMember });
         if (promoOn) {
           /* 活动仍在 24h 内才按首单价扣费；expired 预览只做视觉收束，不享受首单价 */
           promoCharged = PromoCard.remain() > 0;
@@ -3412,14 +3411,9 @@ window.DETAIL = (function () {
         });
       } catch (e) { return null; }
     }
-    /* M3：积分解锁执行（会员免费 → 扣积分 → 不足去充值）；[FEAT 取消冻结机制] 建企买卖同走此通路 */
+    /* M3：积分解锁执行（会员按折扣扣积分 → 不足去充值）；[FEAT 取消冻结机制] 建企买卖同走此通路。会员不免费，折扣由 creditDiscountRate() 折算。 */
     function payGo(rec, up, payCost, promoCat) {
       if (up.mode === 'free') { unlock('已开放沟通权限'); return; } /* [FIX BM-013] 文案统一沟通权限 */
-      /* [FEAT 9.2-1] 年度会员：积分类详情免费解锁，不消耗积分 */
-      if (window.MemberStore && MemberStore.isActive() && up.mode === 'credit') {
-        recordUnlockOrder(rec, { method: 'member', amount: 0 });
-        UI.toast('年度会员免费解锁 · 已开放完整信息', 'ok'); unlock(); return;
-      }
       var costG = (typeof payCost === 'number' && payCost > 0) ? payCost : Math.round(up.price * creditDiscountRate());
       if (window.CreditStore && CreditStore.read().balance >= costG) {
         CreditStore.consume(costG, '解锁' + ((rec.title || rec.name || '') + '').slice(0, 12));

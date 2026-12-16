@@ -29,7 +29,7 @@
     'wallet':        { id:'wallet',        n:'02', label:'我的钱包', href:'../wallet/index.html' },
     'invoice':       { id:'invoice',       n:'03', label:'发票管理', href:'../wallet/invoice.html' },
     'refund':        { id:'refund',        n:'04', label:'退款售后', href:'../refund/index.html' },
-    'member':        { id:'member',        n:'05', label:'年度会员', href:'../wallet/membership.html' },
+    'member':        { id:'member',        n:'05', label:'会员中心', href:'../wallet/membership.html' },
     'upgrades':      { id:'upgrades',      n:'06', label:'运营包', href:'../vendor/upgrades.html' },
     'match':         { id:'match',         n:'07', label:'智能推荐', href:'../match/preferences.html' },
     'delegate':      { id:'delegate',      n:'10', label:'我的委托', href:'delegates.html' },

@@ -147,7 +147,7 @@
 
   /* ---- 统一扣费入口 ----
    * pay(rec, method, opts) -> { ok, method, credits, amount, reason }
-   * method: credit | balance | wechat | alipay；free/会员免费由内部判定。
+   * method: credit | balance | wechat | alipay；free 由内部判定。
    * 失败不写解锁标记、不写订单。 */
   function pay(rec, method, opts) {
     opts = opts || {};
@@ -160,13 +160,7 @@
       recordOrder(rec, { method: 'free', amount: 0, credits: 0, label: '免费解锁' });
       return { ok: true, method: 'free', credits: 0, amount: 0 };
     }
-    /* 年度会员：积分类详情免费解锁，不扣积分 */
-    if (window.MemberStore && MemberStore.isActive() && up.mode === 'credit' && method !== 'balance' && method !== 'wechat' && method !== 'alipay') {
-      store.mark(rec);
-      recordOrder(rec, { method: 'member', amount: 0, credits: 0, label: '会员免费解锁' });
-      return { ok: true, method: 'member', credits: 0, amount: 0 };
-    }
-
+    /* 会员仅享解锁折扣（VIP 7折 / SVIP 5折），不免费：走下方 credit/balance/wechat/alipay 正常扣费，折扣由 discount() 折算。 */
     var costCredit = (typeof opts.costCredit === 'number' && opts.costCredit > 0) ? opts.costCredit : Math.round(up.price * discount());
     var rmb = Math.round(costCredit * cnyRate());
 

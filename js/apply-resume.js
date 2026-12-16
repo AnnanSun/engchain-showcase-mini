@@ -209,8 +209,7 @@
 
   function afterUnlock(ap, res) {
     UI.closeSheet();
-    var msg = res && res.method === 'member' ? '年度会员免费解锁成功'
-      : res && res.method === 'free' ? '已免费开放完整信息'
+    var msg = res && res.method === 'free' ? '已免费开放完整信息'
       : res && res.credits ? ('已扣 ' + res.credits + ' 积分解锁')
       : res && res.amount ? ('已扣 ¥' + Number(res.amount).toFixed(2) + ' 解锁') : '解锁成功';
     UI.toast(msg, 'ok');

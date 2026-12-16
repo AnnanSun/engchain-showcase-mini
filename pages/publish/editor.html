@@ -194,7 +194,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
               </div>
               <input type="file" id="cover-file" accept="image/*" hidden>
             </div>
-            <!-- 需求池封面图（1:1 方图，中心裁切，仅用于需求池信息卡） -->
+            <!-- 矩形封面图（1:1 方图，中心裁切，用于各列表信息卡） -->
             <div class="form-field cover-field">
               <div class="cover-head">
                 <div class="cover-head-t">
@@ -206,7 +206,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
                   <span id="cover1-add-text">添加矩形封面图</span>
                 </button>
               </div>
-              <div class="field-hint cover-hint">矩形封面图：1:1 方图，建议 800×800；留空则需求池显示纯文卡</div>
+              <div class="field-hint cover-hint">矩形封面图：1:1 方图，建议 800×800；留空则各列表信息卡显示纯文卡</div>
               <div class="cover-edit" id="cover1-edit">
                 <div class="cover-preview square" id="cover1-preview" hidden>
                   <img id="cover1-img" alt="矩形封面预览">
@@ -656,7 +656,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
   </button>
 </div>
 
-<script src="../../js/common.js?v=20261129a"></script><script src="../../js/image-source-sheet.js?v=20261122"></script><script src="../../js/publish-catalog.js"></script><script src="../../js/enterprise-taxonomy.js"></script><script src="../../js/pickx.js?v=202611221550"></script><script src="../../js/data.js?v=20261128c"></script><script src="../../js/stores.js?v=20261128d"></script><script src="../../js/publish-types.js"></script><script src="../../js/publish-type-sheet.js"></script><script src="../../js/publish-type-layouts.js?v=202611222355"></script><script src="../../js/databus.js?v=20261127"></script><script src="../../js/publish-workbench.js"></script><script src="../../js/guest-gate.js"></script><!-- M4-1 补接：本省免解锁守卫（预览复用 detail.js UnlockStore 口径） --><script src="../../js/agent-store.js"></script><script src="../../js/agent-region.js"></script><script src="../../js/privacy-guard.js"></script><script src="../../js/pay-promo.js?v=20261126d"></script>
+<script src="../../js/common.js?v=20261129a"></script><script src="../../js/image-source-sheet.js?v=20261122"></script><script src="../../js/publish-catalog.js"></script><script src="../../js/enterprise-taxonomy.js"></script><script src="../../js/pickx.js?v=202611221550"></script><script src="../../js/data.js?v=20261212c"></script><script src="../../js/stores.js?v=20261212c"></script><script src="../../js/publish-types.js"></script><script src="../../js/publish-type-sheet.js"></script><script src="../../js/publish-type-layouts.js?v=202611222355"></script><script src="../../js/databus.js?v=20261127"></script><script src="../../js/publish-workbench.js"></script><script src="../../js/guest-gate.js"></script><!-- M4-1 补接：本省免解锁守卫（预览复用 detail.js UnlockStore 口径） --><script src="../../js/agent-store.js"></script><script src="../../js/agent-region.js"></script><script src="../../js/privacy-guard.js"></script><script src="../../js/pay-promo.js?v=20261126d"></script>
 <script src="../../js/unlock-pricing.js?v=20261126b"></script><script src="../../js/unlock-core.js?v=20261128a"></script><script src="../../js/file-download.js?v=2"></script><script src="../../js/sanitize.js?v=1"></script><script src="../../js/detail.js?v=20261127"></script><script src="../../js/talent-adapter.js"></script>
 <script>
 (function () {
@@ -734,7 +734,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
   var tags = [];
   var coverUrl = '';
   var coverPos = 48;
-  var coverUrl1 = ''; /* 1:1 需求池封面（中心裁切，无取景位） */
+  var coverUrl1 = ''; /* 1:1 矩形封面（中心裁切，无取景位） */
   var files = [];
   var expireDays = 365;
   var citySelection = { province: '', city: '', district: '' };
@@ -1229,7 +1229,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
     var viaSeller = false;
     try { viaSeller = new URLSearchParams(location.search).get('via') === 'seller'; } catch (e) { viaSeller = false; }
     agencyLocked = viaSeller && isAgency;
-    /* v2 叠加身份矩阵白名单：按账号实时计算当前方向可发布品类（publishableCats 见 js/stores.js?v=20261128d） */
+    /* v2 叠加身份矩阵白名单：按账号实时计算当前方向可发布品类（publishableCats 见 js/stores.js?v=20261212c） */
     var allowList = [];
     try { allowList = (window.publishableCats && publishableCats(acc, role)) || []; } catch (e) { allowList = []; }
     var inAllow = function (cat) { return allowList.indexOf(cat) >= 0; };
@@ -3199,7 +3199,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
     renderCover();
   })();
 
-  /* ===== 需求池封面图（1:1，方图中心裁切，无取景滑块） ===== */
+  /* ===== 矩形封面图（1:1，方图中心裁切，无取景滑块） ===== */
   function renderCover1() {
     var prev = $('cover1-preview'), img = $('cover1-img');
     var add = $('cover1-add'), addText = $('cover1-add-text');
@@ -3237,7 +3237,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
     if (window.ImageSourceSheet) {
       ImageSourceSheet.open({
         title: '添加矩形封面图',
-        note: '矩形封面图按 <b>1:1</b> 用于需求池信息卡，建议 800×800；支持 <b>JPG / PNG / WebP / GIF</b>，单张不超过 <b>10MB</b>，中心裁切。',
+        note: '矩形封面图按 <b>1:1</b> 用于各列表信息卡，建议 800×800；支持 <b>JPG / PNG / WebP / GIF</b>，单张不超过 <b>10MB</b>，中心裁切。',
         namePrefix: '矩形封面', source: '发布编辑', sourceKey: 'publish-cover1', record: false,
         onLocal: function () { coverApply1(demoCoverUrlSquare(), '已添加矩形封面图'); },
         onHistory: function () { ipOpenHistoryFor(coverCtx1()); }
@@ -3247,7 +3247,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
     var sh = UI.sheet();
     sh.setText('添加矩形封面图');
     sh.html(
-      '<div class="fp-tip is-compact">矩形封面图按 1:1 用于需求池信息卡。</div>' +
+      '<div class="fp-tip is-compact">矩形封面图按 1:1 用于各列表信息卡。</div>' +
       '<div class="fp-pick is-dense">' +
         '<div class="fp-pick-item" id="cover1-src-local"><div class="fp-pick-ic fp-tint-d">' + FP_IC.folder + '</div><div style="flex:1;min-width:0;"><div class="fp-pick-t">本机图片</div><div class="fp-pick-s">jpg / png / webp / gif 等</div></div>' + fpChev() + '</div>' +
         '<div class="fp-pick-item" id="cover1-src-history"><div class="fp-pick-ic fp-tint-a">' + IP_IC.image + '</div><div style="flex:1;min-width:0;"><div class="fp-pick-t">历史图片</div><div class="fp-pick-s">本 App 中已上传过的图片</div></div>' + fpChev() + '</div>' +

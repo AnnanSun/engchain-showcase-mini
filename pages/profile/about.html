@@ -74,13 +74,16 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
     { ic: 'doc',      label: '营业执照',                 value: c.license },
     { ic: 'buil',     label: '增值电信业务经营许可证',     value: c.iol },
     { ic: 'shield',   label: '信息安全等级保护',           value: c.securityClass },
-    { ic: 'external', label: 'ICP 备案号',                value: c.icp }
+    { ic: 'external', label: 'ICP 备案号',                value: c.icp },
+    { ic: 'external', label: '小程序备案号',              value: c.miniIcp, pending: true }
   ];
   document.getElementById('c-cred').innerHTML = creds.map(function (x) {
+    var val = String(x.value == null ? '' : x.value);
+    var pending = x.pending === true || !val || /办理中|待办|备案中|—/.test(val);
     return '<div class="row"><div class="row-icon accent"><svg class="ic"><use href="#i-' + x.ic + '"/></svg></div>' +
       '<div style="flex:1;min-width:0;"><div class="fw-600 fs-14">' + x.label + '</div>' +
-      '<div class="text-3 fs-11 mt-1">' + x.value + '</div></div>' +
-      '<span class="tag tag-gray">已公示</span></div>';
+      '<div class="text-3 fs-11 mt-1">' + (val || '尚未取得') + '</div></div>' +
+      '<span class="tag tag-gray">' + (pending ? '办理中' : '已公示') + '</span></div>';
   }).join('');
 
   /* ---- 交易安全（[PHASE 0] 平台不参与交易资金，不提供资金托管/放款） ---- */

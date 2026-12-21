@@ -682,7 +682,7 @@ html, body { margin:0; padding:0; background:var(--bg); }
 <script src="../../js/common.js?v=20261129a"></script>
 <script src="../../js/stores.js?v=20261212c"></script>
 <script src="../../js/avatar-pool.js"></script>
-<script src="../../js/databus.js?v=20261127"></script>
+<script src="../../js/databus.js?v=20261221"></script>
 <!-- 演示场景弹窗：代理体系模块，供 DEMO_SCENARIOS build() 走真实接口播种 -->
 <script src="../../js/agent-rules.js"></script>
 <script src="../../js/agent-tax.js"></script>
@@ -695,7 +695,7 @@ html, body { margin:0; padding:0; background:var(--bg); }
 <script src="../../js/orgs.js?v=20261128c"></script>
 <script src="../../js/pay-promo.js?v=20261126d"></script>
 <script src="../../js/delegates.js?v=20261128a"></script>
-<script src="../../js/quick-config.js?v=20261127a"></script>
+<script src="../../js/quick-config.js?v=20261218b"></script>
 <script src="../../js/preview-sheet.js?v=20261101ntd1"></script>
 <script>
 (function () {
@@ -870,7 +870,7 @@ html, body { margin:0; padding:0; background:var(--bg); }
     { key:'e', name:'企业线', icon:'company', steps:[ {k:'enterprise',label:'企业工商认证'}, {k:'entry',label:'企业专业入驻'} ] }
   ];
   var STEP_LINK = {
-    realname:'auth-prep.html?type=realname', 'personal-entry':'auth-prep.html?type=qualification',
+    realname:'auth-personal.html', 'personal-entry':'auth-prep.html?type=qualification',
     partner:'auth-prep.html?type=partner', enterprise:'auth-prep.html?type=enterprise', entry:'auth-prep.html?type=entry'
   };
   var STEP_CTA = { realname:'去实名', 'personal-entry':'去入驻', partner:'去申请', enterprise:'去认证', entry:'去入驻' };
@@ -1161,7 +1161,7 @@ html, body { margin:0; padding:0; background:var(--bg); }
       if (idy.isGuest || idy.primary === 'guest') {
         NT_POOL.push({ prio:5, type:'login', title:'登录后解锁全部功能', sub:'登录后解锁发布、收藏、洽谈等全部功能', cta:'立即登录 ›', act:'openMember()' });
       }
-      NT_POOL.push({ nid:'credit-guide', prio:5, type:'guide', title:'诚信分', sub:'完成实名认证解锁诚信分，分数影响发布/提现权限', cta:'去认证 ›', href:'auth-prep.html?type=center' });
+      NT_POOL.push({ nid:'credit-guide', prio:5, type:'guide', title:'诚信分', sub:'完成实名认证解锁诚信分，分数影响发布/提现权限', cta:'去认证 ›', href:'auth-personal.html' });
     }
   }
 
@@ -1664,8 +1664,12 @@ html, body { margin:0; padding:0; background:var(--bg); }
     if (pfDemo.sh) pfDemo.sh.close(); else UI.closeSheet();
     UI.toast.ok(msg);
     pfDemo = { sh:null, resetEl:null, selEl:null };
-    /* 刷新页面以呈现新身份/场景（与 preview 切换场景后重载帧一致） */
-    setTimeout(function () { location.reload(); }, 900);
+    /* 刷新页面以呈现新身份/场景（与 preview 切换场景后重载帧一致）；
+       「游客（分享）」直接落到分享帖详情页，模拟从微信分享点开的样子 */
+    setTimeout(function () {
+      if (key === 'share_guest') { location.href = '../supply/detail.html?id=f1&share=1'; return; }
+      location.reload();
+    }, 900);
   };
 
   /* ---------- E1-02 游客点击受限功能 → 登录引导 sheet（而非无反应/toast） ---------- */
@@ -1711,11 +1715,11 @@ html, body { margin:0; padding:0; background:var(--bg); }
       }
     }
     var cfg = {
-      dist: { title: '分销中心 · 未开通', text: '完成<b>企业专业入驻</b>（建筑/服务商）或申请<b>个人合伙人</b>（推广返佣）后开通分销返佣；省代/代理体系走合作工作台台账线。', href: 'auth-prep.html?type=center' },
+      dist: { title: '分销中心 · 未开通', text: '完成<b>企业专业入驻</b>（建筑/服务商）或申请<b>个人合伙人</b>（推广返佣）后开通分销返佣；省代/代理体系走合作工作台台账线。', href: 'auth-personal.html' },
       agency: { title: '服务经营 · 未开通', text: '完成「<b>服务商企业</b>」入驻后开通服务经营：<br>服务橱窗、案例展示与资质档案。', href: 'entry.html' },
-      resume: { title: '简历投递 · 未开通', text: '完成<b>个人专业入驻</b>（专业资质认证）后开通简历投递与人才展示。', href: 'auth-prep.html?type=center' }
+      resume: { title: '简历投递 · 未开通', text: '完成<b>个人专业入驻</b>（专业资质认证）后开通简历投递与人才展示。', href: 'auth-personal.html' }
     };
-    var c = cfg[key] || { title: '功能未开通', text: '前往认证中心查看开通条件', href: 'auth-prep.html?type=center' };
+    var c = cfg[key] || { title: '功能未开通', text: '前往认证中心查看开通条件', href: 'auth-personal.html' };
     if (window.UI && UI.dialog) UI.dialog({ title: c.title, text: c.text, ok: '去开通', cancel: '取消', onOk: function () { location.href = c.href; } });
     else location.href = c.href;
   };
@@ -1799,7 +1803,7 @@ html, body { margin:0; padding:0; background:var(--bg); }
       location.href = '../auth/login.html';
     } else {
       /* 已登录未认证：跳转认证引导页 */
-      location.href = 'auth-prep.html?type=center';
+      location.href = 'auth-personal.html';
     }
   }
   window.openMember = openMember;

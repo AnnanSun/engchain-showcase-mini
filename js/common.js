@@ -3508,7 +3508,7 @@ window.ListFooter = (function () {
     if (window.PromoCards) return;
     var root = window.__ROOT__ || '';
     var s = document.createElement('script');
-    s.src = root + 'js/promo-cards.js?v=20261126d';
+    s.src = root + 'js/promo-cards.js?v=20261218b';
     s.async = true;
     document.head.appendChild(s);
   }

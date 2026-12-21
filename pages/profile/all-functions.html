@@ -253,7 +253,7 @@ body, .phone { background: var(--af-bg); }
 
 <script src="../../js/common.js?v=20261129a"></script>
 <script src="../../js/stores.js?v=20261212c"></script>
-<script src="../../js/databus.js?v=20261127"></script>
+<script src="../../js/databus.js?v=20261221"></script>
 <script src="../../js/orgs.js?v=20261128c"></script>
 <script>
 (function(){
@@ -314,7 +314,7 @@ body, .phone { background: var(--af-bg); }
     ]},
     { name:'认证入驻', items:[
       { id:'auth-center', label:'认证中心', href:'auth.html',                    n:'27', need:'open' },
-      { id:'auth-realname', label:'实名认证', href:'auth-prep.html?type=realname', n:'28', need:'open', okKey:'realname' },
+      { id:'auth-realname', label:'实名认证', href:'auth-personal.html', n:'28', need:'open', okKey:'realname' },
       { id:'auth-pro',     label:'个人专业入驻', href:'auth-prep.html?type=qualification', n:'29', need:'open', okKey:'pro' },
       { id:'auth-partner', label:'个人合伙人', href:'auth-prep.html?type=partner', n:'30', need:'open', okKey:'partner' },
       { id:'auth-ent',     label:'企业工商认证', href:'auth-prep.html?type=enterprise', n:'31', need:'open', okKey:'enterprise' },
@@ -339,7 +339,6 @@ body, .phone { background: var(--af-bg); }
     ]},
     { name:'系统设置', items:[
       { id:'guide',    label:'新手指引', href:'../guide/index.html',            n:'43', need:'open' },
-      { id:'general',  label:'通用设置', href:'general-setting.html',            n:'44', need:'open' },
       { id:'security', label:'账号安全', href:'security.html',                   n:'45', need:'login' },
       { id:'notify',   label:'通知设置', href:'notify.html',                     n:'46', need:'login' },
       { id:'help',     label:'帮助中心', href:'../help/index.html',              n:'47', need:'open', hs:true },

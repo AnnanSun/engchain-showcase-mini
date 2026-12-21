@@ -512,7 +512,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
 <script src="js/common.js?v=20261129a"></script>
 <script src="js/publish-catalog.js"></script>
 <script src="js/stores.js?v=20261212c"></script>
-<script src="js/databus.js?v=20261127"></script>
+<script src="js/databus.js?v=20261221"></script>
 <script src="js/pay-promo.js?v=20261126d"></script>
 <script src="js/delegates.js?v=20261128a"></script>
 <script src="js/ec-search-state.js?v=202611231300"></script>
@@ -810,7 +810,7 @@ body.di-alert-on .dynamic-island { display: none !important; }
         html = '<div style="display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;background:var(--success-soft,rgba(91,154,111,.1));border:1px solid rgba(91,154,111,.22);">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;flex:none;color:var(--success,#5B9A6F);"><path d="M20 6L9 17l-5-5"/></svg>' +
           '<span style="flex:1;font-size:12px;color:var(--text-2);">已完成认证 · 发布供需与联系洽谈权益已解锁，入驻企业享专属折扣</span>' +
-          '<a href="' + root + 'pages/profile/auth-prep.html" style="flex:none;font-size:11.5px;font-weight:700;color:var(--primary-dim);text-decoration:none;">去入驻 ›</a>' +
+          '<a href="' + root + 'pages/profile/auth-prep.html?type=entry" style="flex:none;font-size:11.5px;font-weight:700;color:var(--primary-dim);text-decoration:none;">去入驻 ›</a>' +
         '</div>';
       }
       box.innerHTML = html;
@@ -893,7 +893,7 @@ body.di-alert-on .dynamic-island { display: none !important; }
       hook = '<a class="cta-action" href="' + root + 'pages/auth/login.html">注册即送 50 积分</a>';
       perk = '注册送 50 积分 · 完成实名认证可发布供需、联系洽谈';
     } else if (idy.primary === 'registered') {
-      hook = '<a class="cta-action" href="' + root + 'pages/profile/auth-prep.html">完成实名认证可发布供需</a>';
+      hook = '<a class="cta-action" href="' + root + 'pages/profile/auth-personal.html">完成实名认证可发布供需</a>';
       perk = '认证后即可发布供需、联系洽谈';
     } else {
       hook = '<a class="cta-action" href="' + root + 'pages/publish/index.html">发布第一条供需</a>';

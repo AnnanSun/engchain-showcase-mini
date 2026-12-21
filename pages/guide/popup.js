@@ -262,7 +262,7 @@
     var done = getWelfareDone();
 
     var welfare = [
-      { icon: 'shield',   title: '完成实名认证', desc: '解锁信息发布与联系能力', amount: '¥50', unit: '积分', href: root + 'pages/profile/auth.html',       ok: !!(getAuth().realname && getAuth().realname.ok) },
+      { icon: 'shield',   title: '完成实名认证', desc: '解锁信息发布与联系能力', amount: '¥50', unit: '积分', href: root + 'pages/profile/auth-personal.html', ok: !!(getAuth().realname && getAuth().realname.ok) },
       { icon: 'doc',      title: '首次发布供需', desc: '首页曝光推荐',             amount: '¥30', unit: '积分', href: root + 'pages/publish/index.html',    ok: localStorage.getItem('engchain-published') === '1' },
       { icon: 'share',    title: '邀请好友注册', desc: '分销佣金资格',             amount: '¥20', unit: '积分/人', href: root + 'pages/distribution/index.html', ok: localStorage.getItem('engchain-invited') === '1' },
       { icon: 'company',  title: '完成企业认证', desc: '企业专属标识',             amount: '¥100', unit: '积分', href: root + 'pages/profile/auth.html',      ok: !!(getAuth().enterprise && getAuth().enterprise.ok) },

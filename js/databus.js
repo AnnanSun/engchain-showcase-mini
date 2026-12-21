@@ -132,7 +132,7 @@ window.DataBus = (function () {
         identity:{ personal:'verified', enterprise:'none', entryTypes:[] },
         auth:{ realname:{ok:true,ts:now-DAY*10,name:'赵磊',idNo:'510104199408072314',mobile:'135****4567',idMask:'5101**********2314'}, enterprise:{ok:false,expireAt:0,status:'pending',submittedAt:now-DAY*3,co:'成都锦程建设工程有限公司',shortName:'锦程建设',code:'91510100MA6C8T5R2Q',legal:'赵磊',region:'四川省·成都市',registeredAddress:'成都市青羊区人民中路二段29号泰丰国际广场18楼',address:'成都市青羊区人民中路二段29号泰丰国际广场18楼',contactName:'赵磊',contactPhone:'13500004567',founded:'2019-07-16',capital:'800万元',staffSize:'11-50人',industry:'房屋建筑业',scope:'房屋建筑工程 · 建筑装修装饰工程 · 市政公用工程',website:'https://www.jincheng-js.example.com'}, personalQual:{ok:false,list:[]}, enterpriseQual:{ok:false,list:[]}, qual:{ok:false,list:[]}, payment:{ok:false,ts:0} },
         entry:{ type:null, types:[], orderId:null, status:null, active:false, paidAt:0, expireAt:0, note:'' },
-        balance:{ balance:0, frozen:0, totalIn:500 },
+        balance:{ balance:5000, frozen:0, totalIn:5500 },
         credits:{ balance:500 } },
       { id:'u6', name:'刘洋', company:'', account:'liuyang@engchain.cn', pwd:'demo8888',
         mobile:'13400005678', avatar:'刘', tag:'注册会员', status:'registered',
@@ -345,6 +345,8 @@ window.DataBus = (function () {
     saveHistory(h.slice(0, 5));
     /* 付费墙按新身份重估 */
     try { LS.removeItem('engchain-unlocked'); } catch (e) {}
+    /* 分享访客登录后仍保持「分享预览」限制（身份语境仍是从分享进入），
+       标记只在切换演示身份 / 重置演示时清除，不随登录清掉 */
     window.dispatchEvent(new CustomEvent('engchain:login', { detail: { id: id, user: u } }));
     window.dispatchEvent(new CustomEvent('engchain:state', { detail: (window.UI ? UI.state.get() : {}) }));
     audit('登录', '账号', u.name, '切换账号：' + u.tag);
@@ -2117,6 +2119,9 @@ window.DataBus = (function () {
   var DEMO_SCENARIOS = {
     /* A 起点身份（终态） */
     guest: { label: '游客（未登录）', group: 'start', base: 'u7' },
+    /* 分享进入的游客：账号态同游客，额外落「分享预览」标记，
+       详情页只展示上半屏内容，下半屏用玻璃蒙层盖住并引导下载 App */
+    share_guest: { label: '游客（分享）', group: 'start', base: 'u7', share: true },
     registered: { label: '注册会员', group: 'start', base: 'u6' },
     realname: { label: '个人认证（实名）', group: 'start', base: 'u5' },
     pro: { label: '个人入驻（专业人才）', group: 'start', base: 'u4' },
@@ -2300,6 +2305,11 @@ window.DataBus = (function () {
       balanceUnchanged: !!(balBefore && balAfter && balBefore.balance === balAfter.balance && balBefore.frozen === balAfter.frozen)
     };
     if (typeof window.deriveIdentityStates === 'function') result.states = window.deriveIdentityStates().states;
+    /* 分享预览标记：仅「游客（分享）」场景置位；切到其它场景立即清除 */
+    try {
+      if (sc.share) LS.setItem('engchain-share-guest', '1');
+      else LS.removeItem('engchain-share-guest');
+    } catch (e) {}
     /* 3. 同步工作台（栈 B）：场景域 + 默认身份 + 清除陈旧工作台状态 */
     result.workbench = syncWorkbench(key);
     /* 4. 落记忆：此时状态与工作台场景域都已定稿，签名才代表"这个场景落地后的样子" */

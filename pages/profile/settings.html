@@ -33,6 +33,9 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
 .cr .cr-pill.rev i { background: var(--primary-dim); }
 .cr .cr-s { font-size: 12px; color: var(--text-3); margin-top: 3px; line-height: 1.45; word-break: break-word; }
 .cr .arrow { align-self: center; }
+/* 退出登录：独立于分组之外，与上方内容留出安全间距 */
+.logout-bar { padding: 22px 16px calc(26px + env(safe-area-inset-bottom)); }
+.logout-bar .btn { color: var(--danger); border-color: var(--line); background: var(--bg-card); font-weight: 500; }
 </style>
 </head>
 <body>
@@ -46,17 +49,13 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
   <div class="scroll" style="padding-top:8px;">
     <div class="group-label">账号</div>
     <div class="group">
-      <div class="row" onclick="location.href='general-setting.html'"><div class="row-icon accent"><svg class="ic"><use href="#i-gear"/></svg></div><span class="label">通用设置</span><span class="arrow">›</span></div>
-      <div class="row" onclick="location.href='security.html'"><div class="row-icon success"><svg class="ic"><use href="#i-shield"/></svg></div><span class="label">账号与安全</span><span class="arrow">›</span></div>
+      <div class="row" onclick="location.href='security.html'"><div class="row-icon success"><svg class="ic"><use href="#i-shield"/></svg></div><span class="label">账号与安全</span><span class="value text-3">手机号 · 密码 · 微信</span><span class="arrow">›</span></div>
+      <div class="row" id="row-cache" role="button"><div class="row-icon muted"><svg class="ic"><use href="#i-gear"/></svg></div><span class="label">清理缓存</span><span class="value text-3" id="cache-size">28.4 MB</span><span class="arrow">›</span></div>
     </div>
 
-    <div class="group-label">通知</div>
+    <div class="group-label">个性化管理</div>
     <div class="group">
       <div class="row" onclick="location.href='notify.html'"><div class="row-icon accent"><svg class="ic"><use href="#i-bell"/></svg></div><span class="label">送达方式</span><span class="value text-3">消息 · 短信 · 推送</span><span class="arrow">›</span></div>
-    </div>
-
-    <div class="group-label">偏好</div>
-    <div class="group">
       <div class="row" onclick="location.href='../match/preferences.html'"><div class="row-icon accent"><svg class="ic"><use href="#i-star"/></svg></div><span class="label">匹配偏好</span><span class="value text-3">品类 · 方向 · 地区</span><span class="arrow">›</span></div>
     </div>
 
@@ -70,13 +69,13 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
 
     <div class="group-label">帮助</div>
     <div class="group">
-      <div class="row" onclick="location.href='../help/index.html'"><div class="row-icon muted"><svg class="ic"><use href="#i-help"/></svg></div><span class="label">帮助中心</span><span class="arrow">›</span></div>
-      <div class="row" onclick="openKefu()"><div class="row-icon muted"><svg class="ic"><use href="#i-headset"/></svg></div><span class="label">联系客服</span><span class="value text-3">9:00–21:00 人工</span><span class="arrow">›</span></div>
-      <div class="row" onclick="location.href='../help/feedback.html'"><div class="row-icon muted"><svg class="ic"><use href="#i-feedback"/></svg></div><span class="label">意见反馈</span><span class="value text-3">功能建议 / Bug 上报</span><span class="arrow">›</span></div>
-      <div class="row" onclick="location.href='../message/complaint.html'"><div class="row-icon muted"><svg class="ic"><use href="#i-flag"/></svg></div><span class="label">投诉与举报</span><span class="value text-3">举报违规 / 投诉纠纷</span><span class="arrow">›</span></div>
-      <div class="row" onclick="location.href='../refund/index.html'"><div class="row-icon muted"><svg class="ic"><use href="#i-wallet"/></svg></div><span class="label">退款规则</span><span class="arrow">›</span></div>
+      <div class="row" onclick="location.href='../help/index.html'"><div class="row-icon muted"><svg class="ic"><use href="#i-help"/></svg></div><span class="label">帮助中心</span><span class="value text-3">客服 · 反馈 · 投诉 · 退款</span><span class="arrow">›</span></div>
       <div class="row" onclick="location.href='../agreement/user.html'"><div class="row-icon muted"><svg class="ic"><use href="#i-doc"/></svg></div><span class="label">协议中心</span><span class="value text-3">12项协议与规则</span><span class="arrow">›</span></div>
       <div class="row" onclick="location.href='about.html'"><div class="row-icon muted"><svg class="ic"><use href="#i-info"/></svg></div><span class="label">关于工程链</span><span class="arrow">›</span></div>
+    </div>
+
+    <div class="logout-bar">
+      <button type="button" class="btn btn-ghost btn-block" id="btn-logout">退出登录</button>
     </div>
   </div>
 </div>
@@ -84,7 +83,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
 <script src="../../js/data.js?v=20261212c"></script>
 <script src="../../js/common.js?v=20261129a"></script>
 <script src="../../js/stores.js?v=20261212c"></script>
-<script src="../../js/databus.js?v=20261127"></script>
+<script src="../../js/databus.js?v=20261221"></script>
 <script>
 (function(){window.__ROOT__='../../';})();
 </script>
@@ -97,7 +96,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
   var SOON_DAYS = 30;
   var ITEMS = [
     { k:'realname',       name:'实名认证',     ic:'i-shield',    sub:'身份证 + 人脸核验，长期有效',
-      prep:'auth-prep.html?type=realname',  detail:'auth-personal.html', review:'auth-personal.html' },
+      prep:'auth-personal.html',  detail:'auth-personal.html', review:'auth-personal.html' },
     { k:'personal-entry', name:'个人专业入驻', ic:'i-award',     sub:'专业资质 + 简历入库，人才展示与投递',
       prep:'auth-prep.html?type=qualification', detail:'entry-personal-result.html', review:'auth-qualification.html' },
     { k:'enterprise',     name:'企业工商认证', ic:'i-company',   sub:'营业执照 + 法人核验，获得企业可信标识',
@@ -210,6 +209,32 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
   });
   window.addEventListener('storage', function(ev){
     if(['engchain-auth','engchain-entry','engchain-users'].indexOf(ev.key)>=0) render();
+  });
+})();
+</script>
+<script>
+/* 退出登录：从「账号与安全」上移到设置页底部 */
+window.logout = function(){
+  if(!window.UI || !UI.dialog){ location.href='../auth/login.html'; return; }
+  UI.dialog({ title:'退出登录', text:'确定要退出当前账号？退出后需重新登录。', ok:'退出', cancel:'取消', danger:true,
+    onOk:function(){
+      try{ if(window.DataBus && DataBus.logout) DataBus.logout(); else if(window.UI && UI.state) UI.state.set({loggedIn:false}); }catch(e){}
+      location.href='../auth/login.html';
+    } });
+};
+(function(){
+  var b=document.getElementById('btn-logout');
+  if(b) b.addEventListener('click', function(){ window.logout(); });
+
+  var row=document.getElementById('row-cache');
+  if(row) row.addEventListener('click', function(){
+    if(!window.UI || !UI.dialog) return;
+    UI.dialog({ title:'清理缓存', text:'将清理 <b>28.4 MB</b> 临时文件，不会删除账号数据与已发布内容。', ok:'立即清理', cancel:'取消',
+      onOk:function(){
+        var el=document.getElementById('cache-size');
+        if(el) el.textContent='0 MB';
+        if(window.UI && UI.toast) UI.toast('缓存已清理','ok');
+      } });
   });
 })();
 </script>

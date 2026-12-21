@@ -28,7 +28,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
 <script src="../../js/data.js?v=20261212c"></script>
 <script src="../../js/common.js?v=20261129a"></script>
 <script src="../../js/stores.js?v=20261212c"></script>
-<script src="../../js/databus.js?v=20261127"></script>
+<script src="../../js/databus.js?v=20261221"></script>
 <script>
 (function(){window.__ROOT__='../../';
 var q=new URLSearchParams(location.search);
@@ -68,7 +68,7 @@ function render(){
 
   if(state==='success'){
     var rows=[['认证类型',meta.name],['认证时间','今日']];
-    if(type==='realname'){rows.push(['实名信息',a.realname.name||st.user||'—'],['核验方式','二要素 + 活体人脸']);}
+    if(type==='realname'){rows.push(['实名信息',a.realname.name||st.user||'—'],['核验方式','三要素 + 短信验证码']);}
     if(type==='enterprise'){var _cf=(window.ModeStore&&ModeStore.certFee)?ModeStore.certFee():498;var _rf=(window.ModeStore&&ModeStore.reviewFee)?ModeStore.reviewFee():599;rows.push(['有效期至',fmtD(a.enterprise.expireAt)],['首次核验费用',_cf>0?('¥'+Number(_cf).toLocaleString()+' · 含当年年审'):'¥0（免费 · 含当年年审）'],['年度年审',_rf>0?('¥'+Number(_rf).toLocaleString()+'/年'):'¥0（免费）']);}
     if(type==='qual'){rows.push(['证书数量',((a.personalQual.list||a.qual.list||[]).length||0)+' 项'],['核验方式','平台人工核验']);}
     root.innerHTML=head('done','<svg class="ic" style="width:26px;height:26px;"><use href="#i-check"/></svg>','认证成功',

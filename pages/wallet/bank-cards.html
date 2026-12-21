@@ -93,6 +93,8 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
 <script src="../../js/data.js?v=20261212c"></script>
 <script src="../../js/common.js?v=20261129a"></script>
 <script src="../../js/stores.js?v=20261212c"></script>
+<script src="../../js/databus.js?v=20261221"></script>
+<script src="../../js/pay-password.js?v=20261221a"></script>
 <script>
 (function () {
   window.__ROOT__ = '../../';
@@ -203,11 +205,16 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
   };
   window.removeCard = function (id) {
     UI.dialog({
-      title: '删除银行卡', text: '确定删除该银行卡吗？', ok: '删除', cancel: '取消', danger: true,
+      title: '删除银行卡', text: '确定删除该银行卡吗？删除后该卡不可用于提现，需重新绑定。', ok: '删除', cancel: '取消', danger: true,
       onOk: function () {
-        var a = load().filter(function (c) { return c.id !== id; });
-        if (a.length && !a.some(function (c) { return c.isDefault; })) a[0].isDefault = true;
-        save(a); render(); UI.toast('已删除', 'ok');
+        /* 删除提现卡属资金出口变更，前置支付密码核验 */
+        var doDel = function () {
+          var a = load().filter(function (c) { return c.id !== id; });
+          if (a.length && !a.some(function (c) { return c.isDefault; })) a[0].isDefault = true;
+          save(a); render(); UI.toast('已删除', 'ok');
+        };
+        if (!window.PayPwdGate) { doDel(); return; }
+        PayPwdGate.check({ method: 'balance', detail: '删除提现银行卡', onPass: doDel });
       }
     });
   };

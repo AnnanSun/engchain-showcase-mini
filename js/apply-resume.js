@@ -228,7 +228,7 @@
         title: g.isGuest ? '登录后查看完整信息' : '完成实名认证后解锁',
         text: g.isGuest ? '注册登录后可浏览公开投递；完成实名认证后即可解锁完整联系方式与档案。' : '<b>实名认证免费</b>，完成后即可解锁完整信息；也可使用积分解锁。',
         ok: g.isGuest ? '去登录 / 注册' : '去实名认证', cancel: '再看看',
-        onOk: function () { location.href = g.isGuest ? '../auth/login.html' : 'auth.html'; }
+        onOk: function () { location.href = g.isGuest ? '../auth/login.html' : 'auth-personal.html'; }
       });
       return;
     }
@@ -303,6 +303,15 @@
     var payBtn = document.getElementById('ar-pay-go');
     var paying = false;
     function doPay() {
+      if (paying) return;
+      /* 仅余额支付需支付密码；积分不弹、渠道支付不弹 */
+      if (current === 'balance' && window.PayPwdGate) {
+        PayPwdGate.check({ method: 'balance', detail: '解锁简历 ¥' + rmb.toFixed(2), onPass: _runPay });
+        return;
+      }
+      _runPay();
+    }
+    function _runPay() {
       if (paying) return;
       paying = true;
       var res = UnlockCore.pay(rec, current, { costCredit: costCredit });

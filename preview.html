@@ -206,6 +206,7 @@ var PAGES = [
     {n:'供需 · 供需列表',p:'pages/supply/list.html',lv:'S',m:'供需·匹配',h:'直接迁移',d:'供需发现首页，支持筛选、排序、卡片浏览。核心获客入口。'},
     {n:'详情 · 材料采购',p:'pages/supply/detail.html?id=1001',lv:'S',m:'供需·匹配',h:'直接迁移',d:'供需详情页，含积分解锁联系方式的付费区。垂直切片核心页。'},
     {n:'详情 · 材料供应',p:'pages/supply/detail.html?id=1009',lv:'S',m:'供需·匹配',h:'直接迁移',d:'供应侧详情页，验证双向供需逻辑。'},
+    {n:'分享预览 · 云岭建材招商',p:'pages/supply/detail.html?id=f1&share=1',lv:'S',m:'供需·匹配',h:'模拟实现',d:'从微信分享进入的落地页：仅可预览上半屏，下半屏玻璃蒙层盖住并引导下载 App。'},
     {n:'建企招商',p:'pages/franchise/index.html',lv:'S',m:'供需·匹配',h:'直接迁移',d:'招商加盟频道，三档解锁 49/39/29 积分。'},
     {n:'建企股转',p:'pages/trade/index.html',lv:'S',m:'供需·匹配',h:'直接迁移',d:'建企转让与收购，198 积分解锁。'},
     {n:'建工人才',p:'pages/personnel/index.html',lv:'S',m:'供需·匹配',h:'直接迁移',d:'人才招聘频道，29 积分解锁。'}
@@ -335,7 +336,8 @@ function loadPage(it){
   document.getElementById('info-handle').textContent=it.h;
   document.getElementById('info-desc').textContent=it.d;
   hideFrame();
-  frame.src=it.p;
+  /* 带时间戳加载：避免浏览器缓存旧页面，改了页面本体后预览仍显示旧版本 */
+  frame.src = it.p + (it.p.indexOf('?') > -1 ? '&' : '?') + 'v=' + Date.now();
 }
 
 /* ============ 顶部按钮 ============ */

@@ -949,10 +949,11 @@ window.MOCK = (function () {
     refund: { days: 7, note: '入驻与未使用道具 7 天退款保障；积分、会员与运营包开通即不退' },
     /* 合规信任背书 */
     compliance: {
-      icp: '蜀ICP备2026000000号-1',
-      iol: '川B2-20260000',          /* 增值电信业务经营许可证 */
-      securityClass: '等保三级',
-      license: '91510100MA1FL8X23K',
+      icp: '黔ICP备2025055247号-1',
+      miniIcp: '黔ICP备2025055247号-2X',  /* 小程序独立备案号：后缀由通管局下发，此处为占位 */
+      iol: '办理中',                  /* 增值电信业务经营许可证：尚未取得，不得展示为已公示 */
+      securityClass: '办理中',
+      license: '91522701MAAKCG3955',
       escrow: '平台不参与交易资金，不提供资金托管/放款服务',
       stats: [
         { k: '入驻企业', v: '12580+' },
@@ -1209,7 +1210,7 @@ window.MOCK = (function () {
           headline: '先完成实名，再开启你的经营包',
           sub: '实名认证后可发布信息，并按个人身份匹配运营权益。',
           needs: [
-            { icon: 'shield', title: '完成实名认证', desc: '解锁发布、沟通与交易基础能力', href: '../profile/auth.html' },
+            { icon: 'shield', title: '完成实名认证', desc: '解锁发布、沟通与交易基础能力', href: '../profile/auth-personal.html' },
             { icon: 'edit', title: '发布第一条信息', desc: '让有需要的人先找到你', href: '../publish/index.html' }
           ],
           pushCats: ['平台公告', '资质政策', '活动通知'],
@@ -5852,7 +5853,7 @@ window.MOCK = (function () {
 
   /* ---- v3.1：表单预填模拟数据（实名认证/企业认证/个人入驻/企业入驻/合伙人） ---- */
   const mockFormData = {
-    realname: { name: '陈建国', idNo: '510107199003151232', mobile: '13800001234', gender: '男', birth: '1990-03-15', address: '四川省成都市武侯区天府大道北段1700号蜀建大厦15楼' },
+    realname: { name: '陈建国', idNo: '510107199003151236', mobile: '13800001234', gender: '男', birth: '1990-03-15', address: '四川省成都市武侯区天府大道北段1700号蜀建大厦15楼' },
     enterprise: { co: '四川省蜀建第九建筑工程有限公司', code: '91510107MA6C9LKD1X', legal: '陈建国', shortName: '蜀建九建', nameBasis: 'tradeName', founded: '2008', capital: '5000万', staffSize: '101-500人', desc: '集房屋建筑、市政公用、装饰装修、机电安装于一体的综合性建筑施工企业，拥有建筑工程施工总承包贰级、市政公用工程施工总承包叁级资质。' },
     personalEntry: {
       qualifications: [{ name: '一级注册建造师（建筑工程）', no: '川151201801237', year: '2018' }, { name: '注册安全工程师', no: '202002100145', year: '2020' }],

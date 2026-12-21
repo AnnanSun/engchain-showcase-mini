@@ -1723,29 +1723,34 @@ body.page-ready .phone {
   position: relative; z-index: 1;
   width: 50px; height: 50px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  background: radial-gradient(circle at 34% 26%,
-    #3B322A 0%, #31291F 12%, #2B241D 28%,
-    var(--action) 48%, #1E1812 68%, var(--action-deep) 88%, #100D0A 100%);
+  /* 两层：底部一线暖光（收敛版）+ 主体线性明暗（压到近黑）。
+     暖光浓度 .16 / 范围 50%：只在球底透出深咖温度，不形成黄色光圈；
+     外阴影用中性灰 rgba(56,54,50)，不再用暖黑——暖黑投在米色上会压出土黄土黄雾边。 */
+  background:
+    radial-gradient(circle at 66% 86%,
+      rgba(200, 165, 108, .16) 0%,
+      rgba(200, 165, 108, 0) 50%),
+    linear-gradient(160deg, #2A2118 0%, #1A140E 46%, #0E0B08 78%, #060505 100%);
   box-shadow:
-    inset 0 -4px 10px rgba(23, 19, 15, .5),
-    inset 0 2px 6px rgba(255, 255, 255, .18),
-    0 6px 22px rgba(38, 32, 26, .45),
-    0 3px 10px rgba(38, 32, 26, .30);
+    inset 0 -3px 8px rgba(0, 0, 0, .38),
+    inset 0 1px 1px rgba(255, 244, 224, .14),
+    0 4px 14px rgba(56, 54, 50, .26),
+    0 1px 5px rgba(56, 54, 50, .16);
   transition: transform .2s ease, box-shadow .3s ease;
 }
 .glass-orb::before {
   content: ''; position: absolute;
-  top: 14%; left: 24%; width: 32%; height: 20%;
+  top: 15%; left: 25%; width: 27%; height: 16%;
   border-radius: 50%;
   background: radial-gradient(ellipse at center,
-    rgba(255,255,255,.95) 0%, rgba(255,255,255,.55) 45%, transparent 75%);
-  filter: blur(.8px); pointer-events: none;
+    rgba(255,255,255,.88) 0%, rgba(255,255,255,.42) 45%, transparent 78%);
+  filter: blur(1.4px); pointer-events: none;
 }
 .glass-orb::after {
   content: ''; position: absolute;
-  bottom: 10%; left: 50%; transform: translateX(-50%);
-  width: 44%; height: 10%; border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(255,255,255,.22) 0%, transparent 70%);
+  bottom: 11%; left: 50%; transform: translateX(-50%);
+  width: 34%; height: 9%; border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255,255,255,.14) 0%, transparent 72%);
   pointer-events: none;
 }
 .glass-orb-plus {
@@ -1757,12 +1762,12 @@ body.page-ready .phone {
 }
 @keyframes glass-orb-breathe {
   0%, 100% {
-    box-shadow: inset 0 -4px 10px rgba(23,19,15,.5), inset 0 2px 6px rgba(255,255,255,.18),
-      0 6px 22px rgba(38,32,26,.45), 0 3px 10px rgba(38,32,26,.30);
+    box-shadow: inset 0 -3px 8px rgba(0,0,0,.38), inset 0 1px 1px rgba(255,244,224,.14),
+      0 4px 14px rgba(56,54,50,.26), 0 1px 5px rgba(56,54,50,.16);
   }
   50% {
-    box-shadow: inset 0 -4px 10px rgba(23,19,15,.5), inset 0 2px 6px rgba(255,255,255,.22),
-      0 9px 30px rgba(38,32,26,.60), 0 4px 14px rgba(38,32,26,.38);
+    box-shadow: inset 0 -3px 8px rgba(0,0,0,.38), inset 0 1px 1px rgba(255,244,224,.18),
+      0 7px 22px rgba(56,54,50,.34), 0 2px 9px rgba(56,54,50,.22);
   }
 }
 [data-theme="dark"] .glass-orb {

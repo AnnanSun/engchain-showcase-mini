@@ -361,7 +361,7 @@
 <script src="../../js/data.js?v=20261212c"></script>
 <script src="../../js/common.js?v=20261129a"></script>
 <script src="../../js/stores.js?v=20261212c"></script>
-<script src="../../js/databus.js?v=20261127"></script>
+<script src="../../js/databus.js?v=20261221"></script>
 <script>
 /* 认证中心
    —— 五状态推导 / 跳转 / 实时刷新逻辑保持与真实数据流一致 —— */
@@ -389,7 +389,7 @@
     { key:'realname', name:'实名认证', line:'F',
       desc:'完成实名认证，解锁全部认证身份的基础',
       img:IMG+'identity-realname.jpg', fee:'免费', time:'约 1 分钟',
-      applyHref:'auth-prep.html?type=realname', detailHref:'auth-personal.html',
+      applyHref:'auth-personal.html', detailHref:'auth-personal.html',
       benefits:['平台内展示实名可信标识','解锁全部进阶认证身份','恢复评论、收藏、私信等基础功能'] },
     { key:'personal-entry', name:'个人专业入驻', line:'P',
       desc:'专业资质与简历入库，获得个人专业从业者认证',
@@ -434,7 +434,7 @@
     locked:'需先完成「实名认证」后解锁。'
   };
 
-  function prep(type){ return 'auth-prep.html?type='+type; }
+  function prep(type){ return type==='realname' ? 'auth-personal.html' : 'auth-prep.html?type='+type; }
   /* go：跳转前强制复位半屏弹窗，避免跳转/返回（含 bfcache）时 sheet/scrim 状态残留 */
   window.go = function(u){
     if (typeof closeSheet === 'function') closeSheet();

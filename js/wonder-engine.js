@@ -333,7 +333,7 @@
       case 'unverified-scout':
         return {
           ctaText: '去实名认证，解锁发布与洽谈',
-          ctaHref: r + 'pages/profile/auth-prep.html',
+          ctaHref: r + 'pages/profile/auth-personal.html',
           altText: '继续看' + (ctx.topLabel || '新') + '商机', altHref: r + 'pages/supply/list.html',
           postTitle: '实名后可发布供需、联系洽谈，平台权益全部解锁'
         };

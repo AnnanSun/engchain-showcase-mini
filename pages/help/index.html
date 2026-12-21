@@ -106,7 +106,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
 .help-service-title{font-size:14px;font-weight:700;color:var(--text-1);margin-bottom:2px;}
 .help-service-phone{font-size:18px;font-weight:800;color:var(--primary-dim);font-family:var(--font-num);margin:4px 0 2px;letter-spacing:.01em;}
 .help-service-time{font-size:11px;color:var(--text-3);margin-bottom:12px;}
-.help-service-btns{display:flex;gap:8px;}
+.help-service-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
 .help-service-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;height:40px;border-radius:var(--r-m);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:transform .15s,opacity .15s;}
 .help-service-btn:active{transform:scale(.98);opacity:.85;}
 .help-service-btn.primary{background:linear-gradient(180deg,var(--primary),var(--primary-dim));color:var(--text-inv);box-shadow:0 4px 14px rgba(176, 138, 60, .25),inset 0 1px 0 rgba(255,255,255,.18);}
@@ -196,6 +196,12 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
           <button class="help-service-btn ghost" id="feedbackBtn">
             <svg class="ic" viewBox="0 0 24 24"><use href="#i-feedback"/></svg>意见反馈
           </button>
+          <button class="help-service-btn ghost" onclick="location.href='../message/complaint.html'">
+            <svg class="ic" viewBox="0 0 24 24"><use href="#i-flag"/></svg>投诉与举报
+          </button>
+          <button class="help-service-btn ghost" onclick="location.href='../refund/index.html'">
+            <svg class="ic" viewBox="0 0 24 24"><use href="#i-wallet"/></svg>退款规则
+          </button>
         </div>
         <div style="margin-top:10px;font-size:11.5px;line-height:1.6;color:var(--primary-dim);text-align:center;cursor:pointer;" onclick="openKefuBiz()">商务合作 · 招商 / 运营包 / 区域代理　<b>找商务顾问 →</b></div>
       </div>
@@ -223,7 +229,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
     {
       id:'account', name:'账号与认证', icon:'user',
       items:[
-        {q:'如何完成个人实名认证？', steps:['进入「我的」页面，点击「认证中心」','选择「个人实名」认证类型','上传身份证正反面照片','完成人脸识别验证','确认信息无误后提交审核'], links:[{text:'前往认证中心',href:'../profile/auth.html'}]},
+        {q:'如何完成个人实名认证？', steps:['进入「我的」页面，点击「认证中心」','选择「个人实名」认证类型','填写真实姓名、身份证号与手机号','获取并填写短信验证码，确认手机号归属','确认信息无误后提交，系统即时核验'], links:[{text:'前往认证中心',href:'../profile/auth.html'}]},
         {q:'个人专业入驻有哪几种类型？', desc:'个人入驻分为两种类型：', steps:['jobseeker 求职型：完成完整简历，享受职位投递权益，企业可查看联系方式','standard 标准型：仅完成资质认证，可浏览信息但投递简历时会被引导升级'], links:[{text:'了解入驻类型',href:'../profile/auth.html'}]},
         {q:'如何完成企业认证？', steps:['进入「认证中心」，选择「企业认证」','填写企业工商信息（名称、统一社会信用代码等）','上传营业执照照片','完成法人身份验证','提交审核，通常1-3个工作日完成'], links:[{text:'前往企业认证',href:'../profile/auth-enterprise.html'}]},
         {q:'企业专业入驻流程是什么？', steps:['填写企业入驻表单，选择入驻类型','提交企业资质和经营信息','缴纳入驻费用','平台审核企业资质','审核通过后入驻成功，解锁完整功能'], links:[{text:'前往入驻表单',href:'../profile/entry-form.html'}]},
@@ -290,7 +296,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
         {q:'哪些行为属于违规？', desc:'以下行为在工程链平台属于违规行为：', steps:['发布虚假信息：虚构供需内容、伪造资质','欺诈行为：骗取他人财物、虚假承诺','恶意骚扰：频繁拨打骚扰电话、发送垃圾信息','刷单行为：虚假交易、刷好评、刷匹配度','发布违禁品：法律法规禁止交易的物品和服务'], tip:'发现违规行为请及时举报，共同维护平台环境'},
         {q:'违规后会有什么处罚？', desc:'平台根据违规情节轻重采取不同处罚措施：', steps:['警告：首次轻微违规，口头警告并要求整改','信息下架：违规信息强制下架，不得重新发布','账号冻结：暂停账号部分或全部功能','账号封禁：严重违规永久封禁账号','违规费用不退：因违规导致的已支付费用不予退还'], tip:'对处罚有异议可在7天内申诉'},
         {q:'如何保障交易安全？', desc:'工程链通过多重机制保障信息与账号安全：', steps:['信息核验：供需信息经 AI+人工审核后展示','实名认证：所有用户需完成实名认证','企业认证：企业用户需通过工商信息核验','留痕与调解：沟通记录留痕，纠纷可申请平台调解','评价体系：交易后双方互评，建立信用档案'], tip:'建议始终通过平台交易，不要私下转账'},
-        {q:'账号被盗怎么办？', desc:'如发现账号被盗或存在异常操作，请立即采取以下措施：', steps:['立即修改登录密码（使用强密码）','在「设置」-「账号安全」中查看登录设备','下线所有非本人设备','联系在线客服申请临时冻结账号','核查近期操作记录，确认是否有异常交易'], tip:'请定期更换密码，不要在多个平台使用相同密码'},
+        {q:'账号被盗怎么办？', desc:'如发现账号被盗或存在异常操作，请立即采取以下措施：', steps:['立即在「设置」-「账号与安全」中修改登录密码','联系在线客服申请临时冻结账号','核查近期订单与解锁记录，确认是否有异常交易','如涉及资金损失，保留证据并通过「投诉与举报」提交','处理完成后检查绑定的手机号与微信号是否仍为本人'], tip:'请定期更换密码，不要在多个平台使用相同密码；平台不会以任何理由索要密码或验证码'},
         {q:'如何举报违规信息？', steps:['在供需详情页点击右上角「...」更多按钮','选择「举报」选项','选择举报类型（虚假信息、欺诈、骚扰等）','填写举报说明并上传相关证据','提交后平台将在1-3个工作日内处理并反馈结果']}
       ]
     },
@@ -311,7 +317,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
     {catId:'order', index:0, q:'如何查看联系信息？', a:'详情页联系信息默认隐藏，付费解锁后即可查看并自动复制到剪贴板。'},
     {catId:'publish', index:6, q:'匹配怎么工作？', a:'系统按品类、区域、预算、距离等维度综合计算匹配百分比并在结果中标注。'},
     {catId:'account', index:3, q:'如何入驻？', a:'填写入驻表单→选择入驻类型→缴纳费用→审核→入驻成功，解锁完整功能。'},
-    {catId:'account', index:0, q:'实名认证流程？', a:'我的→认证中心→个人实名→上传身份证→人脸识别→提交审核。'},
+    {catId:'account', index:0, q:'实名认证流程？', a:'我的→认证中心→个人实名→填写姓名、身份证号、手机号→短信验证码确认→提交即时核验，无需上传证件或人脸识别。'},
     {catId:'distribution', index:2, q:'分销佣金如何提现？', a:'分销中心→佣金提现→满最低提现额→T+1到账，支持银行卡和支付宝。'},
     {catId:'order', index:4, q:'如何申请退款？', a:'订单详情→申请退款→选择原因→上传证据→平台审核→通过后原路退回。'},
     {catId:'account', index:6, q:'如何修改企业信息？', a:'企业认证信息变更需重新提交审核，在认证中心点击信息变更即可。'}

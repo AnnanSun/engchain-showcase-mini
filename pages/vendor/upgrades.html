@@ -603,7 +603,8 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
 <script src="../../js/stores.js?v=20261212c"></script>
 <script src="../../js/pay-panel.js?v=20261126e"></script>
 <script src="../../js/pay-promo.js?v=20261126d"></script>
-<script src="../../js/databus.js?v=20261127"></script>
+<script src="../../js/databus.js?v=20261221"></script>
+<script src="../../js/pay-password.js?v=20261221a"></script>
 <script>
 (function () {
   window.__ROOT__ = '../../';
@@ -1483,6 +1484,12 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
       s.close = function () { if (stopPromo) stopPromo.stop(); _origClose(); };
     }
   }
+  /* 余额支付统一前置支付密码核验；微信/支付宝走渠道自有鉴权，不弹平台密码 */
+  function payGuard(method, detail, fn) {
+    if (method !== 'balance' || !window.PayPwdGate) return fn();
+    PayPwdGate.check({ method: 'balance', detail: detail, onPass: fn });
+  }
+
   function payCheckout() {
     if (!state.co) return;
     var n = coNumbers();
@@ -1653,9 +1660,11 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
       var topBtn = topSheet.body().querySelector('#top-pay-go');
       if (topBtn) topBtn.addEventListener('click', function () {
         var method = panel.current();
-        var r = UpgradeStore.purchase('topListing', targetId, method);
-        if (r && r.error) { toast(r.error, 'err'); return; }
-        topSheet.close(); done(r);
+        payGuard(method, '购买服务置顶', function () {
+          var r = UpgradeStore.purchase('topListing', targetId, method);
+          if (r && r.error) { toast(r.error, 'err'); return; }
+          topSheet.close(); done(r);
+        });
       });
       panel.bind(topSheet.body());
       topSheet.show();
@@ -1965,18 +1974,20 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
       case 'refund': doRefund(val); break;
       case 'toggle-auto': upgradeAuto(); break;
       case 'co-billing': state.coBilling = val; paintCheckout(); break;
-      case 'co-pay': payCheckout(); break;
+      case 'co-pay': payGuard(state.coPanel ? state.coPanel.current() : 'balance', '运营包支付', payCheckout); break;
       case 'do-renew': {
         var rmethod = state.renewPanel ? state.renewPanel.current() : 'balance';
-        var r = OpsStore.renew(rmethod);
-        if (r && r.error) return toast(r.error, 'err');
-        toast('已续费，有效期顺延 ' + ((OpsStore.current() || {}).days || 30) + ' 天', 'ok');
-        closeSheet();
-        renderAll();
+        payGuard(rmethod, '续费运营包', function () {
+          var r = OpsStore.renew(rmethod);
+          if (r && r.error) return toast(r.error, 'err');
+          toast('已续费，有效期顺延 ' + ((OpsStore.current() || {}).days || 30) + ' 天', 'ok');
+          closeSheet();
+          renderAll();
+        });
         break;
       }
       case 'addon': openAddonSheet(val); break;
-      case 'do-addon': doAddon(val); break;
+      case 'do-addon': payGuard(state.addonPanel ? state.addonPanel.current() : 'balance', '加购权益包', function () { doAddon(val); }); break;
       case 'top-pick': openTopPickSheet(); break;
       case 'top-use': useTop(val, el.getAttribute('data-title') || ''); break;
       case 'tool': openTool(val); break;

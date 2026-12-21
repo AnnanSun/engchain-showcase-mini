@@ -60,7 +60,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
 <script src="../../js/data.js?v=20261212c"></script>
 <script src="../../js/common.js?v=20261129a"></script>
 <script src="../../js/stores.js?v=20261212c"></script>
-<script src="../../js/databus.js?v=20261127"></script>
+<script src="../../js/databus.js?v=20261221"></script>
 <script src="../../js/orgs.js?v=20261128c"></script>
 <script src="../../js/agent-store.js"></script>
 <script src="../../js/agent-demo.js?v=20261125"></script>
@@ -541,10 +541,10 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
         out.push(buildNoticeItem({
           kind: 'biz', cat: '认证', id: 'realname-guide-' + me, dedupKey: 'realname-guide:' + me,
           title: '完成实名认证，解锁联系洽谈与发布能力',
-          body: '实名后可发布供需、查看联系方式并获得实名标识；二要素 + 活体核验即时通过。',
+          body: '实名后可发布供需、查看联系方式并获得实名标识；姓名、身份证、手机号三要素核验即时通过。',
           time: '', ts: 0, unread: !isBizRead('realname-guide-' + me), priority: 'P1', eventStatus: 'open',
           actionType: 'action', audience: 'self', gating: { uid: me }, source: 'biz:auth',
-          actions: [{ label: '去实名认证', href: '../profile/auth.html' }]
+          actions: [{ label: '去实名认证', href: '../profile/auth-personal.html' }]
         }));
       }
       var ent = au.enterprise || {};

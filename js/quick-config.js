@@ -50,7 +50,7 @@
     'my-jobs':       { id:'my-jobs',       n:'26', label:'我的招聘', href:'my-jobs.html' },
     /* 认证入驻 */
     'auth-center':   { id:'auth-center',   n:'27', label:'认证中心', href:'auth.html' },
-    'auth-realname': { id:'auth-realname', n:'28', label:'个人认证', href:'auth-prep.html?type=realname' },
+    'auth-realname': { id:'auth-realname', n:'28', label:'个人认证', href:'auth-personal.html' },
     'auth-pro':      { id:'auth-pro',      n:'29', label:'个人入驻', href:'auth-prep.html?type=qualification' },
     'auth-partner':  { id:'auth-partner',  n:'30', label:'个人合伙人', href:'auth-prep.html?type=partner' },
     'auth-ent':      { id:'auth-ent',      n:'31', label:'企业认证', href:'auth-prep.html?type=enterprise' },
@@ -69,7 +69,6 @@
     'platform-dash': { id:'platform-dash', n:'42', label:'平台运营台', href:'../platform/dashboard.html' },
     /* 系统设置 */
     'guide':         { id:'guide',         n:'43', label:'新手指引', href:'../guide/index.html' },
-    'general':       { id:'general',      n:'44', label:'通用设置', href:'general-setting.html' },
     'security':      { id:'security',      n:'45', label:'账号安全', href:'security.html' },
     'notify':        { id:'notify',        n:'46', label:'通知设置', href:'notify.html' },
     'help':          { id:'help',          n:'47', label:'帮助中心', href:'../help/index.html' },

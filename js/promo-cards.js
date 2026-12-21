@@ -71,7 +71,7 @@
       subtitle: '解锁发布供需与联系洽谈权益',
       shortText: '实名认证 · 解锁发布与联系洽谈',
       cta: '去认证',
-      ctaHref: 'pages/profile/auth-prep.html',
+      ctaHref: 'pages/profile/auth-personal.html',
       targetIdentity: ['unverified'],
       weight: 90,
       regions: ['home', 'list', 'detail', 'me'],

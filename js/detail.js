@@ -2305,7 +2305,7 @@ window.DETAIL = (function () {
         title: '完成实名认证后解锁',
         text: '<b>实名认证免费</b>，完成后即可解锁完整信息；也可使用积分解锁。',
         ok: '去实名认证', cancel: '再看看',
-        onOk: function () { location.href = '../../pages/profile/auth.html'; }
+        onOk: function () { location.href = '../../pages/profile/auth-personal.html'; }
       });
     }
     return false;
@@ -3160,19 +3160,28 @@ window.DETAIL = (function () {
       function doPay() {
         if (payBtn.disabled) return;
         var _origBtnText = payBtn.textContent;
-        payBtn.disabled = true;
-        payBtn.textContent = '支付中...';
-        var method = currentPay;
-        setTimeout(function () {
-          payBtn.disabled = false;
-          payBtn.textContent = _origBtnText;
-          sheet.close();
-          if (method === 'credit' || method === 'free') {
-            payGo(rec, up, costM3, promoCharged ? catKeyM3 : null);
-          } else {
-            simulatePayUnlock(rec, up, method, costM3, promoCharged ? { catKey: catKeyM3 } : null);
-          }
-        }, 600);
+        var _methodChecked = currentPay;
+        function _runPay() {
+          payBtn.disabled = true;
+          payBtn.textContent = '支付中...';
+          var method = _methodChecked;
+          setTimeout(function () {
+            payBtn.disabled = false;
+            payBtn.textContent = _origBtnText;
+            sheet.close();
+            if (method === 'credit' || method === 'free') {
+              payGo(rec, up, costM3, promoCharged ? catKeyM3 : null);
+            } else {
+              simulatePayUnlock(rec, up, method, costM3, promoCharged ? { catKey: catKeyM3 } : null);
+            }
+          }, 600);
+        }
+        /* 仅余额支付需支付密码；积分/微信/支付宝/免费不弹 */
+        if (_methodChecked === 'balance' && window.PayPwdGate) {
+          PayPwdGate.check({ method: 'balance', detail: '解锁信息 ¥' + costM3, onPass: _runPay });
+          return;
+        }
+        _runPay();
       }
       payBtn.addEventListener('click', function () {
         if (!agreed) {

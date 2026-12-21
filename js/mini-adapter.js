@@ -150,6 +150,14 @@
     '.wx-ph-btn{width:100%;height:48px;border:0;border-radius:10px;background:#07C160;color:#fff;font-size:16px;font-weight:600;cursor:pointer;}',
     '.wx-ph-btn:active{opacity:.88;}',
     '.wx-ph-agree{margin-top:14px;text-align:center;font-size:11px;color:#A0A0A0;line-height:1.6;}',
+    /* 「使用其它号码」→ 手机号 + 验证码手输表单 */
+    '.wx-ph-form{background:#fff;border-radius:12px;margin-bottom:22px;overflow:hidden;}',
+    '.wx-ph-field{display:flex;align-items:center;height:52px;padding:0 14px;}',
+    '.wx-ph-field+.wx-ph-field{border-top:1px solid #F0EFEC;}',
+    '.wx-ph-field input{flex:1;min-width:0;border:0;outline:none;background:transparent;font-size:16px;color:#181818;height:100%;font-family:inherit;}',
+    '.wx-ph-field input::placeholder{color:#B4B0A8;}',
+    '.wx-ph-send{flex:none;border:0;background:transparent;color:#07C160;font-size:13px;font-weight:600;padding:0 0 0 10px;cursor:pointer;font-family:inherit;}',
+    '.wx-ph-send:disabled{color:#B4B0A8;}',
     /* 钱包只读概览：替代原「钱包首页」跳转，不提供充提操作 */
     '.wb-overlay{position:fixed;inset:0;z-index:100003;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:24px;}',
     '.wb-overlay-card{width:100%;max-width:300px;background:#fff;border-radius:16px;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.16);}',
@@ -199,16 +207,16 @@
     /* v2.9.21 关键修复：.glass-orb 必须是 position:relative（对齐 app.css），
        让 ::before/::after 的百分比尺寸相对球自身(52px)计算。此前误设 static，
        导致高光 ::before 的百分比相对外壳(366px)算被放大约 7 倍甩到胶囊右端＝白条。
-       v2.9.23 用户指定发布球主色 #7C5E22（深金棕），渐变围绕它做明暗：高光 #A8843C、主体 #7C5E22、收口 #5C4517；
-       加号白，保留球面明暗层次，形态/高光定位/相对定位均不动。 */
-    '[data-mini] .glass-orb{position:relative!important;width:100%!important;height:100%!important;border:0!important;border-radius:50%!important;background:radial-gradient(circle at 32% 24%,#A8843C 0%,#957430 18%,#7C5E22 55%,#6B511C 80%,#5C4517 100%)!important;box-shadow:inset 0 1px 2px rgba(255,255,255,.6),inset 0 -4px 8px rgba(50,36,12,.34),inset 0 0 0 1px rgba(255,255,255,.28),0 6px 18px rgba(124,94,34,.4),0 2px 8px rgba(124,94,34,.26)!important;display:flex!important;align-items:center!important;justify-content:center!important;}',
-    /* app.css 的 breathe 动画会在 hover/active 时把深棕阴影写回来，mini 端关掉它保持金色一致 */
+       v2.9.24 起回到深色玻璃球（与 app.css 的 D 调后同值）：暖光只留球底一线(.16/50%)，
+       外阴影改中性灰 rgba(56,54,50)——暖黑投在米色底上会压出土黄雾边，这是"脏"的根源。 */
+    '[data-mini] .glass-orb{position:relative!important;width:100%!important;height:100%!important;border:0!important;border-radius:50%!important;background:radial-gradient(circle at 66% 86%,rgba(200,165,108,.16) 0%,rgba(200,165,108,0) 50%),linear-gradient(160deg,#2A2118 0%,#1A140E 46%,#0E0B08 78%,#060505 100%)!important;box-shadow:inset 0 -3px 8px rgba(0,0,0,.38),inset 0 1px 1px rgba(255,244,224,.14),0 4px 14px rgba(56,54,50,.26),0 1px 5px rgba(56,54,50,.16)!important;display:flex!important;align-items:center!important;justify-content:center!important;}',
+    /* app.css 的 breathe 动画会在 hover/active 时把阴影写回来，mini 端关掉它保持一致 */
     '[data-mini] .ai-orb-entry:hover .glass-orb,[data-mini] .ai-orb-entry.active .glass-orb{animation:none!important;}',
     /* 暗色主题沿用象牙白球体，但收口色改用主题金棕，亮/暗两套都同源 */
     '[data-mini][data-theme="dark"] .glass-orb{background:radial-gradient(circle at 32% 24%,#FFF9EC 0%,#F4E8CE 20%,#E3C88E 48%,#C9A45C 72%,#9A7530 90%,#6E5124 100%)!important;box-shadow:inset 0 -5px 12px rgba(74,58,38,.42),inset 0 2px 6px rgba(255,255,255,.55),inset 0 0 0 1px rgba(201,164,92,.4),0 7px 22px rgba(0,0,0,.5),0 3px 10px rgba(0,0,0,.34)!important;}',
-    '[data-mini] .glass-orb::before{content:""!important;position:absolute!important;top:14%!important;left:24%!important;width:32%!important;height:20%!important;border-radius:50%!important;background:radial-gradient(ellipse at center,rgba(255,255,255,.78) 0%,rgba(255,255,255,.42) 45%,transparent 75%)!important;filter:blur(.8px)!important;pointer-events:none!important;}',
-    /* 蜂蜜金底上恢复白加号，加重投影保证清晰 */
-    '[data-mini] .glass-orb-plus{position:relative!important;z-index:2!important;width:22px!important;height:22px!important;stroke:#fff!important;filter:drop-shadow(0 1px 2px rgba(90,60,10,.42))!important;}',
+    '[data-mini] .glass-orb::before{content:""!important;position:absolute!important;top:15%!important;left:25%!important;width:27%!important;height:16%!important;border-radius:50%!important;background:radial-gradient(ellipse at center,rgba(255,255,255,.88) 0%,rgba(255,255,255,.42) 45%,transparent 78%)!important;filter:blur(1.4px)!important;pointer-events:none!important;}',
+    /* 深墨底上白加号，投影改中性黑，不用暖褐 */
+    '[data-mini] .glass-orb-plus{position:relative!important;z-index:2!important;width:22px!important;height:22px!important;stroke:#fff!important;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))!important;}',
 
     /* === 7. 首页小程序化改造（参考体检类小程序的"照片头图 + 白纸盖住"结构） === */
     /* 顶部：只留 ENGCHAIN，登录入口与旧定位行隐藏（定位并入搜索框内） */
@@ -224,12 +232,16 @@
 
     /* 7.2 搜索行：定位胶囊独立放在搜索框前面（左侧），中间留间距，搜索框独立白底圆角 */
     /* 顶部留白：胶囊底边 ~72px，搜索框顶边从 73px 下移到 ~85px，留约 13px 呼吸，不再贴着胶囊 */
-    '[data-mini] body[data-tab="home"] .mini-search-row{position:relative!important;z-index:2!important;display:flex!important;align-items:center!important;gap:8px!important;padding:20px 16px 4px!important;margin:0!important;}',
-    '[data-mini] body[data-tab="home"] .mini-search-row .brand-search{display:flex!important;align-items:center!important;flex:1 1 auto!important;min-width:0!important;width:auto!important;height:38px!important;background:#fff!important;border:0!important;border-radius:19px!important;padding:0 14px 0 14px!important;box-shadow:0 6px 20px rgba(60,45,20,.10),0 1px 0 rgba(255,255,255,.9) inset!important;}',
+    '[data-mini] body[data-tab="home"] .mini-search-row{position:relative!important;z-index:2!important;display:flex!important;align-items:center!important;gap:8px!important;padding:18px 16px 4px!important;margin:0!important;}',
+    '[data-mini] body[data-tab="home"] .mini-search-row .brand-search{display:flex!important;align-items:center!important;flex:1 1 auto!important;min-width:0!important;width:auto!important;height:34px!important;background:#fff!important;border:0!important;border-radius:17px!important;padding:0 12px 0 12px!important;box-shadow:0 4px 14px rgba(60,45,20,.08),0 1px 0 rgba(255,255,255,.9) inset!important;}',
     '[data-mini] body[data-tab="home"] .mini-search-row .brand-search:focus-visible{border:0!important;outline:none!important;}',
+    /* 框内文字与图标随高度收小，保持与 34px 胶囊的比例 */
+    '[data-mini] body[data-tab="home"] .mini-search-row .brand-search .bs-seed{font-size:12.5px!important;}',
+    '[data-mini] body[data-tab="home"] .mini-search-row .brand-search .bs-seed-viewport,[data-mini] body[data-tab="home"] .mini-search-row .brand-search .bs-seed-item{height:17px!important;}',
+    '[data-mini] body[data-tab="home"] .mini-search-row .brand-search .bs-ic{width:15px!important;height:15px!important;}',
     /* 定位：搜索框外、左侧独立可点，无底色无描边，文字与定位图标直接落在米色底上 */
-    '[data-mini] .mini-city{display:flex!important;align-items:center!important;gap:3px!important;flex:none!important;height:38px!important;padding:0 4px!important;border-radius:19px!important;background:transparent!important;border:0!important;font-size:13px!important;font-weight:600!important;color:#3A3327!important;letter-spacing:.01em;white-space:nowrap;}',
-    '[data-mini] .mini-city svg{width:13px!important;height:13px!important;stroke:#8A6A2C!important;flex:none!important;}',
+    '[data-mini] .mini-city{display:flex!important;align-items:center!important;gap:3px!important;flex:none!important;height:34px!important;padding:0 4px!important;border-radius:17px!important;background:transparent!important;border:0!important;font-size:12.5px!important;font-weight:600!important;color:#3A3327!important;letter-spacing:.01em;white-space:nowrap;}',
+    '[data-mini] .mini-city svg{width:12px!important;height:12px!important;stroke:#8A6A2C!important;flex:none!important;}',
     '[data-mini] .mini-city-sep{display:none!important;}',
     '[data-mini] .mini-search-row .bs-seed{padding-left:6px!important;}',
 
@@ -244,7 +256,10 @@
     '[data-mini] .mini-home-hero{display:none!important;height:0!important;flex:none!important;pointer-events:none!important;}',
     '[data-mini] .mini-home-sheet{position:relative;z-index:1;background:transparent!important;border-radius:0!important;box-shadow:none!important;padding-bottom:0!important;}',
     /* 金刚区：搜索框下与上方胶囊→搜索框同留 13px（搜索行下 4px + 此处 9px），不再出现 32px 大空隙 */
-    '[data-mini] body[data-tab="home"] .home-kk{padding-top:9px!important;}',
+    '[data-mini] body[data-tab="home"] .home-kk{padding-top:9px!important;gap:18px!important;}',
+    /* 金刚区图标收小一档：52 → 46px（与四列栅格的比例更轻），行内线条图标 29 → 26px */
+    '[data-mini] body[data-tab="home"] .home-kk .kk-ic{width:46px!important;height:46px!important;border-radius:13px!important;}',
+    '[data-mini] body[data-tab="home"] .home-kk .kk-row-b .kk-ic > .kk-ico{width:26px!important;height:26px!important;}',
     '[data-mini] .kk-row-b .kk-ic{background:rgba(255,255,255,.62)!important;border-color:rgba(176,138,60,.10)!important;}',
     /* 资源/供需 tab：吸顶时与上方留 8px，文字不贴边；底色跟白纸一致，不留米灰色带。
        底部留 12px：二级胶囊下方与列表卡片之间留出呼吸带，下滑吸顶时卡片不紧贴胶囊。 */
@@ -385,7 +400,7 @@
     '.mini-af-lock{position:absolute;bottom:-2px;right:-2px;width:16px;height:16px;border-radius:50%;background:#EDEAE3;border:1.5px solid rgba(120,110,95,.22);display:flex;align-items:center;justify-content:center;color:#9A9185;}',
     '.mini-af-lock svg{width:9px;height:9px;}',
     /* 「App 专享功能」总入口：从宫格撤掉后改放「全部」页置顶，作为唯一引导落点 */
-    '.mini-af-banner{display:flex;align-items:center;gap:12px;margin:14px 2px 2px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#F7F0E2,#FBF7EC);border:1px solid rgba(176,138,60,.24);cursor:pointer;-webkit-tap-highlight-color:transparent;}',
+    '.mini-af-banner{display:flex;align-items:center;gap:12px;margin:24px 2px 4px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#F7F0E2,#FBF7EC);border:1px solid rgba(176,138,60,.24);cursor:pointer;-webkit-tap-highlight-color:transparent;}',
     '.mini-af-banner .mab-ic{width:38px;height:38px;flex:none;border-radius:11px;background:linear-gradient(145deg,#B08A3C,#8A6A2C);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:700;}',
     '.mini-af-banner .mab-tx{flex:1;min-width:0;}',
     '.mini-af-banner .mab-t{font-size:14px;font-weight:600;color:#2A2723;}',
@@ -426,14 +441,8 @@
     /* 眼睛挂在标题「总资产」文字后面，随标题排布，不再独立于数字行 */
     '[data-mini] .wb-card-title > .mini-eye{margin-left:1px;top:1px;flex:none;}',
 
-    /* 「查看全部」页：最近浏览模块收进来后的直达入口（页顶，与 App 专享横幅并列） */
-    '[data-mini] .mini-af-recent{display:flex;align-items:center;gap:12px;margin:10px 2px 2px;padding:12px 16px;border-radius:14px;background:#fff;border:1px solid #EBE7DE;cursor:pointer;-webkit-tap-highlight-color:transparent;}',
-    '[data-mini] .mini-af-recent .mar-ic{width:34px;height:34px;flex:none;border-radius:10px;background:#F3F0E9;display:flex;align-items:center;justify-content:center;color:#8A6A2C;}',
-    '[data-mini] .mini-af-recent .mar-ic svg{width:18px;height:18px;}',
-    '[data-mini] .mini-af-recent .mar-tx{flex:1;min-width:0;}',
-    '[data-mini] .mini-af-recent .mar-t{font-size:14px;font-weight:600;color:#2A2723;}',
-    '[data-mini] .mini-af-recent .mar-s{font-size:11px;color:#8A8275;margin-top:3px;}',
-    '[data-mini] .mini-af-recent .mar-ar{flex:none;color:#B08A3C;font-size:18px;}'
+    /* 「查看全部」页：底部下载引导文案（最近浏览已并入分类宫格） */
+    '[data-mini] .mini-af-foot{margin:14px 2px calc(20px + env(safe-area-inset-bottom,0px));text-align:center;font-size:11px;color:#9C968B;letter-spacing:.02em;}'
   ].join('\n');
   document.head.appendChild(css);
 
@@ -597,8 +606,8 @@
      点击后按当前身份给出「当前等级 → 需要等级」的缺口说明与去开通引导，
      避免误弹「需在 App 中使用」造成误导。资金/分销等 h 档仍走 App 专享说明页。 */
   var AF_IDENTITY_GUIDE = {
-    '实名认证': { need: '实名个人', desc: '完成实名认证后，可浏览供需详情、发布简要需求并参与平台基础互动。', href: 'auth.html' },
-    '实名认证中心': { need: '实名个人', desc: '完成实名认证后，可浏览供需详情、发布简要需求并参与平台基础互动。', href: 'auth.html' },
+    '实名认证': { need: '实名个人', desc: '完成实名认证后，可浏览供需详情、发布简要需求并参与平台基础互动。', href: 'auth-personal.html' },
+    '实名认证中心': { need: '实名个人', desc: '完成实名认证后，可浏览供需详情、发布简要需求并参与平台基础互动。', href: 'auth-personal.html' },
     '个人专业入驻': { need: '持证个人', desc: '在实名基础上提交专业资质，开通人才应聘与更完整的发布能力。', href: 'auth-personal.html' },
     '专业资质认证': { need: '持证个人', desc: '在实名基础上提交专业资质，开通人才应聘与更完整的发布能力。', href: 'auth-personal.html' },
     '企业认证': { need: '企业认证', desc: '完成企业工商认证后，可发布详细供应、接收简历并解锁企业工作台能力。', href: 'auth-enterprise.html' },
@@ -672,9 +681,8 @@
     ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
   }
 
-  /* 微信手机号一键登录页：由授权弹窗的「使用其它号码」进入。
-     页面形态对齐微信 getPhoneNumber 授权页：应用图标 + 手机号 + 一键登录按钮。
-     点「手机号一键登录」才完成授权并登录，返回则回到原授权弹窗。 */
+  /* 微信手机号登录页：由授权弹窗的「使用其它号码」进入。
+     手输手机号 + 短信验证码完成登录（不再做一键授权），返回则回到原授权弹窗。 */
   function showPhoneAuthPage() {
     if (document.querySelector('.wx-phone-page')) return;
     var page = document.createElement('div');
@@ -682,17 +690,20 @@
     page.innerHTML =
       '<div class="wx-ph-nav">' +
         '<span class="wx-ph-back" id="wx-ph-back">‹</span>' +
-        '<span class="wx-ph-title">手机号授权</span>' +
+        '<span class="wx-ph-title">手机号登录</span>' +
       '</div>' +
       '<div class="wx-ph-body">' +
         '<div class="wx-ph-logo">工</div>' +
         '<div class="wx-ph-app">工程链</div>' +
-        '<div class="wx-ph-desc">申请获取你的手机号，用于一键登录</div>' +
-        '<div class="wx-ph-card">' +
-          '<div class="wx-ph-label">手机号</div>' +
-          '<div class="wx-ph-num">138****8888</div>' +
+        '<div class="wx-ph-desc">请输入手机号并输入短信验证码完成登录</div>' +
+        '<div class="wx-ph-form">' +
+          '<div class="wx-ph-field"><input id="wx-ph-phone" type="tel" inputmode="numeric" maxlength="11" placeholder="请输入手机号" autocomplete="off"></div>' +
+          '<div class="wx-ph-field">' +
+            '<input id="wx-ph-code" type="tel" inputmode="numeric" maxlength="6" placeholder="请输入验证码" autocomplete="off">' +
+            '<button type="button" class="wx-ph-send" id="wx-ph-send">获取验证码</button>' +
+          '</div>' +
         '</div>' +
-        '<button class="wx-ph-btn" id="wx-ph-login">手机号一键登录</button>' +
+        '<button class="wx-ph-btn" id="wx-ph-login">登录</button>' +
         '<div class="wx-ph-agree">登录即表示同意《用户服务协议》和《隐私政策》</div>' +
       '</div>';
     document.body.appendChild(page);
@@ -701,7 +712,49 @@
       close();
       setTimeout(function () { showWxAuth('phone'); }, 60);
     });
+
+    var phoneEl = page.querySelector('#wx-ph-phone');
+    var codeEl = page.querySelector('#wx-ph-code');
+    var sendEl = page.querySelector('#wx-ph-send');
+    var timer = null;
+    function validPhone(v) { return /^1[3-9]\d{9}$/.test(v); }
+
+    sendEl.addEventListener('click', function () {
+      var phone = (phoneEl.value || '').trim();
+      if (!validPhone(phone)) {
+        if (window.UI && UI.toast) UI.toast('请输入正确的手机号', 'warn');
+        return;
+      }
+      if (sendEl.disabled) return;
+      if (window.UI && UI.toast) UI.toast('验证码已发送（原型演示）', 'ok');
+      var sec = 60;
+      sendEl.disabled = true;
+      sendEl.textContent = sec + 's 后重发';
+      timer = setInterval(function () {
+        sec--;
+        if (sec <= 0) {
+          clearInterval(timer);
+          sendEl.disabled = false;
+          sendEl.textContent = '获取验证码';
+        } else {
+          sendEl.textContent = sec + 's 后重发';
+        }
+      }, 1000);
+    });
+
     page.querySelector('#wx-ph-login').addEventListener('click', function () {
+      var phone = (phoneEl.value || '').trim();
+      var code = (codeEl.value || '').trim();
+      if (!validPhone(phone)) {
+        if (window.UI && UI.toast) UI.toast('请输入正确的手机号', 'warn');
+        return;
+      }
+      if (!/^\d{4,6}$/.test(code)) {
+        if (window.UI && UI.toast) UI.toast('请输入短信验证码', 'warn');
+        return;
+      }
+      if (timer) clearInterval(timer);
+      close();
       grantMiniAuth();
     });
   }
@@ -758,7 +811,10 @@
     /* 「我的」页授权成功后重载一次，让原型按登录态重新渲染身份/KPI；
        否则页面会停留在游客显示（名字仍为「游客」、数字为 0）。 */
     var onMePage = !!(document.body && document.body.getAttribute('data-tab') === 'me');
-    var needReload = onMePage || !!(gate && gate.classList.contains('gg--screen'));
+    /* 分享预览页（游客（分享）语境）：登录成功后刷新一次，
+       让详情按登录态重新渲染；分享限制随 URL/标记继续生效 */
+    var onSharePreview = !!document.querySelector('.mini-share-mask');
+    var needReload = onMePage || onSharePreview || !!(gate && gate.classList.contains('gg--screen'));
     if (gate && gate.parentNode) gate.parentNode.removeChild(gate);
     try { sessionStorage.setItem('mini-auth-dismissed', '1'); } catch (e) {}
     try {
@@ -1593,8 +1649,8 @@
     /* 交易服务 */
     'orders':'s',        'wallet':'h',      'invoice':'h',     'refund':'s',
     'member':'h',        'upgrades':'h',    'match':'d',       'delegate':'g',
-    /* 内容管理（history 收进页顶「最近浏览」入口，矩阵里不再重复露出） */
-    'pub-records':'g',   'pub-center':'s',  'fav':'s',         'history':'d',
+    /* 内容管理（最近浏览作为宫格项保留在「内容管理」分类，icon + 文字） */
+    'pub-records':'g',   'pub-center':'s',  'fav':'s',         'history':'s',
     'industry':'d',
     /* 市场与服务 */
     'trade':'s',         'personnel':'s',   'agency-plaza':'g','franchise':'s',
@@ -1626,7 +1682,7 @@
     'personnel':'../personnel/index.html','franchise':'../franchise/index.html',
     'my-applies':'my-applies.html',      'feedback':'../help/feedback.html',
     'credits':'../wallet/credits.html',  'guide':'../guide/index.html',
-    'general':'general-setting.html',    'notify':'notify.html',
+    'notify':'notify.html',
     'help':'../help/index.html',         'about':'about.html'
   };
 
@@ -1682,6 +1738,11 @@
       var oldLock = el.querySelector('.mini-af-lock');
       if (oldLock && oldLock.parentNode) oldLock.parentNode.removeChild(oldLock);
       el.setAttribute('data-mini-af', st);
+      /* 宫格文案统一：历史记录项展示为「最近浏览」（防旧页面缓存仍写「浏览记录」） */
+      if (id === 'history') {
+        var lb = el.querySelector('.af-label');
+        if (lb) lb.textContent = '最近浏览';
+      }
       var href = AF_HREF[id];
       if (href) el.setAttribute('data-mini-href', href);
       if (st === 'h') el.classList.add('mini-af-hide');
@@ -1703,7 +1764,7 @@
     refreshAFGroups(true);
   }
 
-  /* 「App 专享功能」总入口：从「我的」宫格撤掉后，移到「查看全部」页置顶，
+  /* 「App 专享功能」总入口：不再置顶，放到页面最底部（列表之后），
      作为唯一引导落点；不放下截按钮/二维码/外链（合规）。 */
   function injectAFBanner() {
     var host = document.getElementById('af-groups');
@@ -1721,7 +1782,7 @@
       e.preventDefault(); e.stopPropagation();
       showFeaturePage('App 专享功能', true);
     }, true);
-    host.parentNode.insertBefore(b, host);
+    host.parentNode.appendChild(b);
   }
 
   /* 包装原型搜索：它会写 item.style.display，但隐藏档是 class !important，
@@ -1753,7 +1814,7 @@
         if (untagged) applyAllFunctionStates();
         else refreshAFGroups(false);
         injectAFBanner();
-        injectRecentEntry();
+        injectAFFooter();
       }, 0);
     });
     mo.observe(host, { childList: true, subtree: true });
@@ -1763,7 +1824,7 @@
     if (!document.getElementById('af-groups')) return;
     applyAllFunctionStates();
     injectAFBanner();
-    injectRecentEntry();
+    injectAFFooter();
     wrapAFFilter();
     watchAllFunctions();
   }
@@ -1883,8 +1944,8 @@
         用一条 border-top 连着余额行。小程序里钱包是脱敏只读的资金信息，
         四数是业务统计，两者性质不同，运行时把 stats 搬进独立 .wb-card，
         与钱包卡彻底拆开；renderKPI() 按 id 重写 innerHTML，移动节点不影响。
-     2) 「最近浏览」卡不再在「我的」页下方展示，功能收进「查看全部」页，
-        由 injectRecentEntry() 生成唯一直达入口。隐藏用 class 而非 inline
+     2) 「最近浏览」卡不再在「我的」页下方展示，功能并入「查看全部」页
+        「内容管理」分类的宫格项（icon + 文字）。隐藏用 class 而非 inline
         style，避免身份重绘把显示状态冲掉。
      ======================================================================== */
   function splitMeWallet() {
@@ -1912,27 +1973,20 @@
     if (card) card.classList.add('mini-me-recent-hidden');
   }
 
-  /* 「查看全部」页：最近浏览收进来后的唯一入口，点击直接进 history.html。
-     放在「App 专享功能」横幅下方；矩阵里的 history 项仍是功能索引，两者不冲突。
-     用捕获阶段 + id 幂等，renderAll() 重绘 host 不会冲掉 host 外的兄弟节点。 */
-  function injectRecentEntry() {
+  /* 「查看全部」页底部：App 专享横幅下方补一句下载引导，保留安全区间距。
+     最近浏览已并入「内容管理」分类的宫格项（icon + 文字），不再单独注入入口。 */
+  function injectAFFooter() {
     var host = document.getElementById('af-groups');
-    if (!host || !host.parentNode || document.getElementById('mini-af-recent')) return;
-    var b = document.createElement('div');
-    b.className = 'mini-af-recent';
-    b.id = 'mini-af-recent';
-    b.innerHTML =
-      '<span class="mar-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></span>' +
-      '<span class="mar-tx"><span class="mar-t">最近浏览</span>' +
-      '<span class="mar-s">查看全部浏览记录</span></span>' +
-      '<span class="mar-ar">›</span>';
-    b.addEventListener('click', function (e) {
-      e.preventDefault(); e.stopPropagation();
-      location.href = 'history.html';
-    }, true);
+    if (!host || !host.parentNode) return;
+    if (document.getElementById('mini-af-foot')) return;
+    var f = document.createElement('div');
+    f.id = 'mini-af-foot';
+    f.className = 'mini-af-foot';
+    f.textContent = '下载 App 享受更多功能权益';
     var banner = document.getElementById('mini-af-banner');
-    if (banner && banner.parentNode) banner.parentNode.insertBefore(b, banner.nextSibling);
-    else host.parentNode.insertBefore(b, host);
+    var anchor = banner || host;
+    if (anchor.parentNode && anchor.nextSibling) anchor.parentNode.insertBefore(f, anchor.nextSibling);
+    else anchor.parentNode.appendChild(f);
   }
 
   /* ========================================================================
@@ -2289,6 +2343,113 @@
     }
   }
 
+  /* ---------- 分享预览（小程序端 · 只可预览一半） ----------
+     从微信分享进入（?share=1）或演示身份「游客（分享）」时，
+     详情页只露出上半屏；下半屏盖玻璃蒙层并引导下载 App，
+     滚动锁在首屏附近，防止完整内容被滚进可视区。 */
+  function injectSharePreview() {
+    try {
+      if (!/\/pages\/supply\/detail\.html$/.test(location.pathname)) return;
+      var qs = new URLSearchParams(location.search);
+      var flag = false;
+      try { flag = localStorage.getItem('engchain-share-guest') === '1'; } catch (e) {}
+      if (!(qs.get('share') === '1' || flag)) return;
+      if (qs.get('inline') === '1') return;
+      var phone = document.querySelector('.phone');
+      var sc = document.querySelector('.scroll');
+      if (!phone || !sc || phone.querySelector('.mini-share-mask')) return;
+      if (!document.getElementById('mini-share-style')) {
+        var st = document.createElement('style');
+        st.id = 'mini-share-style';
+        st.textContent = [
+          '.mini-share-mask{position:absolute;left:0;right:0;top:50%;bottom:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:0 24px calc(26px + env(safe-area-inset-bottom));',
+          'background:linear-gradient(180deg,rgba(255,255,255,.38) 0%,rgba(250,247,240,.78) 26%,rgba(250,247,240,.94) 62%);',
+          '-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);',
+          'border-top:1px solid rgba(255,255,255,.72);box-shadow:0 -18px 40px rgba(60,45,20,.10);',
+          'transform:translateY(102%);opacity:0;pointer-events:none;transition:transform .42s cubic-bezier(.22,.85,.28,1),opacity .3s ease;}',
+          '.mini-share-mask.show{transform:none;opacity:1;pointer-events:auto;}',
+          '.mini-share-glow{position:absolute;inset:0 0 auto;height:120px;pointer-events:none;background:radial-gradient(120% 100% at 50% 0%,rgba(255,255,255,.55),transparent 70%);}',
+          '.mini-share-card{position:relative;text-align:center;max-width:300px;}',
+          '.mini-share-ic{width:54px;height:54px;margin:0 auto 14px;border-radius:16px;display:flex;align-items:center;justify-content:center;color:var(--primary);',
+          'background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(240,230,210,.75));border:1px solid rgba(255,255,255,.85);',
+          'box-shadow:0 10px 24px rgba(124,94,34,.18),inset 0 1px 0 rgba(255,255,255,.9);}',
+          '.mini-share-ic svg{width:26px;height:26px;}',
+          '.mini-share-title{font-family:var(--font-display);font-size:17px;font-weight:700;color:var(--text-1);letter-spacing:.01em;}',
+          '.mini-share-sub{margin-top:8px;font-size:12px;line-height:1.7;color:var(--text-2);}',
+          '.mini-share-btn{margin-top:18px;width:100%;height:48px;border:none;border-radius:999px;cursor:pointer;font-size:15px;font-weight:600;color:var(--text-inv);',
+          'background:linear-gradient(180deg,var(--primary),var(--primary-dim));box-shadow:0 10px 24px rgba(124,94,34,.3),inset 0 1px 0 rgba(255,255,255,.35);}',
+          '.mini-share-btn:active{transform:scale(.98);}',
+          '.mini-share-note{margin-top:10px;font-size:11px;color:var(--text-3);}',
+          '[data-theme="dark"] .mini-share-mask{background:linear-gradient(180deg,rgba(24,21,17,.42) 0%,rgba(24,21,17,.82) 26%,rgba(24,21,17,.95) 62%);border-top-color:rgba(255,255,255,.12);box-shadow:0 -18px 40px rgba(0,0,0,.35);}',
+          '[data-theme="dark"] .mini-share-glow{background:radial-gradient(120% 100% at 50% 0%,rgba(255,255,255,.10),transparent 70%);}',
+          '[data-theme="dark"] .mini-share-ic{background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border-color:rgba(255,255,255,.16);}'
+        ].join('');
+        (document.head || document.documentElement).appendChild(st);
+      }
+      var mask = document.createElement('div');
+      mask.className = 'mini-share-mask';
+      mask.innerHTML =
+        '<div class="mini-share-glow" aria-hidden="true"></div>' +
+        '<div class="mini-share-card">' +
+          '<span class="mini-share-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg></span>' +
+          '<div class="mini-share-title">打开工程链 App 查看完整内容</div>' +
+          '<div class="mini-share-sub">分享链接仅展示部分信息。安装 App 后可查看完整详情、联系方式与实时更新。</div>' +
+          '<button type="button" class="mini-share-btn" id="mini-share-btn">下载工程链 App</button>' +
+          '<div class="mini-share-note">已有账号？打开 App 后自动登录</div>' +
+        '</div>';
+      phone.appendChild(mask);
+      var btn = mask.querySelector('#mini-share-btn');
+      if (btn) btn.addEventListener('click', function () {
+        if (window.UI && UI.toast) UI.toast('原型演示：此处引导下载工程链 App', 'ok');
+      });
+      /* 触发规则：
+         ① 长内容：滑到「约 1.8 屏」与「可滚动总量的 55%」中较小者（最少 200px）再滑出；
+         ② 短内容（可滚动不足 0.6 屏）：不依赖滚动，加载后自动滑出，
+            避免帖子内容太少、一屏看完却永远不触发。 */
+      var revealed = false;
+      var lockedTop = 0;
+      function contentMaxScroll() { return Math.max(0, sc.scrollHeight - sc.clientHeight); }
+      function isShortContent() {
+        var h = phone.clientHeight || 0;
+        return contentMaxScroll() < Math.round(h * 0.6);
+      }
+      function scrollThreshold() {
+        var h = phone.clientHeight || 0;
+        var maxScroll = contentMaxScroll();
+        var t = Math.round(h * 1.8);
+        t = Math.min(t, Math.round(maxScroll * 0.55));
+        return Math.max(200, t);
+      }
+      function reveal() {
+        if (revealed) return;
+        revealed = true;
+        lockedTop = isShortContent() ? sc.scrollTop : scrollThreshold();
+        if (sc.scrollTop > lockedTop) sc.scrollTop = lockedTop;
+        var ab = document.getElementById('actionbar');
+        if (ab) ab.style.display = 'none';
+        mask.classList.add('show');
+      }
+      function onShareScroll() {
+        if (!armed) return;
+        if (revealed) {
+          if (sc.scrollTop > lockedTop) sc.scrollTop = lockedTop;
+          return;
+        }
+        if (isShortContent() || sc.scrollTop >= scrollThreshold()) reveal();
+      }
+      sc.addEventListener('scroll', onShareScroll, { passive: true });
+      window.addEventListener('resize', function () { onShareScroll(); });
+      /* 加载瞬间可能存在滚动位置恢复/弹窗联动，先忽略滚动事件；
+         600ms 后把滚动归零再开始监听，确保蒙层由用户下滑（或短内容自动）触发 */
+      var armed = false;
+      setTimeout(function () {
+        try { sc.scrollTop = 0; } catch (e) {}
+        armed = true;
+        if (isShortContent()) setTimeout(reveal, 600);
+      }, 600);
+    } catch (e) {}
+  }
+
   /* ---------- 初始化 ---------- */
   function init() {
     autoLoginGate();
@@ -2317,6 +2478,7 @@
     patchQuickPages();
     splitMeWallet();
     hideRecentCard();
+    injectSharePreview();
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
@@ -2325,7 +2487,7 @@
   }
   // 延迟再跑，等待 common.js 注入 tabbar / 登录入口 / 金刚区渲染
   setTimeout(function () { init(); }, 600);
-  setTimeout(function () { tagGEntries(); removeUnfitEntries(); patchLogin(); patchLoginUI(); patchPublishGate(); patchHome(); injectAppFeatureEntry(); syncIdentityView(); alignNavTitles(); initQuickGrid(); initAllFunctions(); patchQuickPages(); splitMeWallet(); hideRecentCard(); patchWalletPrivacy(); refineWalletRow(); }, 1500);
+  setTimeout(function () { tagGEntries(); removeUnfitEntries(); patchLogin(); patchLoginUI(); patchPublishGate(); patchHome(); injectAppFeatureEntry(); syncIdentityView(); alignNavTitles(); initQuickGrid(); initAllFunctions(); patchQuickPages(); splitMeWallet(); hideRecentCard(); patchWalletPrivacy(); refineWalletRow(); injectSharePreview(); }, 1500);
   /* 原型 KPI 数字有 600ms 动画，动画帧会覆盖置零，动画结束后再补两次 */
   setTimeout(syncIdentityView, 900);
   setTimeout(syncIdentityView, 1700);

@@ -13,6 +13,13 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>账号与安全 · 工程链</title>
 <link rel="stylesheet" href="../../css/app.css?v=20261129a">
+<style>
+/* 注销账号：贴页面底部弱化小字，不与常规操作争夺视觉层级 */
+.scroll { display: flex; flex-direction: column; }
+.cancel-zone { margin-top: auto; text-align: center; padding: 24px 0 calc(22px + env(safe-area-inset-bottom)); }
+.cancel-link { appearance: none; -webkit-appearance: none; border: 0; background: none; padding: 6px 12px; font-family: inherit; font-size: 12px; color: var(--text-3); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cancel-link:active { color: var(--danger); }
+</style>
 </head>
 <body>
 <div class="phone">
@@ -28,18 +35,24 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
       <a class="row" href="edit-profile.html"><span class="label">头像与昵称</span><span class="value text-2">点击修改</span><span class="arrow">›</span></a>
       <div class="row"><span class="label">登录手机号</span><span class="value mono" id="sec-mobile">未绑定</span></div>
       <div class="row"><span class="label">登录密码</span><span class="value text-2">已设置</span></div>
+      <a class="row" href="pay-password.html"><span class="label">支付密码</span><span class="value text-2" id="sec-paypwd">未设置</span><span class="arrow">›</span></a>
       <div class="row"><span class="label">绑定微信</span><span class="value text-2">已绑定</span></div>
     </div>
 
     <div style="margin-top:16px;">
       <a href="../auth/login.html" class="btn btn-ghost" style="width:100%;color:var(--primary-dim);border-color:rgba(176, 138, 60, .38);background:rgba(176, 138, 60, .07);font-weight:600;">切换账号</a>
-      <button type="button" class="btn btn-ghost" style="width:100%;margin-top:10px;color:var(--text-3);border-color:var(--line);background:transparent;font-weight:500;font-size:13px;" onclick="logout()">退出登录</button>
+    </div>
+
+    <div class="cancel-zone">
+      <button type="button" class="cancel-link" id="btn-cancel-account">注销账号</button>
     </div>
   </div>
 </div>
 
 <script src="../../js/common.js?v=20261129a"></script>
 <script src="../../js/stores.js?v=20261212c"></script>
+<script src="../../js/databus.js?v=20261221"></script>
+<script src="../../js/pay-password.js?v=20261221a"></script>
 <script>
 /* [Auth 连通] 登录手机号从 realname.mobile 脱敏展示 */
 (function(){
@@ -51,7 +64,37 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
     if(el) el.textContent = (m && m.length>=7) ? (m.slice(0,3)+'****'+m.slice(-4)) : '未绑定';
   }catch(e){}
 })();
+/* 支付密码状态回显：已设置 / 未设置 */
+(function(){
+  try{
+    var el=document.getElementById('sec-paypwd');
+    if(el && window.PayPwdStore) el.textContent = PayPwdStore.has() ? '已设置' : '未设置';
+  }catch(e){}
+})();
 </script>
-<script>window.__ROOT__='../../';window.logout=function(){if(!window.UI||!UI.dialog){location.href='../auth/login.html';return;}UI.dialog({title:'退出登录',text:'确定要退出当前账号？退出后需重新登录。',ok:'退出',cancel:'取消',danger:true,onOk:function(){try{if(window.DataBus&&DataBus.logout)DataBus.logout();else UI.state.set({loggedIn:false});}catch(e){}location.href='../auth/login.html';}});};</script>
+<script>window.__ROOT__='../../';</script>
+<script>
+/* 注销账号：说明后果 → 身份验证 → 进入 7 天冷静期（退出登录已移至设置页底部） */
+(function(){
+  var b=document.getElementById('btn-cancel-account');
+  if(!b) return;
+  b.addEventListener('click', function(){
+    if(!window.UI || !UI.dialog) return;
+    UI.dialog({
+      title:'注销账号',
+      text:'注销后，认证信息、发布内容、积分与对应权益将全部删除且不可恢复；已产生的交易记录按法规要求留存。<br><br>提交后进入 <b>7 天冷静期</b>，期间重新登录即可撤回。',
+      ok:'下一步', cancel:'再想想', danger:true,
+      onOk:function(){
+        UI.dialog({
+          title:'身份验证',
+          text:'为保障账号安全，需先完成短信验证码校验（原型演示：确认即可通过）。',
+          ok:'确认注销', cancel:'取消', danger:true,
+          onOk:function(){ if(window.UI && UI.toast) UI.toast('注销申请已提交，7 天内可撤回','ok'); }
+        });
+      }
+    });
+  });
+})();
+</script>
 </body>
 </html>

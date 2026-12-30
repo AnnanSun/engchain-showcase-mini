@@ -1,10 +1,10 @@
 /* ============================================================================
-   js/agent-access.js —— M3-7 旧返佣出口门控矩阵（D11/F-01/F-06/D31 并集）
+   js/agent-access.js —— 旧出口兼容门控矩阵（三档统一真实结算后保留）
    ----------------------------------------------------------------------------
-   - 新代理身份（总代）的测算佣金不可提现、不进旧返佣中心/海报/直达URL；
+   - 三档（注册 personal / 合伙人 partner / 省代 agent）返佣均经 Rebate 入账、佣金页可提现；
    - 自身余额（wallet 自有经营余额）开放，沿用原门槛，不经本模块改写；
-   - 叠加个人合伙人：保留其返佣/提现入口（并集门控，各资格位独立不互关）；
-   - u9 个人合伙人、旧 base/limited 企业正常。
+   - 持分销/代理资格即放行旧出口，旧"纯代理测算不可提"隔离已废除；
+   - u9 个人合伙人、企业入驻并入注册基础档 12/8。
    纯函数，供各旧出口复用；浏览器 → window.AgentAccess；node → module.exports。
    ============================================================================ */
 (function (root) {
@@ -37,10 +37,26 @@
     return !agentBlocked(acc);
   }
 
-  /* 测算佣金是否可提现：纯代理测算一律不可提（平台不付款）；叠加分销资格者按各自既有规则放行 */
+  /* [v3.1] 三档统一真实结算：注册用户/个人合伙人/省代返佣均经 Rebate 入账、在佣金页可提现；
+     旧"纯代理测算一律不可提"隔离已废除（新体系纯代理不成立，持分销/代理资格即可提）。 */
   function commissionWithdrawable(acc) {
-    if (isPureAgent(acc)) return false;
-    return true;
+    if (acc && acc.dist) return true;
+    return !!(acc && acc.isProvinceAgent);
+  }
+
+  /* [身份对齐 2026-12-05 / v3.1 三档统一] 成员佣金结算路由口径：
+     - agent      省代：按授权省内外差异化（同省50/省外12/二级8），经 Rebate 统一结算可提现；
+     - internal   纯代理（旧口径兜底，新体系纯代理不成立）：区域内佣金进内部账，不生成独立佣金单；
+     - individual 个人合伙人：30/5 经 Rebate 独立结算，走成员提现出口；
+     - enterprise 入驻企业：并入注册用户基础档12/8，按既有分销规则结算；
+     - none       无分销/代理资格。
+     三档均由 Rebate 引擎生成返佣单、统一满50 T+1 提现；本函数只标注路由口径，不改写提现门控。 */
+  function settlementRoute(acc) {
+    if (acc && acc.isProvinceAgent) return 'agent';
+    if (isPureAgent(acc)) return 'internal';
+    if (acc && acc.isIndividualPartner) return 'individual';
+    if (acc && acc.dist) return 'enterprise';
+    return 'none';
   }
 
   /* 并集门控：任一资格位命中即放行对应既有入口（不新增公司主体资格） */
@@ -53,6 +69,7 @@
   var api = {
     legacyExitAllowed: legacyExitAllowed,
     commissionWithdrawable: commissionWithdrawable,
+    settlementRoute: settlementRoute,
     agentBlocked: agentBlocked,
     isPureAgent: isPureAgent,
     hasAny: hasAny

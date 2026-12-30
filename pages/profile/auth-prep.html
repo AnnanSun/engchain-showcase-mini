@@ -12,8 +12,9 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
 </script><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>资料准备 · 工程链</title>
-<link rel="stylesheet" href="../../css/app.css?v=20261129a">
-<link rel="stylesheet" href="../../css/liquid-cta.css?v=20260928183624">
+<link rel="stylesheet" href="../../css/app.css?v=20261223">
+<link rel="stylesheet" href="../../css/guest-gate.css">
+<link rel="stylesheet" href="../../css/liquid-cta.css?v=20261223">
 </head>
 <body>
 <div class="phone">
@@ -55,10 +56,11 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
   </div>
 </div>
 
-<script src="../../js/data.js?v=20261212c"></script>
-<script src="../../js/common.js?v=20261129a"></script>
-<script src="../../js/stores.js?v=20261212c"></script>
-<script src="../../js/databus.js?v=20261221"></script>
+<script src="../../js/data.js?v=20261223"></script>
+<script src="../../js/common.js?v=20261223"></script>
+<script src="../../js/stores.js?v=20261223"></script>
+<script src="../../js/databus.js?v=20261223b"></script>
+<script src="../../js/guest-gate.js"></script>
 <script>
 (function(){window.__ROOT__='../../';
 
@@ -179,7 +181,14 @@ window.downloadTemplate=function(base){
 
 /* 「认证与授权服务协议」弹窗已删除：协议确认环节已移至各认证表单页底部勾选。
    点「我已准备好，开始填写」直接进入对应表单页。 */
-window.goFill=function(){ location.href=cfg.redirect; };
+window.goFill=function(){
+  /* [Q8 · D型] 游客先弹统一登录门，不进入填写 */
+  if(window.GuestGate && (function(){try{var s=JSON.parse(localStorage.getItem('engchain-state')||'{}');return !(s&&s.loggedIn);}catch(e){return true;}})()){
+    GuestGate.open({mode:'overlay',icon:'shield',badge:'游客模式',title:'登录后开始填写认证资料',note:'准备清单可先浏览，进入填写需先登录账号。',benefits:['登录后进入对应认证资料填写','资料加密存储，进度可随时续填'],btnText:'去登录 / 注册',btnHref:'../auth/login.html'});
+    return;
+  }
+  location.href=cfg.redirect;
+};
 
 /* ===== 入场动效 ===== */
 document.querySelectorAll('.ap-intro,.ap-doc-card,.ap-tip').forEach(function(el,i){
@@ -253,7 +262,7 @@ document.querySelectorAll('.ap-intro,.ap-doc-card,.ap-tip').forEach(function(el,
   .ap-intro-ic{width:38px;height:38px;}
 }
 </style>
-<script src="../../js/liquid-glass.iife.js?v=2026100310"></script>
-<script src="../../js/liquid-cta.js?v=20260928184535"></script>
+<script src="../../js/liquid-glass.iife.js?v=20261223"></script>
+<script src="../../js/liquid-cta.js?v=20261223"></script>
 </body>
 </html>

@@ -51,12 +51,9 @@
     reset(opts);
     var now = Date.now();
 
-    /* ---- R-15 兼任并集：播种前备份原 auth，reset 时还原（仅浏览器环境；node 测试跳过） ----
-       合伙人标记本身不在这里写了：这里是"谁当前登录就给谁加"，而 seed() 也被
-       u3（省代申请人）等场景调用，会被套上不属于自己的合伙人身位；
-       且该写入只落在 L2 AuthStore、与 L1 用户表快照不一致，页面下次启动时
-       ensureCurrentSynced() 会按用户表覆盖回去（表现为刷新后身份回退）。
-       现在由 databus 里 u11 系列场景显式调用 grantUnionPartner() 写入。 */
+    /* ---- R-15 兼任并集已按 Q3 废止：省代负责人及省代组织全部成员（owner/admin/member）
+       的线索与业绩统一归集省代单盘，不再叠加个人合伙人身份；databus 也不再为 u11 写 partner 位。
+       播种前备份原 auth 仅用于 reset 还原（仅浏览器环境；node 测试跳过）。 */
     if (typeof window !== 'undefined' && window.localStorage) {
       try {
         if (!window.localStorage.getItem(AUTH_BACKUP_KEY)) {
@@ -75,13 +72,11 @@
       status: 'active', appointedAt: now - 30 * DAY, appointedBy: 'admin', source: 'seed',
       rejects: [], statusLog: [{ operator: 'admin', at: now - 30 * DAY, reason: '播种开通', fromStatus: '', toStatus: 'active' }],
       provinceHistory: [], sealedAt: 0, orgId: 'org-a11', legalRep: '林振华',
-      admins: ['u11'], materials: ['建筑工程施工总承包贰级证书'], fee: 0,
-      /* 叠加个人合伙人示例（并集，独立布尔，不合并身份） */
-      union: { individualPartner: true }
+      admins: ['u11'], materials: ['建筑工程施工总承包贰级证书'], fee: 0
     };
     S.saveProvince(pa);
 
-    /* ---- 台账样例：自营线 直营消费8000 → ×50% 全额归省代；充值笔不计入基数 ---- */
+    /* ---- 台账样例（仅作团队/区域查看，非返佣结算；充值笔不计入基数） ---- */
     S.appendEntry({ serialNo: 'ALG-DEMO-03', line: 'selfLine', type: 'order_paid_net', amount: 8000, orderNo: 'DEMO-ORD-03', subject: 'u21', channelOwner: 'u11', frozenStatus: 'settled', at: now - 12 * DAY, month: L.monthKey(now - 12 * DAY), balanceAfter: 0 });
     S.appendEntry({ serialNo: 'ALG-DEMO-02', line: 'selfLine', type: 'order_paid_net', amount: 3000, orderNo: 'DEMO-ORD-02', subject: 'u21', channelOwner: 'u11', frozenStatus: 'frozen', at: now - 1 * DAY, month: L.monthKey(now - 1 * DAY), balanceAfter: 0 });
     /* 充值笔：明确不计入自营线基数 */

@@ -12,15 +12,16 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
 </script><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>充值积分 · 工程链</title>
-<link rel="stylesheet" href="../../css/app.css?v=20261129a">
-<link rel="stylesheet" href="../../css/credits.css?v=2026112222">
+<link rel="stylesheet" href="../../css/app.css?v=20261223">
+<link rel="stylesheet" href="../../css/credits.css?v=20261223">
+<link rel="stylesheet" href="../../css/guest-gate.css">
 </head>
 <body>
 <div class="phone">
   <div class="navbar">
     <button class="nav-back" onclick="history.back()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
     <div class="nav-title">充值积分</div>
-    <div class="nav-right"><a href="credits-rules.html" class="nav-text-btn">规则</a></div>
+    <div class="nav-right"><a href="credits-rules.html?v=20261224a" class="nav-text-btn">规则</a></div>
   </div>
 
   <div class="scroll cc-pane cc-pane--pay" id="pane-recharge">
@@ -60,7 +61,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
     </div>
 
     <div class="cc-foot-link">
-      <a href="credits-earn.html">免费赚积分</a><i>·</i><a href="credits-logs.html">积分明细</a>
+      <a href="credits-earn-v2.html">免费赚积分</a><i>·</i><a href="credits-logs.html">积分明细</a>
     </div>
   </div>
 
@@ -77,11 +78,13 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
   </div>
 </div>
 
-<script src="../../js/data.js?v=20261212c"></script>
-<script src="../../js/common.js?v=20261129a"></script>
-<script src="../../js/stores.js?v=20261212c"></script>
-<script src="../../js/databus.js?v=20261221"></script>
+<script src="../../js/data.js?v=20261223"></script>
+<script src="../../js/common.js?v=20261223"></script>
+<script src="../../js/stores.js?v=20261223"></script>
+<script src="../../js/pay-password.js?v=20261223"></script>
+<script src="../../js/databus.js?v=20261223b"></script>
 <script src="../../js/credits-core.js"></script>
+<script src="../../js/track.js"></script><script src="../../js/guest-gate.js"></script>
 <script>
 (function(){
 window.__ROOT__='../../';
@@ -98,7 +101,7 @@ var CFG=CC.CFG, RW=CC.RW, CONS=CC.CONS, packs=CC.packs,
 (function(){
   var h = (location.hash || '').replace('#','');
   if (h === 'earn' || h === 'logs') {
-    location.replace((h === 'earn' ? 'credits-earn.html' : 'credits-logs.html'));
+    location.replace((h === 'earn' ? 'credits-earn-v2.html' : 'credits-logs.html'));
     return;
   }
   if (h === 'recharge') {
@@ -246,7 +249,15 @@ document.getElementById('cta').addEventListener('click', function(){
 (function(){
   var r = document.getElementById('agree');
   r.addEventListener('click', function(e){
-    if (e.target.tagName === 'A') return;
+    if (e.target.tagName === 'A') {
+      e.preventDefault();
+      UI.agreementModal({
+        title: '积分充值协议', items: [{ anchor: 'credits', title: '积分充值协议' }], okText: '同意', agreeRow: r,
+        onAgree: function () { r.classList.add('on'); },
+        onReject: function () { r.classList.remove('on'); }
+      });
+      return;
+    }
     this.classList.toggle('on');
   });
 })();
@@ -256,11 +267,19 @@ function doPay(){
   if (banned()) { UI.toast('账号已被封禁，无法充值', 'warn'); return; }
   var row = document.getElementById('agree');
   if (!row.classList.contains('on')) {
-    UI.dialog({
+    var dlg = UI.dialog({
       title: '先确认协议',
       text: '充值积分属于虚拟商品，到账即生效、不支持退款。请阅读并同意<a href="../agreement/user.html#credits">《积分充值协议》</a>。',
       ok: '同意并继续', cancel: '再看看',
       onOk: function(){ row.classList.add('on'); doPay(); }
+    });
+    var dlgLink = dlg.querySelector('.d-text a');
+    if (dlgLink) dlgLink.addEventListener('click', function (e) {
+      e.preventDefault();
+      UI.agreementModal({
+        title: '积分充值协议', items: [{ anchor: 'credits', title: '积分充值协议' }], okText: '同意并继续', agreeRow: row,
+        onAgree: function () { row.classList.add('on'); dlg.close(); doPay(); }
+      });
     });
     return;
   }
@@ -270,26 +289,34 @@ function doPay(){
   var method = state.pay;
   var srcName = method === 'balance' ? '余额支付' : (method === 'wechat' ? '微信支付' : '支付宝');
 
-  if (method === 'balance') {
-    if (BalanceStore.available() < o.price) { UI.toast('可用余额不足，请更换支付方式', 'warn'); return; }
-    var bs = BalanceStore.read();
-    bs.balance = Math.round((bs.balance - o.price) * 100) / 100;
-    bs.logs.unshift({ type:'buy_credits', amount:-o.price, method:'balance',
-      reason:'购买积分 · ' + fmt(o.credits) + ' 分', ts:Date.now(), status:'success' });
-    BalanceStore.write(bs);
-  } else {
-    var bs2 = BalanceStore.read();
-    bs2.logs.unshift({ type:'recharge_sim', amount:0, method:method,
-      reason:srcName + '（模拟）购买积分 · ' + fmt(o.credits) + ' 分', ts:Date.now(), status:'success', simulated:true });
-    BalanceStore.write(bs2);
-  }
+  /* 余额支付前置支付密码闸门；微信/支付宝放行不拦 */
+  PayPwdGate.check({
+    method: method,
+    detail: '本次支付 · ' + UI.money(o.price),
+    onPass: function () {
+      if (method === 'balance') {
+        if (BalanceStore.available() < o.price) { UI.toast('可用余额不足，请更换支付方式', 'warn'); return; }
+        var bs = BalanceStore.read();
+        bs.balance = Math.round((bs.balance - o.price) * 100) / 100;
+        bs.logs.unshift({ type:'buy_credits', amount:-o.price, method:'balance',
+          reason:'购买积分 · ' + fmt(o.credits) + ' 分', ts:Date.now(), status:'success' });
+        BalanceStore.write(bs);
+      } else {
+        var bs2 = BalanceStore.read();
+        bs2.logs.unshift({ type:'recharge_sim', amount:0, method:method,
+          reason:srcName + '（模拟）购买积分 · ' + fmt(o.credits) + ' 分', ts:Date.now(), status:'success', simulated:true });
+        BalanceStore.write(bs2);
+      }
 
-  CreditStore.add(o.credits, '购买 ' + fmt(o.credits) + ' 积分', {
-    type:'recharge', source:srcName, orderId:oid, status:'success'
+      CreditStore.add(o.credits, '购买 ' + fmt(o.credits) + ' 积分', {
+        type:'recharge', source:srcName, orderId:oid, status:'success'
+      });
+
+      showSuccess(o);
+      renderAll();
+    },
+    onCancel: function () { /* 取消校验：停留支付面板，不扣费、不到账 */ }
   });
-
-  showSuccess(o);
-  renderAll();
 }
 
 function showSuccess(o){
@@ -320,9 +347,21 @@ function renderAll(){
   renderCTA();
 }
 
-renderAll();
-CC.onData(renderAll);
-CC.intro('.cc-hero,.cc-head,.tk');
+/* [C1] 未登录游客：整门登录引导，隐藏积分余额/充值套餐/支付面板，门内不显积分数字 */
+if (!loggedIn()) {
+  var _sc = document.getElementById('pane-recharge'); if (_sc) _sc.style.display = 'none';
+  window.GuestGate && GuestGate.open({
+    mode: 'overlay', icon: 'wallet', badge: '游客模式',
+    title: '登录后充值积分',
+    note: '积分余额、充值套餐与支付方式仅对登录用户可见。',
+    benefits: ['查看当前积分余额与有效期', '选择充值套餐并安全支付', '充值记录仅自己可见'],
+    btnText: '去登录', btnHref: '../auth/login.html'
+  });
+} else {
+  renderAll();
+  CC.onData(renderAll);
+  CC.intro('.cc-hero,.cc-head,.tk');
+}
 })();
 </script>
 </body>

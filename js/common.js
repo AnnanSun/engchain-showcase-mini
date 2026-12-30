@@ -471,6 +471,63 @@ window.UI = (function () {
     return dd;
   }
 
+  /* ---- 通用底部弹层单选选择器（App 风格，替代 PC 原生 select） ---- */
+  var _opCssEnsured = false;
+  function optionPickerCSS() {
+    if (_opCssEnsured || document.getElementById('op-style')) return;
+    var css =
+      '.op-list{max-height:62vh;overflow-y:auto;padding:4px 0;}' +
+      '.op-item{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line);cursor:pointer;}' +
+      '.op-item:last-child{border-bottom:0;}' +
+      '.op-item:active{background:var(--bg-card-2);border-radius:10px;}' +
+      '.op-radio{flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;transition:all .2s;}' +
+      '.op-radio::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--primary);transform:scale(0);transition:transform .2s;}' +
+      '.op-item.on .op-radio{border-color:var(--primary);}' +
+      '.op-item.on .op-radio::after{transform:scale(1);}' +
+      '.op-body{flex:1;min-width:0;}' +
+      '.op-label{display:block;font-size:14px;color:var(--text-1);overflow-wrap:break-word;}' +
+      '.op-desc{display:block;font-size:11px;color:var(--text-3);margin-top:2px;line-height:1.5;overflow-wrap:break-word;}' +
+      '.op-check{flex:none;width:18px;height:18px;color:var(--primary);opacity:0;transition:opacity .2s;}' +
+      '.op-check svg{width:18px;height:18px;}' +
+      '.op-item.on .op-check{opacity:1;}';
+    var style = document.createElement('style');
+    style.id = 'op-style';
+    style.textContent = css;
+    document.head.appendChild(style);
+    _opCssEnsured = true;
+  }
+  function optionPicker(opts) {
+    var o = Object.assign({ title: '请选择', placeholder: null, items: [], value: null, onChange: null, onCancel: null }, opts || {});
+    function escStr(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]; }); }
+    optionPickerCSS();
+    var sh = sheet();
+    sh.setText(o.title);
+    var rows = '';
+    if (o.placeholder != null) {
+      rows += '<div class="op-item' + (!o.value ? ' on' : '') + '" data-val="">' +
+        '<span class="op-radio"></span><span class="op-body"><span class="op-label">' + escStr(o.placeholder) + '</span></span>' +
+        '<span class="op-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span></div>';
+    }
+    o.items.forEach(function (it) {
+      var val = it.value, label = it.label != null ? it.label : it.value, desc = it.desc || '';
+      rows += '<div class="op-item' + (String(val) === String(o.value) ? ' on' : '') + '" data-val="' + escStr(val) + '">' +
+        '<span class="op-radio"></span>' +
+        '<span class="op-body"><span class="op-label">' + escStr(label) + '</span>' + (desc ? '<span class="op-desc">' + escStr(desc) + '</span>' : '') + '</span>' +
+        '<span class="op-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span></div>';
+    });
+    sh.html('<div class="op-list">' + rows + '</div>');
+    sh.show();
+    sh.body().addEventListener('click', function (e) {
+      var row = e.target.closest('.op-item');
+      if (!row) return;
+      var v = row.getAttribute('data-val');
+      var item = o.items.filter(function (x) { return String(x.value) === v; })[0];
+      sh.close();
+      if (typeof o.onChange === 'function') o.onChange(v, item);
+    });
+    return sh;
+  }
+
   /* ---- 居中对话框 ---- */
   function dialog(opts) {
     const o = { title: '', text: '', ok: '确定', cancel: '取消', onOk: null, onCancel: null, danger: false, agree: false, agreeHref: '', agreeText: '我已阅读并同意', agreeName: '服务协议', ...opts };
@@ -489,7 +546,9 @@ window.UI = (function () {
     ov.querySelector('.d-text').innerHTML = o.text;
     ov.querySelector('.d-ok').textContent = o.ok;
     ov.querySelector('.d-ok').className = 'btn ' + (o.danger ? 'btn-danger' : 'btn-primary') + ' d-ok';
-    ov.querySelector('.d-cancel').textContent = o.cancel;
+    const cancelBtn = ov.querySelector('.d-cancel');
+    if (o.cancel == null || o.cancel === '') { cancelBtn.style.display = 'none'; }
+    else { cancelBtn.textContent = o.cancel; }
     function close() { ov.remove(); document.body.style.overflow = ''; }
     ov.querySelector('.d-close').addEventListener('click', () => close());
     var agreed = false;
@@ -517,7 +576,159 @@ window.UI = (function () {
     });
     ov.querySelector('.d-cancel').addEventListener('click', () => { o.onCancel && o.onCancel(); close(); });
     ov.addEventListener('click', e => { if (e.target === ov) close(); });
+    ov.close = close;
     return ov;
+  }
+
+  /* =====================================================================
+     协议详情居中弹窗（全站统一）
+     - items: [{ anchor: 'credits', title: '信息解锁服务协议' }]，顺序即 tab 顺序
+     - okText: 右侧主按钮文案（沿用各场景原文案）
+     - checkbox / agreeRow: 同意时勾选 / 点亮，拒绝时取消
+     - onAgree / onReject: 同意 / 拒绝回调
+     - 正文一次性抓取协议中心页面并缓存；抓取或章节缺失时兜底跳转协议中心锚点页
+     ===================================================================== */
+  var AGREEMENT_PANEL = {
+    service: 'p-service', privacy: 'p-privacy', minor: 'p-minor', collect: 'p-collect', share: 'p-share', operator: 'p-operator',
+    recharge: 'p-recharge', credits: 'p-credits', trade: 'p-trade', auth: 'p-auth', franchise: 'p-franchise',
+    publish: 'p-publish', communication: 'p-communication', activity: 'p-activity', credit: 'p-credit', disclaimer: 'p-disclaimer',
+    entrust: 'p-entrust', 'refund-rules': 'p-refund-rules', 'enterprise-auth': 'p-enterprise-auth', entry: 'p-entry'
+  };
+  var _agreementDocCache = null;
+
+  function agreementCenterUrl() {
+    var root = window.__ROOT__ || '';
+    return root + 'pages/agreement/user.html';
+  }
+  function agreementAnchorOf(href) {
+    if (!href) return '';
+    var i = href.indexOf('#');
+    return i >= 0 ? href.slice(i + 1) : '';
+  }
+  function _loadAgreementDoc(cb) {
+    if (_agreementDocCache) { cb(_agreementDocCache); return; }
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', agreementCenterUrl(), true);
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4) return;
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          var doc = new DOMParser().parseFromString(xhr.responseText, 'text/html');
+          _agreementDocCache = doc;
+          cb(doc);
+        } catch (e) { cb(null); }
+      } else { cb(null); }
+    };
+    xhr.onerror = function () { cb(null); };
+    xhr.send();
+  }
+
+  function agreementModal(opts) {
+    var o = Object.assign({
+      title: '协议详情',
+      items: [],
+      okText: '同意',
+      rejectText: '拒绝',
+      checkbox: null,
+      agreeRow: null,
+      onAgree: null,
+      onReject: null
+    }, opts || {});
+    if (!o.items || !o.items.length) return null;
+
+    var ov = document.createElement('div');
+    ov.className = 'modal-overlay show agreement-modal';
+    ov.innerHTML =
+      '<div class="dialog agm-dialog" role="dialog" aria-modal="true">' +
+        '<div class="agm-head"><div class="agm-title"></div>' +
+        '<button type="button" class="icon-btn agm-close" aria-label="关闭"><svg class="ic"><use href="#i-x"/></svg></button></div>' +
+        '<div class="agm-tabs" style="display:none;"></div>' +
+        '<div class="agm-body"></div>' +
+        '<div class="agm-foot">' +
+          '<button type="button" class="agm-reject">拒绝</button>' +
+          '<button type="button" class="btn btn-primary agm-ok"></button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(ov);
+    document.body.style.overflow = 'hidden';
+
+    var titleEl = ov.querySelector('.agm-title');
+    var tabsEl = ov.querySelector('.agm-tabs');
+    var bodyEl = ov.querySelector('.agm-body');
+    var okBtn = ov.querySelector('.agm-ok');
+    var rejectBtn = ov.querySelector('.agm-reject');
+    titleEl.textContent = o.title;
+    okBtn.textContent = o.okText;
+    rejectBtn.textContent = o.rejectText;
+
+    var closed = false;
+    var fallbackDone = false;
+    function close() {
+      if (closed) return; closed = true;
+      ov.remove();
+      document.body.style.overflow = '';
+    }
+    function goFallback() {
+      if (fallbackDone) return; fallbackDone = true;
+      close();
+      var hash = o.items[0] && o.items[0].anchor;
+      if (window.UI && UI.toast) UI.toast('协议内容加载中，请在协议中心查看', 'warn');
+      location.href = agreementCenterUrl() + (hash ? '#' + hash : '');
+    }
+    function reject() {
+      if (o.checkbox) o.checkbox.checked = false;
+      if (o.agreeRow) o.agreeRow.classList.remove('on');
+      close();
+      o.onReject && o.onReject();
+    }
+    function agree() {
+      if (o.checkbox) o.checkbox.checked = true;
+      if (o.agreeRow) o.agreeRow.classList.add('on');
+      close();
+      o.onAgree && o.onAgree();
+    }
+
+    ov.querySelector('.agm-close').addEventListener('click', reject);
+    ov.addEventListener('click', function (e) { if (e.target === ov) reject(); });
+    rejectBtn.addEventListener('click', reject);
+    okBtn.addEventListener('click', agree);
+
+    var active = o.activeIndex || 0;
+    function renderTab(i, doc) {
+      active = i;
+      Array.prototype.forEach.call(tabsEl.children, function (t, k) { t.classList.toggle('on', k === i); });
+      var item = o.items[i];
+      var panel = doc && doc.getElementById(AGREEMENT_PANEL[item.anchor]);
+      if (!panel) { goFallback(); return; }
+      var clone = panel.cloneNode(true);
+      clone.classList.add('on');
+      clone.style.display = 'block';
+      Array.prototype.forEach.call(clone.querySelectorAll('.clause'), function (c) { c.classList.add('in'); });
+      var chips = clone.querySelector('.ap-chips'); if (chips) chips.remove();
+      bodyEl.innerHTML = '';
+      bodyEl.appendChild(clone);
+      bodyEl.scrollTop = 0;
+    }
+
+    if (o.items.length > 1) {
+      o.items.forEach(function (item, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'agm-tab';
+        b.textContent = item.title;
+        b.addEventListener('click', function () { renderTab(i, _agreementDocCache); });
+        tabsEl.appendChild(b);
+      });
+      tabsEl.style.display = '';
+    }
+
+    _loadAgreementDoc(function (doc) {
+      if (closed) return;
+      if (!doc) { goFallback(); return; }
+      renderTab(active, doc);
+    });
+
+    return { close: close, el: ov };
   }
 
   /* ---- 返回上一页 ---- */
@@ -1417,7 +1628,7 @@ window.UI = (function () {
      联系客服弹窗（全站统一 · 基准样式见 wallet/index.html 客服中心弹窗）
      —— 双轨客服（2026-11：按拍板结论拆成两条线，不再各自写号码）——
      A 轨 用户客服：400-888-6688，解决障碍（账号/资金/材料/签章/发布/售后）
-     B 轨 商务顾问：400-880-6688 分机，承接生意（入驻/运营包/招商/代理/经纪）
+     B 轨 商务顾问：400-880-6688 分机，承接生意（入驻/会员/招商/代理/经纪）
      口径只在这里改：页面传 scene（场景）与 agent（顾问），不传号码。
      ================================================================ */
   var KEFU_HOTLINE = '400-888-6688';
@@ -1611,7 +1822,7 @@ window.UI = (function () {
   }
   window.kefuCopy = kefuCopy;
 
-  /* 从 data.js 的运营包分档里取该身份的专属顾问（姓名/职务/时段/SLA/分机都在这份数据里） */
+  /* 按身份分组取专属顾问（姓名/职务/时段/SLA/分机）；分组数据缺失时回退 BIZ_MANAGER 兜底 */
   function kefuAgent(groupKey) {
     try {
       var g = window.MOCK && MOCK.opsPackages && MOCK.opsPackages.groups && MOCK.opsPackages.groups[groupKey];
@@ -1620,7 +1831,7 @@ window.UI = (function () {
   }
 
   var KEFU_SLOTS = ['上午 9:00–12:00', '下午 13:00–18:00', '晚间 18:00–21:00'];
-  var KEFU_TOPICS = ['入驻与认证', '运营包与权益', '省级招商', '区域代理', '建企买卖经纪'];
+  var KEFU_TOPICS = ['入驻与认证', '会员与权益', '省级招商', '区域代理', '建企买卖经纪'];
 
   /* B 轨预约回电（替代在线留言：商务沟通靠电话，留言只会拉长成交周期） */
   function openKefuAppointment(who) {
@@ -1716,7 +1927,7 @@ window.UI = (function () {
       : '<button type="button" class="kefu-act-btn" data-kefu-msg="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>在线留言 · 附上截图更快处理</button>';
     var jumpHtml = isBiz
       ? '<button type="button" class="kefu-jump" data-kefu-jump="user">账号、资金、签章问题？<b>走客服中心 →</b></button>'
-      : '<button type="button" class="kefu-jump" data-kefu-jump="biz">想入驻、开运营包或做区域代理？<b>找商务顾问 →</b></button>';
+      : '<button type="button" class="kefu-jump" data-kefu-jump="biz">想入驻、办会员或做区域代理？<b>找商务顾问 →</b></button>';
     var ov = document.createElement('div');
     ov.className = 'modal-overlay';
     ov.innerHTML =
@@ -1803,7 +2014,7 @@ window.UI = (function () {
   window.helpCopyWecom = helpCopyWecom;
 
   /* ---- 数字滚动 Count-up（v1.1 交互升级 · M1-⑫）
-     复用 wonder-popup 已验证的 easeOutCubic 实现，抽为公共方法，
+     基于 easeOutCubic 缓动抽为公共方法，
      供钱包余额 / 分销收益 / 积分 / KPI 等业务数字页使用。
      约定：进入视口触发一次；reduced-motion 直接置终值；opts.format 支持千分位。 ---- */
   function countUp(el, target, opts) {
@@ -2019,7 +2230,7 @@ window.UI = (function () {
     }
   }
 
-  return { base, toast, sheet, dialog, dropdown, openKefu, back, statusBar, dynamicIsland, money, esc, theme, state: stateStore, closeSheet, tabbar, pageTransition, icon, catIcon, certCard, certArchive, certExpanded, certModal, cityPicker, cityData: CITY_DATA, cityLookup: ALL_CITIES, currentUserId, isOwner, homeUrl, countUp, haptic, workbenchAccess, pinWorkbenchScene, workbenchHref, positionUnitPanel: positionUnitPanel, companyMaskText: companyMaskText, pwpCompany: pwpCompany, nameMaskText: nameMaskText, codeMaskText: codeMaskText };
+  return { base, toast, sheet, dialog, agreementModal: agreementModal, agreementAnchorOf: agreementAnchorOf, dropdown, optionPicker, openKefu, back, statusBar, dynamicIsland, money, esc, theme, state: stateStore, closeSheet, tabbar, pageTransition, icon, catIcon, certCard, certArchive, certExpanded, certModal, cityPicker, cityData: CITY_DATA, cityLookup: ALL_CITIES, currentUserId, isOwner, homeUrl, countUp, haptic, workbenchAccess, pinWorkbenchScene, workbenchHref, positionUnitPanel: positionUnitPanel, companyMaskText: companyMaskText, pwpCompany: pwpCompany, nameMaskText: nameMaskText, codeMaskText: codeMaskText };
 })();
 
 /* ============================================================================
@@ -2388,6 +2599,28 @@ window.OrbGuideTip = OrbGuideTip;
       document.head.appendChild(dockCss);
     }
 
+    // G6 弱网/断网提示组件：全量页面统一挂载（样式 + 脚本按需动态注入，避免逐页改 HTML）
+    try {
+      if (!document.querySelector('link[href*="network-banner.css"]')) {
+        const netCss = document.createElement('link');
+        netCss.rel = 'stylesheet';
+        netCss.href = (window.__ROOT__ || '') + 'css/network-banner.css?v=20261210a';
+        document.head.appendChild(netCss);
+      }
+      if (!window.EngchainNetworkBanner) {
+        const netJs = document.createElement('script');
+        netJs.src = (window.__ROOT__ || '') + 'js/network-banner.js?v=20261210a';
+        netJs.addEventListener('load', function () {
+          if (window.EngchainNetworkBanner && typeof window.EngchainNetworkBanner.init === 'function') {
+            window.EngchainNetworkBanner.init();
+          }
+        });
+        document.body.appendChild(netJs);
+      } else if (typeof window.EngchainNetworkBanner.init === 'function') {
+        window.EngchainNetworkBanner.init();
+      }
+    } catch (e) {}
+
     /* ---- Pura X View 侧边栏布局（短屏触发，resize 时也检查，支持运行中切换视口高度） ---- */
     function ensurePuraSidebar() {
       if (!phone) return;
@@ -2635,13 +2868,23 @@ window.Cards = (function () {
     ctx = ctx || {};
     var role = ctx.role || s.role || s.dir || s.type || '';
     var out = '';
+    var bk = (ctx.meta && ctx.meta.bizKey) || s.bizKey || '';
     /* [S0 §1] 角标改用统一 badge/b-* 类；同时保留旧 tag/sc-* 类供未引入 state.css 的页面维持原样 */
-    if (role === 'demand') out += '<span class="tag tag-demand badge b-demand sc-badge sc-dir-demand">需求</span>';
+    if (bk === 'investment') {
+      /* 资金投资：挂牌=投资（金），融资意向=融资（蓝） */
+      out += role === 'demand'
+        ? '<span class="tag tag-demand badge b-finance sc-badge sc-dir-demand">融资</span>'
+        : '<span class="tag tag-supply badge b-invest sc-badge sc-dir-supply">投资</span>';
+    } else if (role === 'demand') out += '<span class="tag tag-demand badge b-demand sc-badge sc-dir-demand">需求</span>';
     else if (role === 'supply') out += '<span class="tag tag-supply badge b-supply sc-badge sc-dir-supply">供应</span>';
     /* 详细 / 简要属发布入口类型，前端不展示：detailLevel 数据保留供详情分流/筛选，此处不再渲染角标 */
     if (s.verified) out += '<span class="tag tag-gold badge b-verified sc-badge sc-verify">✓已认证</span>';
     if (s.urgent) out += '<span class="badge b-urgent sc-badge sc-urgent">急</span>';
     if (s.hot) out += '<span class="tag tag-red badge b-hot sc-badge sc-hot">热点</span>';
+    if (s.blazing) out += '<span class="badge b-blazing sc-badge sc-blazing">🔥火爆</span>';
+    /* 运营支持标签：置顶 / 官方推荐（独立字段，可与热度标签并存） */
+    if (s.pinned) out += '<span class="badge b-pin sc-badge sc-pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="width:10px;height:10px;"><path d="M12 17v5"/><path d="M9 3h6l-1 7 2 3H8l2-3-1-7z"/></svg>置顶</span>';
+    if (s.official) out += '<span class="badge b-official sc-badge sc-official"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" style="width:10px;height:10px;"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.8 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z"/></svg>官方推荐</span>';
     /* [P0-01] 本人 pending_review：审核中灰角标（.sc-pending 由 state.css 纳入体系），卡片可点进只读预览 */
     if (s.status === 'pending_review') out += '<span class="sc-pending">审核中</span>';
     /* AI 匹配度已下线（无 AI 分析数据源）：不再渲染匹配度胶囊（match-pill），避免展示无依据的百分比 */
@@ -2799,6 +3042,29 @@ window.Cards = (function () {
     return body + foot(price, unit, companyLine(s));
   }
 
+  /* ---- 资金投资：出资挂牌(investment-supply) / 融资意向(investment-demand)；字段结构复用 franchise ---- */
+  function investLike(s, ctx) {
+    var isDemand = ctx && ctx.role === 'demand';
+    /* 预计回报率：两个数值区间（稳健 / 进取，%），发布方测算口径 */
+    var returnRow = (s.expectReturn && s.expectReturn.stable && s.expectReturn.growth)
+      ? statRow([[s.expectReturn.stable, '稳健回报'], [s.expectReturn.growth, '进取回报']]) : '';
+    if (isDemand) {
+      var summary = (s.aiAnalysis && s.aiAnalysis.summary) || s.desc || s.detail || '';
+      var body = head(s, ctx) + textBlock(s, ctx) + aiChips(s, 3) + returnRow;
+      if (summary) body += '<div class="sc-ai-summary">' + esc(summary) + '</div>';
+      return body + foot(s.budget || '面议', '融资额', companyLine(s));
+    }
+    var name = s.name || s.title;
+    var m = esc(s.location || s.city || '');
+    if (s.sub) m += ' · ' + esc(s.sub);
+    var price = (s.unlockPrice ? '¥' + s.unlockPrice : (s.budget || '面议'));
+    var unit = s.unlockPrice ? '解锁价' : (s.unit || '投资额');
+    var body = head(s, ctx) + textBlock(s, ctx,
+      '<div class="jc-title">' + esc(name) + '</div>',
+      '<div class="jc-meta">' + m + '</div>') + chips(s.tags, 3) + returnRow;
+    return body + foot(price, unit, companyLine(s));
+  }
+
   /* ---- 建企买卖：转让态(trade-supply) / 收购态(trade-demand) ---- */
   function trade(s, ctx) {
     var isDemand = ctx && ctx.role === 'demand';
@@ -2894,12 +3160,13 @@ window.Cards = (function () {
     'franchise-supply': 'franchise', 'franchise-demand': 'franchise',
     'trade-supply': 'trade', 'trade-demand': 'trade',
     'personnel-demand': 'personnel', 'talent-supply': 'talent',
-    'agency-supply': 'agencyLike', 'agency-demand': 'supplyLike'
+    'agency-supply': 'agencyLike', 'agency-demand': 'supplyLike',
+    'investment-supply': 'investLike', 'investment-demand': 'investLike'
   };
 
   var BUILDERS = {
     franchise: franchise, trade: trade, personnel: personnel, talent: talent,
-    transportLike: transportLike, agencyLike: agencyLike,
+    transportLike: transportLike, agencyLike: agencyLike, investLike: investLike,
     supplyLike: supplyLike, generic: generic,
     /* 旧 bizKey 回退（legacy 记录） */
     material: supplyLike, equipment: supplyLike, labor: supplyLike, agency: supplyLike,
@@ -3050,12 +3317,14 @@ window.Cards = (function () {
       pre = (role === 'demand' || variant === 'personnel') ? '预算' : '';
       if (variant === 'trade') pre = '总价';
       else if (variant === 'franchise') pre = role === 'demand' ? '预算' : '投资额';
+      else if (variant === 'investLike') pre = role === 'demand' ? '融资额' : '投资额';
       else if (variant === 'transportLike') pre = role === 'demand' ? '预算' : '运费';
     } else if (preForce) { pre = preForce; }
     else if (variant === 'talent') { pre = '期望'; suffix = ''; }
     else if (unlockTxt) { pre = '解锁'; }
     else if (variant === 'trade') { pre = '总价'; suffix = ''; }
     else if (variant === 'franchise' && role !== 'demand') { pre = '投资额'; suffix = ''; }
+    else if (variant === 'investLike') { pre = role === 'demand' ? '融资额' : '投资额'; }
     else if (variant === 'personnel') {
       if (/(年|年薪)/.test(suffix || unit)) { pre = '年薪'; suffix = suffix.replace(/^年薪?\s*[\/·]?\s*/, ''); }
       else { pre = '月薪'; suffix = suffix.replace(/^元\/月$/, ''); }
@@ -3147,7 +3416,27 @@ window.Cards = (function () {
     var city = cityOf(s);
     var parts = [], chipsList = [], stats = '', summary = '';
 
-    if (v === 'franchise') {
+    if (v === 'investLike') {
+      if (role === 'demand') {
+        title = s.title || s.name || '';
+        parts = ['资金投资', s.sub || '融资意向'];
+        summary = (s.aiAnalysis && s.aiAnalysis.summary) || s.desc || '';
+        var aiI = aiList(s, 3);
+        chipsList = aiI.length ? aiI : (s.tags || []);
+      } else {
+        title = s.name || s.title || '';
+        parts = ['资金投资', s.sub || '出资挂牌'];
+        chipsList = s.tags || [];
+        summary = s.desc || '';
+      }
+      /* 预计回报率：两个数值区间（稳健 / 进取，%），发布方测算口径 */
+      if (s.expectReturn && s.expectReturn.stable && s.expectReturn.growth) {
+        stats = statStrip([
+          [s.expectReturn.stable, '稳健回报'],
+          [s.expectReturn.growth, '进取回报']
+        ]);
+      }
+    } else if (v === 'franchise') {
       if (role === 'demand') {
         title = s.title || s.name || '';
         parts = ['资质招商', '项目合作'];
@@ -3376,7 +3665,7 @@ window.ListFooter = (function () {
     /* 已在封禁页则不跳转 */
     if (location.pathname.indexOf('banned.html') >= 0) return;
     /* 登录页不跳转（让登录流程完成） */
-    if (location.pathname.indexOf('login.html') >= 0 || location.pathname.indexOf('register.html') >= 0) return;
+    if (location.pathname.indexOf('login.html') >= 0) return;
     injectBannedBanner();
   }
   if (document.readyState === 'loading') {
@@ -3508,7 +3797,7 @@ window.ListFooter = (function () {
     if (window.PromoCards) return;
     var root = window.__ROOT__ || '';
     var s = document.createElement('script');
-    s.src = root + 'js/promo-cards.js?v=20261218b';
+    s.src = root + 'js/promo-cards.js?v=20261126d';
     s.async = true;
     document.head.appendChild(s);
   }
@@ -3537,6 +3826,7 @@ window.ListFooter = (function () {
   var TYPE_MAP = {
     construction: { cls: 'bluev', text: '蓝V', icon: 'vshield' },
     agency:       { cls: 'goldv', text: '金V', icon: 'vshield' },
+    province:     { cls: 'redv',  text: '红V', icon: 'vshield' },
     partner:      { cls: 'exclusive', text: '专属', icon: 'crown' },
     individual:   { cls: 'individual', text: '个人合伙人', icon: 'partner' }
   };
@@ -3559,7 +3849,50 @@ window.ListFooter = (function () {
       '<span class="id-badge-text">' + text + '</span></span>';
   }
 
-  window.IdBadge = { render: render, html: html, ICONS: ICONS, TYPE_MAP: TYPE_MAP };
+  /* [身份对齐 2026-12-05] 会员权益标签（VIP/SVIP）。
+     权益标签与身份 V 分离：身份徽标在前，权益标签在后同行并列；个人买会员不变蓝V。
+     tier: vip / svip；非会员返回空串。 */
+  function memberTag(tier, size) {
+    if (tier !== 'vip' && tier !== 'svip') return '';
+    var sizeCls = size && size !== 'md' ? ' id-badge-' + size : '';
+    var cls = tier === 'svip' ? 'member-tag-svip' : 'member-tag-vip';
+    var text = tier === 'svip' ? 'SVIP' : 'VIP';
+    return '<span class="id-badge member-tag ' + cls + sizeCls + '">' +
+      '<span class="id-badge-text">' + text + '</span></span>';
+  }
+
+  /* [身份对齐 2026-12-05] 统一身份徽标收口：根据派生身份对象返回身份徽标串。
+     优先级：省代红V > 企业蓝/金V（多资质并列）> 个人合伙人专属/个人合伙人；无V 不渲染。
+     idy 为 deriveIdentity() 结果；返回 HTML 字符串。 */
+  function identityBadges(idy) {
+    if (!idy) return '';
+    var out = [];
+    /* 省代（含负责人/成员）红V + 文字角标 */
+    if (idy.agent && idy.agent.active) {
+      var roleText = idy.agentRole === 'staff' ? '省代成员' : '省代负责人';
+      out.push(render('province') + '<span class="id-badge-role">' + roleText + '</span>');
+      return out.join('');
+    }
+    var types = idy.entryTypes || [];
+    if (idy.enterprise === 'resident') {
+      if (types.indexOf('agency') >= 0) out.push(render('agency'));
+      if (types.indexOf('construction') >= 0) out.push(render('construction'));
+    }
+    if (idy.partner && idy.identities && idy.identities.indexOf('partner') >= 0) {
+      out.push(render('individual'));
+    }
+    return out.join('');
+  }
+
+  /* 组合徽标：身份徽标在前，会员权益标签在后。返回 { identity, member, html } */
+  function badges(idy, size) {
+    var identity = identityBadges(idy);
+    var member = memberTag(idy && idy.memberTier, size);
+    return { identity: identity, member: member, html: (identity + (member ? ' ' + member : '')) };
+  }
+
+  window.IdBadge = { render: render, html: html, ICONS: ICONS, TYPE_MAP: TYPE_MAP,
+    memberTag: memberTag, identityBadges: identityBadges, badges: badges };
 })();
 /* ============================================================================
    入驻档位系统 EntryTier
@@ -4062,4 +4395,25 @@ window.PayOrder = (function () {
     return first ? (first.id != null ? first.id : first.key) : '';
   }
   return { KEY: KEY, LABEL: LABEL, get: get, set: set, sort: sort, defaultId: defaultId };
+})();
+
+/* ================= 账号注销审核中 · 全局只读锁标记 =================
+   pending / approved 状态下，给 body 挂 data-closing-lock，供各页面视觉置灰与守卫判断；
+   游客、normal、rejected、closed 均不挂锁。事件驱动同步，避免跨页面残留。 */
+(function () {
+  function sync() {
+    if (!document.body) return;
+    var closing = !!(window.DataBus && typeof DataBus.isClosing === 'function' && DataBus.isClosing());
+    var st = (window.UI && UI.state) ? UI.state.get() : {};
+    var isGuest = st.loggedIn === false || st.status === 'guest';
+    document.body.toggleAttribute('data-closing-lock', closing && !isGuest);
+  }
+  function boot() {
+    sync();
+    ['engchain:close', 'engchain:login', 'engchain:state', 'engchain:store-change'].forEach(function (ev) {
+      window.addEventListener(ev, sync);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();

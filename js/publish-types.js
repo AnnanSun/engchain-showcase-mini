@@ -119,6 +119,18 @@
       nav: '发布找服务需求', desc: '你要办资质、做检测、上保险等，选分类直达',
       serviceCats: true
     },
+    'investment-supply': {
+      cat: '资金投资', role: 'supply', group: 'resource', detailLevel: 'brief',
+      label: '资金投资-挂牌', sub: '出资找项目 / 股权合作',
+      guideLabel: '我有资金找项目', guideSub: '出资方挂牌投资意向，对接工程与股权标的',
+      nav: '发布投资挂牌', desc: '出资找项目、联合出资或资产融资'
+    },
+    'investment-demand': {
+      cat: '资金投资', role: 'demand', group: 'resource', detailLevel: 'brief',
+      label: '资金需求-融资意向', sub: '项目找资金 / 融资',
+      guideLabel: '我有项目找资金', guideSub: '项目方发布融资、借款或联合出资意向',
+      nav: '发布融资意向', desc: '项目找资金，对接出资方'
+    },
 
   };
 
@@ -166,11 +178,155 @@
     'personnel-demand': { l1: ['construction', 'agency'] },
     'talent-supply':   null, /* 个人应聘通道，范围由现有应聘资格闸口处理 */
     'agency-supply':   { l1: ['agency'] },
-    'agency-demand':   { l1: '*' }
+    'agency-demand':   { l1: '*' },
+    'investment-supply': { l1: '*' },
+    'investment-demand': { l1: '*' }
   };
   Object.keys(PUBLISH_TYPES).forEach(function (k) {
     PUBLISH_TYPES[k].publishScope = PUBLISH_SCOPES[k] || null;
   });
+
+  /* ================================================================
+   * 详细类八子类型 · 三维发布权限矩阵（后台可自定义，替代旧 l1/l2/l3 经营范围）
+   * 规则之间 OR（任一规则命中即放行）；单条规则内三维 AND（同时满足）。
+   * 某维为 ['*'] 表示该维不限门槛。
+   *   身份维 roles:   registered=注册用户 / verified=实名个人 / enterprise=企业认证
+   *                  / resident-construction=企业入驻·建筑 / resident-agency=企业入驻·服务商
+   *   会员维 tiers:  none=无 / vip / svip / *=不限
+   *   分销维 partners: none=无 / partner=个人合伙人 / agent=省代 / *=不限
+   * 说明：本矩阵仅约束详细类八子类型；简要类 BRIEF7 / 人才应聘 TALENT 维持原闸口。
+   * ================================================================ */
+  var DETAIL_MATRIX = {
+    'material-supply': { name: '材料-供应', rules: [
+      { roles: ['resident-construction'], tiers: ['*'], partners: ['none'] },
+      { roles: ['enterprise'], tiers: ['*'], partners: ['none'] },
+      { roles: ['verified'], tiers: ['vip', 'svip'], partners: ['none'] },
+      { roles: ['*'], tiers: ['*'], partners: ['agent'] } ]},
+    'labor-supply': { name: '劳务-供应', rules: [
+      { roles: ['resident-construction'], tiers: ['*'], partners: ['none'] },
+      { roles: ['enterprise'], tiers: ['*'], partners: ['none'] },
+      { roles: ['verified'], tiers: ['vip', 'svip'], partners: ['none'] },
+      { roles: ['*'], tiers: ['*'], partners: ['agent'] } ]},
+    'equipment-supply': { name: '设备-供应', rules: [
+      { roles: ['resident-construction'], tiers: ['*'], partners: ['none'] },
+      { roles: ['enterprise'], tiers: ['*'], partners: ['none'] },
+      { roles: ['verified'], tiers: ['vip', 'svip'], partners: ['none'] },
+      { roles: ['*'], tiers: ['*'], partners: ['agent'] } ]},
+    'transport-supply': { name: '运输-供应', rules: [
+      { roles: ['resident-construction'], tiers: ['*'], partners: ['none'] },
+      { roles: ['enterprise'], tiers: ['*'], partners: ['none'] },
+      { roles: ['verified'], tiers: ['vip', 'svip'], partners: ['none'] },
+      { roles: ['*'], tiers: ['*'], partners: ['agent'] } ]},
+    'franchise-supply': { name: '建筑企业-招商', rules: [
+      { roles: ['resident-construction'], tiers: ['*'], partners: ['none'] },
+      { roles: ['enterprise'], tiers: ['*'], partners: ['none'] },
+      { roles: ['verified'], tiers: ['vip', 'svip'], partners: ['none'] },
+      { roles: ['*'], tiers: ['*'], partners: ['agent'] } ]},
+    'trade-supply': { name: '建企转让-需求', rules: [
+      { roles: ['resident-construction'], tiers: ['*'], partners: ['none'] },
+      { roles: ['enterprise'], tiers: ['*'], partners: ['none'] },
+      { roles: ['verified'], tiers: ['vip', 'svip'], partners: ['none'] },
+      { roles: ['*'], tiers: ['*'], partners: ['agent'] } ]},
+    'personnel-demand': { name: '人才-招聘', rules: [
+      { roles: ['resident-construction', 'resident-agency'], tiers: ['*'], partners: ['none'] },
+      { roles: ['enterprise'], tiers: ['*'], partners: ['none'] },
+      { roles: ['verified'], tiers: ['vip', 'svip'], partners: ['none'] },
+      { roles: ['*'], tiers: ['*'], partners: ['agent'] } ]},
+    'agency-supply': { name: '提供服务-服务商', rules: [
+      { roles: ['resident-agency'], tiers: ['*'], partners: ['none'] },
+      { roles: ['enterprise'], tiers: ['*'], partners: ['none'] },
+      { roles: ['verified'], tiers: ['vip', 'svip'], partners: ['none'] },
+      { roles: ['*'], tiers: ['*'], partners: ['agent'] } ]}
+  };
+
+  /* 三维选项枚举（供后台编辑页下拉复用） */
+  var MATRIX_ROLE_OPTIONS = [
+    { v: 'registered', label: '注册用户' },
+    { v: 'verified', label: '实名个人' },
+    { v: 'professional', label: '持证个人入驻' },
+    { v: 'partner', label: '个人合伙人' },
+    { v: 'enterprise', label: '企业认证' },
+    { v: 'resident-construction', label: '企业入驻·建筑' },
+    { v: 'resident-agency', label: '企业入驻·服务商' }
+  ];
+  var MATRIX_TIER_OPTIONS = [
+    { v: 'none', label: '无' }, { v: 'vip', label: 'VIP' }, { v: 'svip', label: 'SVIP' }, { v: '*', label: '全部' }
+  ];
+  var MATRIX_PARTNER_OPTIONS = [
+    { v: 'none', label: '无' }, { v: 'partner', label: '个人合伙人' }, { v: 'agent', label: '省代' }, { v: '*', label: '全部' }
+  ];
+  var MATRIX_LS_KEY = 'engchain-detail-matrix';
+
+  /* 读取矩阵：静态初值 + LS 自定义覆盖（后台保存后合并） */
+  function getDetailMatrix() {
+    var base = JSON.parse(JSON.stringify(DETAIL_MATRIX));
+    try {
+      var raw = localStorage.getItem(MATRIX_LS_KEY);
+      if (raw) {
+        var custom = JSON.parse(raw) || {};
+        Object.keys(custom).forEach(function (k) {
+          if (base[k] && custom[k].rules) base[k].rules = custom[k].rules;
+        });
+      }
+    } catch (e) {}
+    return base;
+  }
+
+  /* 由身份快照推导当前用户命中的身份维集合（可命中多个） */
+  function matrixUserRoles(idy) {
+    var out = [];
+    if (!idy || idy.isGuest) return out;
+    var ent = idy.enterprise || 'none', per = idy.personal || 'none';
+    if (ent === 'verified') out.push('enterprise');
+    if (ent === 'resident') {
+      var et = idy.entryTypes || [];
+      if (et.indexOf('construction') >= 0) out.push('resident-construction');
+      if (et.indexOf('agency') >= 0) out.push('resident-agency');
+      if (!et.length) { out.push('resident-construction'); out.push('resident-agency'); }
+    }
+    /* 个人线：实名底座 verified 始终带出；持证个人入驻 professional、个人合伙人 partner
+       单独入角色维，便于后台矩阵按身份分别勾选可发的 2 级类型 */
+    if (per === 'verified') out.push('verified');
+    if (per === 'professional' || per === 'full') { out.push('verified'); out.push('professional'); }
+    if (per === 'partner') { out.push('verified'); out.push('partner'); }
+    if (!out.length) out.push('registered');
+    return out;
+  }
+  function matrixUserTier(idy) { return (idy && idy.memberTier) || 'none'; }
+  function matrixUserPartner(idy) {
+    if (idy && idy.agent && idy.agent.active) return 'agent';
+    if (idy && idy.partner) return 'partner';
+    return 'none';
+  }
+  /* 维命中：列表含 * 或与当前值有交集即通过 */
+  function _mHit(list, vals) {
+    if (!list || !list.length || list.indexOf('*') >= 0) return true;
+    for (var i = 0; i < vals.length; i++) { if (list.indexOf(vals[i]) >= 0) return true; }
+    return false;
+  }
+  /* 单条规则：三维 AND */
+  function _ruleHit(rule, ur, tier, part) {
+    return _mHit(rule.roles, ur) && _mHit(rule.tiers, [tier]) && _mHit(rule.partners, [part]);
+  }
+  /* 八类矩阵判定：未列入矩阵的类型放行（交给原闸口）；规则间 OR */
+  function matrixOk(key, acc) {
+    var idy = (acc && acc.identity) || {};
+    var cfg = getDetailMatrix()[key];
+    if (!cfg) return { ok: true, matrixManaged: false };
+    var ur = matrixUserRoles(idy), tier = matrixUserTier(idy), part = matrixUserPartner(idy);
+    var rules = cfg.rules || [];
+    for (var i = 0; i < rules.length; i++) {
+      if (_ruleHit(rules[i], ur, tier, part)) return { ok: true, matrixManaged: true };
+    }
+    return { ok: false, reason: '当前身份暂不可发布该信息', matrixKey: key, matrixManaged: true };
+  }
+
+  /* 判断类型是否受详细类矩阵管理（八子类型）；受管理类的准入只由矩阵 matrixOk 决定，
+     不再被 publishGate 的身份×会员硬编码拦截，可由后台按 2 级类型逐条勾选放开 */
+  function isManagedDetail(key) {
+    var m = getDetailMatrix();
+    return !!(m && m[key]);
+  }
 
   /* 从账号解析企业多标签 entTypes：优先身份快照，回退入驻记录/旧 L1 数组 */
   function entTypesOfAccount(acc) {
@@ -203,30 +359,33 @@
     return '当前企业类型不可发布该信息';
   }
 
-  /* 当前身份可发布的 16 类列表（按新权限口径）：
+  /* 当前身份可发布列表（以统一闸口 publishGate.publishableTypes 为准）：
      - 游客/未认证：不可发布
-     - 个人认证（实名）/个人入驻：仅简要类（应聘类个人仅人才应聘-需求）
-     - 企业认证/入驻：详细类 + 简要类，并叠加企业经营类别范围判定
-     - 单一合伙人身份：仅分销推荐，不直接发布（返回空） */
+     - 个人认证（实名）：简要类 BRIEF7
+     - 个人合伙人：叠加于实名个人之上，继承实名简要类 BRIEF7；不获得人才应聘 TALENT
+     - 持证个人入驻(professional)：简要类 BRIEF7 + 人才应聘 TALENT
+     - 企业认证/入驻：详细类 + 简要类，并叠加企业经营类别范围判定 */
   function availableTypesByAccount(acc) {
     var out = [];
     try {
-      /* acc 为 entryAccess() 返回对象（含 identity=deriveIdentity() 结果） */
+      /* acc 为 entryAccess() 返回对象（含 identity=deriveIdentity() 结果）。
+         候选集合：非矩阵类以 publishGate.publishableTypes 为准；
+         矩阵管理的详细类八子类型全量纳入候选，再由 matrixOk 按身份/会员/分销三维过滤，
+         不再依赖 publishableTypes 是否把该类型塞进集合（实名/持证/合伙人也能被后台矩阵放开）。 */
       var idy = (acc && acc.identity) ? acc.identity : {};
-      var isEnterprise = idy.enterprise === 'verified' || idy.enterprise === 'resident';
-      var isPersonal = idy.personal === 'verified' || idy.personal === 'professional' || idy.personal === 'full';
-      var isApplicant = idy.personal === 'professional' || idy.personal === 'full';
-      var isPurePartner = idy.personal === 'partner' && !isEnterprise;
-      if (isPurePartner) return out; /* 单一合伙人身份仅分销推荐，不直接发布 */
-      Object.keys(PUBLISH_TYPES).forEach(function (k) {
+      var cand = {};
+      if (global.publishGate && typeof global.publishGate.publishableTypes === 'function') {
+        global.publishGate.publishableTypes(idy).forEach(function (k) { cand[k] = true; });
+      }
+      var managed = getDetailMatrix();
+      Object.keys(managed).forEach(function (k) { cand[k] = true; });
+      Object.keys(cand).forEach(function (k) {
         var t = PUBLISH_TYPES[k];
-        if (t.hide) return;
-        if (t.detailLevel === 'detail' && !isEnterprise) return;
-        if (t.detailLevel === 'brief' && !isEnterprise && !isPersonal) return;
-        /* 人才应聘-需求仅应聘类个人可发（企业侧不代发求职） */
-        if (t.cat === '求职' && !isApplicant) return;
-        /* 企业经营类别范围判定（供应侧收紧，需求侧不限） */
-        if (!scopeOkForAccount(k, acc)) return;
+        if (!t || t.hide) return;
+        var mo = matrixOk(k, acc); if (!mo.ok) return;
+        /* 受矩阵管理的八类已由身份/会员/分销三维判定，不再叠加旧 l1/l2 经营范围；
+           非矩阵类型（简要类）维持旧企业范围判定 */
+        if (!mo.matrixManaged && !scopeOkForAccount(k, acc)) return;
         out.push(k);
       });
     } catch (e) { out = []; }
@@ -249,20 +408,23 @@
     return all.filter(function (k) { return !role || PUBLISH_TYPES[k].role === role; });
   }
 
-  /* 单类型发布资格判定：先过现有认证闸口，再叠加企业范围；返回 { ok, reason } */
+  /* 单类型发布资格判定：先过新统一闸口（身份 × 会员），再叠加企业范围；返回 { ok, reason } */
   function canPublishType(typeKey, acc) {
     var t = PUBLISH_TYPES[typeKey];
     if (!t || t.hide) return { ok: false, reason: '类型不存在或已下架' };
     var idy = (acc && acc.identity) || {};
-    var isEnterprise = idy.enterprise === 'verified' || idy.enterprise === 'resident';
-    var isPersonal = idy.personal === 'verified' || idy.personal === 'professional' || idy.personal === 'full';
-    var isApplicant = idy.personal === 'professional' || idy.personal === 'full';
-    var isPurePartner = idy.personal === 'partner' && !isEnterprise;
-    if (isPurePartner) return { ok: false, reason: '合伙人仅可分销推荐，不能直接发布' };
-    if (t.detailLevel === 'detail' && !isEnterprise) return { ok: false, reason: '需企业认证' };
-    if (t.detailLevel === 'brief' && !isEnterprise && !isPersonal) return { ok: false, reason: '需认证' };
-    if (t.cat === '求职' && !isApplicant) return { ok: false, reason: '需专业入驻' };
-    if (!scopeOkForAccount(typeKey, acc)) return { ok: false, reason: scopeDeniedReason(typeKey) };
+    /* 非矩阵类（简要类 BRIEF7 / 人才应聘 TALENT）维持 publishGate 身份×会员闸口；
+       矩阵管理的详细类八子类型跳过 publishGate，准入只由身份/会员/分销三维矩阵决定，
+       后台可按 2 级类型逐条为不同身份勾选放开。 */
+    if (!isManagedDetail(typeKey) && global.publishGate && typeof global.publishGate.canPublishType === 'function') {
+      if (!global.publishGate.canPublishType(idy, typeKey)) {
+        var br = global.publishGate.blockReason(idy, typeKey);
+        return { ok: false, reason: br.reason };
+      }
+    }
+    var mo = matrixOk(typeKey, acc); if (!mo.ok) return { ok: false, reason: mo.reason };
+    /* 受矩阵管理的八类跳过旧 l1/l2 经营范围；非矩阵类型（简要类）维持旧判定 */
+    if (!mo.matrixManaged && !scopeOkForAccount(typeKey, acc)) return { ok: false, reason: scopeDeniedReason(typeKey) };
     return { ok: true };
   }
 
@@ -278,4 +440,13 @@
   global.canPublishType = canPublishType;
   global.publishScopeOf = function (key) { var t = PUBLISH_TYPES[key]; return t ? t.publishScope : null; };
   global.entTypesOfAccount = entTypesOfAccount;
+  /* 三维矩阵：读取器 + 选项枚举 + LS 键（供后台编辑页复用） */
+  global.detailMatrix = {
+    get: getDetailMatrix,
+    roleOptions: MATRIX_ROLE_OPTIONS,
+    tierOptions: MATRIX_TIER_OPTIONS,
+    partnerOptions: MATRIX_PARTNER_OPTIONS,
+    lsKey: MATRIX_LS_KEY,
+    matrixOk: matrixOk
+  };
 })(window);

@@ -12,8 +12,9 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
 </script><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>企业工商认证 · 工程链</title>
-<link rel="stylesheet" href="../../css/app.css?v=20261129a">
-<link rel="stylesheet" href="../../css/liquid-cta.css?v=20260928183624">
+<link rel="stylesheet" href="../../css/app.css?v=20261223">
+<link rel="stylesheet" href="../../css/guest-gate.css">
+<link rel="stylesheet" href="../../css/liquid-cta.css?v=20261223">
 </head>
 <body>
 <div class="phone">
@@ -271,11 +272,13 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
   </div>
 </div>
 
-<script src="../../js/data.js?v=20261212c"></script>
-<script src="../../js/common.js?v=20261129a"></script>
-<script src="../../js/stores.js?v=20261212c"></script>
-<script src="../../js/databus.js?v=20261221"></script>
-<script src="../../js/image-source-sheet.js?v=20261122"></script>
+<script src="../../js/data.js?v=20261223"></script>
+<script src="../../js/common.js?v=20261223"></script>
+<script src="../../js/stores.js?v=20261223"></script>
+<script src="../../js/pay-password.js?v=20261223"></script>
+<script src="../../js/databus.js?v=20261223b"></script>
+<script src="../../js/track.js"></script><script src="../../js/guest-gate.js"></script>
+<script src="../../js/image-source-sheet.js?v=20261223"></script>
 <script>
 (function(){window.__ROOT__='../../';
 /* 认证费取 ModeStore.certFee（标准价 ¥498 首次核验，无划线）；年度年审另走 ModeStore.reviewFee（¥599/年）。
@@ -447,6 +450,9 @@ function render(){
   else{box='form-box';initForm(a);}
   document.getElementById(box).style.display='block';
   document.querySelector('.ae-scroll').style.paddingBottom=(box==='form-box')?'96px':'28px';
+  /* 审核中/驳回/已通过/门禁态：隐藏独立支付提交栏，仅表单态可见，避免审核中重复支付/提交 */
+  var cta=document.querySelector('.ae-cta');
+  if(cta){ cta.style.display=(box==='form-box')?'':'none'; }
 }
 function initForm(a){
   document.getElementById('in-co').value=a.enterprise.co||st.company||'';
@@ -773,6 +779,11 @@ window.submitAnnualReview = function(){
 function validUscc(c){return /^[0-9A-HJ-NPQRTUWXY]{18}$/.test(c.toUpperCase());}
 
 window.payEnterprise=function(){
+  /* [Q8 · D型] 游客先弹统一登录门，不进入企业认证支付/提交 */
+  if(window.GuestGate && (function(){try{var s=JSON.parse(localStorage.getItem('engchain-state')||'{}');return !(s&&s.loggedIn);}catch(e){return true;}})()){
+    GuestGate.open({mode:'overlay',icon:'shield',badge:'游客模式',title:'登录后提交企业认证',note:'企业工商认证与缴费需先登录账号，登录后填写执照信息并进入审核。',benefits:['登录后填写企业名称、信用代码与法人信息','缴费后进入平台两级审核，通过后全站生效','认证信息加密留档，变更可申请复核'],btnText:'去登录 / 注册',btnHref:'../auth/login.html'});
+    return;
+  }
   var co=document.getElementById('in-co').value.trim();
   var shortName=document.getElementById('in-short').value.trim();
   var code=document.getElementById('in-code').value.trim().toUpperCase();
@@ -857,7 +868,7 @@ window.payEnterprise=function(){
       html+='</div>';
     }
     /* [PayBar] 协议勾选 */
-    html+='<label class="pay-agree" id="sheetAgree" style="margin:2px 0 10px;"><span class="pa-box"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span><span>我已阅读并同意<a href="auth.html">《企业认证服务协议》</a></span></label>';
+    html+='<label class="pay-agree" id="sheetAgree" style="margin:2px 0 10px;"><span class="pa-box"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span><span>我已阅读并同意<a href="../agreement/user.html#enterprise-auth">《企业认证服务协议》</a></span></label>';
     /* 支付按钮 */
     var btnText=payMethod==='corp'?'提交审核（转账后上传凭证）':'立即支付';
     html+='<button class="btn btn-primary btn-block" id="cfm-pay" style="margin-top:6px;">'+btnText+'</button>';
@@ -878,14 +889,29 @@ window.payEnterprise=function(){
         refreshPaySheet();
       });
     });
-    var ag=document.getElementById('sheetAgree');if(ag)ag.addEventListener('click',function(e){if(e.target.tagName==='A')return;this.classList.toggle('on');});
+    var ag=document.getElementById('sheetAgree');if(ag)ag.addEventListener('click',function(e){
+      if(e.target.tagName==='A'){
+        e.preventDefault();
+        UI.agreementModal({ title: '企业认证服务协议', items: [{ anchor: 'enterprise-auth', title: '企业认证服务协议' }], okText: '同意', agreeRow: ag,
+          onAgree: function(){ ag.classList.add('on'); },
+          onReject: function(){ ag.classList.remove('on'); } });
+        return;
+      }
+      this.classList.toggle('on');
+    });
     var payBtn=document.getElementById('cfm-pay');
     if(payBtn)payBtn.onclick=function(){
       var ag=document.getElementById('sheetAgree');
       if(ag&&!ag.classList.contains('on')){
-        UI.dialog({title:'确认协议',text:'请确认您已阅读并同意<a href="auth.html">《企业认证服务协议》</a>',ok:'确认并继续支付',cancel:'取消',onOk:function(){
+        var dlg=UI.dialog({title:'确认协议',text:'请确认您已阅读并同意<a href="../agreement/user.html#enterprise-auth">《企业认证服务协议》</a>',ok:'确认并继续支付',cancel:'取消',onOk:function(){
           ag.classList.add('on'); payBtn.click();
         }});
+        var dlgLink=dlg.querySelector('.d-text a');
+        if(dlgLink)dlgLink.addEventListener('click',function(ev){
+          ev.preventDefault();
+          UI.agreementModal({ title: '企业认证服务协议', items: [{ anchor: 'enterprise-auth', title: '企业认证服务协议' }], okText: '确认并继续支付', agreeRow: ag,
+            onAgree: function(){ ag.classList.add('on'); dlg.close(); payBtn.click(); } });
+        });
         return;
       }
       UI.closeSheet();
@@ -894,10 +920,18 @@ window.payEnterprise=function(){
         setTimeout(function(){location.href='auth-result.html?type=enterprise&state=reviewing';},800);
         return;
       }
-      var r=DataBus.authApply('enterprise',payload,fee);
-      if(r&&r.error){UI.toast(r.error,'warn');return;}
-      UI.toast(payMethod==='wechat'?'微信支付成功，已进入平台审核':payMethod==='alipay'?'支付宝支付成功，已进入平台审核':'支付成功，已进入平台审核','ok');
-      setTimeout(function(){location.href='auth-result.html?type=enterprise&state=reviewing';},800);
+      /* 余额支付前置支付密码闸门；微信/支付宝放行不拦 */
+      PayPwdGate.check({
+        method: payMethod,
+        detail: '本次支付 · ¥' + Number(fee).toFixed(2),
+        onPass: function () {
+          var r=DataBus.authApply('enterprise',payload,fee);
+          if(r&&r.error){UI.toast(r.error,'warn');return;}
+          UI.toast(payMethod==='wechat'?'微信支付成功，已进入平台审核':payMethod==='alipay'?'支付宝支付成功，已进入平台审核':'支付成功，已进入平台审核','ok');
+          setTimeout(function(){location.href='auth-result.html?type=enterprise&state=reviewing';},800);
+        },
+        onCancel: function () { /* 取消校验：停留支付面板，不提交、不扣费 */ }
+      });
     };
   }
   UI.sheet().html(paySheetHtml()).show();
@@ -911,9 +945,17 @@ document.getElementById('in-short').addEventListener('input',function(){
 window.renew=function(){
   var avail=window.BalanceStore?BalanceStore.available():0;
   UI.dialog({title:'年度年审确认',text:'年度年审费用 <b style="color:var(--primary)">'+reviewTxt+'</b>，当前余额 ¥'+avail.toLocaleString()+'，年审通过后有效期顺延 365 天。',ok:'确认年审',cancel:'取消',onOk:function(){
-    var r=DataBus.authRenew(reviewFee);
-    if(r&&r.error){UI.toast(r.error,'warn');return;}
-    UI.toast('年审成功，有效期已延长','ok');render();
+    /* 余额支付前置支付密码闸门 */
+    PayPwdGate.check({
+      method: 'balance',
+      detail: '本次支付 · ' + reviewTxt,
+      onPass: function () {
+        var r=DataBus.authRenew(reviewFee);
+        if(r&&r.error){UI.toast(r.error,'warn');return;}
+        UI.toast('年审成功，有效期已延长','ok');render();
+      },
+      onCancel: function () { /* 取消校验：不扣费、不延长有效期 */ }
+    });
   }});
 };
   /* [FEAT 9.2-3] 提交某一维核验材料：统一来源选择弹窗，「本机图片」演示上传后提交 */
@@ -1054,7 +1096,7 @@ window.addEventListener('engchain:auth',render);
 .ae-cond{max-height:0;overflow:hidden;opacity:0;transition:max-height .35s var(--e-out),opacity .3s var(--e-out),margin-bottom .35s var(--e-out);margin-bottom:0;}
 .ae-cond.open{max-height:160px;opacity:1;margin-bottom:14px;}
 </style>
-<script src="../../js/liquid-glass.iife.js?v=2026100310"></script>
-<script src="../../js/liquid-cta.js?v=20260928184535"></script>
+<script src="../../js/liquid-glass.iife.js?v=20261223"></script>
+<script src="../../js/liquid-cta.js?v=20261223"></script>
 </body>
 </html>

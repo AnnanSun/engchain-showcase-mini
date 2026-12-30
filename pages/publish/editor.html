@@ -12,8 +12,8 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
 
 })();
 </script><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,">
-<title>发布信息 · 工程链</title><link rel="stylesheet" href="../../css/app.css?v=20261129a"><link rel="stylesheet" href="../../css/guest-gate.css">
-<link rel="stylesheet" href="editor.css?v=202611222405">
+<title>发布信息 · 工程链</title><link rel="stylesheet" href="../../css/app.css?v=20261223"><link rel="stylesheet" href="../../css/guest-gate.css">
+<link rel="stylesheet" href="editor.css?v=20261223">
 <style>
 /* 参考弹窗体系 2026-11-04 增补（兜底子类空态 / 品名板层级 / 填入定位高亮）：不改 editor.css，样式内联于本页 */
 .ref-empty-row { padding:2px 0; }
@@ -55,7 +55,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
 .subname-bubble-sub { display:block; margin-top:2px; color:var(--text-3); font-size:11px; }
 @keyframes subnameBubbleIn { from { opacity:0; transform:translateY(-3px); } to { opacity:1; transform:none; } }
 </style>
-<link rel="stylesheet" href="../../css/liquid-cta.css?v=20260928183624">
+<link rel="stylesheet" href="../../css/liquid-cta.css?v=20261223">
 </head>
 <body>
 <div class="phone editor-page">
@@ -656,8 +656,8 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
   </button>
 </div>
 
-<script src="../../js/common.js?v=20261129a"></script><script src="../../js/image-source-sheet.js?v=20261122"></script><script src="../../js/publish-catalog.js"></script><script src="../../js/enterprise-taxonomy.js"></script><script src="../../js/pickx.js?v=202611221550"></script><script src="../../js/data.js?v=20261212c"></script><script src="../../js/stores.js?v=20261212c"></script><script src="../../js/publish-types.js"></script><script src="../../js/publish-type-sheet.js"></script><script src="../../js/publish-type-layouts.js?v=202611222355"></script><script src="../../js/databus.js?v=20261221"></script><script src="../../js/pay-password.js?v=20261221a"></script><script src="../../js/publish-workbench.js"></script><script src="../../js/guest-gate.js"></script><!-- M4-1 补接：本省免解锁守卫（预览复用 detail.js UnlockStore 口径） --><script src="../../js/agent-store.js"></script><script src="../../js/agent-region.js"></script><script src="../../js/privacy-guard.js"></script><script src="../../js/pay-promo.js?v=20261126d"></script>
-<script src="../../js/unlock-pricing.js?v=20261126b"></script><script src="../../js/unlock-core.js?v=20261128a"></script><script src="../../js/file-download.js?v=2"></script><script src="../../js/sanitize.js?v=1"></script><script src="../../js/detail.js?v=20261127"></script><script src="../../js/talent-adapter.js"></script>
+<script src="../../js/common.js?v=20261223"></script><script src="../../js/image-source-sheet.js?v=20261223"></script><script src="../../js/publish-catalog.js"></script><script src="../../js/enterprise-taxonomy.js"></script><script src="../../js/pickx.js?v=20261223"></script><script src="../../js/data.js?v=20261223"></script><script src="../../js/stores.js?v=20261223"></script><script src="../../js/publish-types.js"></script><script src="../../js/publish-type-sheet.js"></script><script src="../../js/publish-type-layouts.js?v=20261223"></script><script src="../../js/databus.js?v=20261223b"></script><script src="../../js/pay-password.js?v=20261223"></script><script src="../../js/publish-workbench.js"></script><script src="../../js/guest-gate.js"></script><!-- M4-1 补接：本省免解锁守卫（预览复用 detail.js UnlockStore 口径） --><script src="../../js/agent-store.js"></script><script src="../../js/agent-region.js"></script><script src="../../js/privacy-guard.js"></script><script src="../../js/pay-promo.js?v=20261223"></script>
+<script src="../../js/unlock-pricing.js?v=20261223"></script><script src="../../js/unlock-core.js?v=20261223"></script><script src="../../js/file-download.js?v=20261223"></script><script src="../../js/sanitize.js?v=20261223"></script><script src="../../js/detail.js?v=20261223"></script><script src="../../js/talent-adapter.js"></script>
 <script>
 (function () {
   /* ===== 身份门控 ===== */
@@ -1229,7 +1229,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
     var viaSeller = false;
     try { viaSeller = new URLSearchParams(location.search).get('via') === 'seller'; } catch (e) { viaSeller = false; }
     agencyLocked = viaSeller && isAgency;
-    /* v2 叠加身份矩阵白名单：按账号实时计算当前方向可发布品类（publishableCats 见 js/stores.js?v=20261212c） */
+    /* v2 叠加身份矩阵白名单：按账号实时计算当前方向可发布品类（publishableCats 见 js/stores.js?v=20261223） */
     var allowList = [];
     try { allowList = (window.publishableCats && publishableCats(acc, role)) || []; } catch (e) { allowList = []; }
     var inAllow = function (cat) { return allowList.indexOf(cat) >= 0; };
@@ -12656,8 +12656,8 @@ fillData = function(d) {
 })();
 </script>
 
-<script src="../../js/liquid-glass.iife.js?v=2026100310"></script>
-<script src="../../js/liquid-cta.js?v=20260928184535"></script>
+<script src="../../js/liquid-glass.iife.js?v=20261223"></script>
+<script src="../../js/liquid-cta.js?v=20261223"></script>
 
 <style>
 /* ═══ 阶段⑦-B P1：类型切换底部弹窗 .pts-sheet 真折射玻璃（页面内样式，不改共享 liquid-popup.css）═══

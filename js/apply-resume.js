@@ -224,21 +224,45 @@
     var rec = unlockRec(ap, src);
     var g = UnlockCore.gate();
     if (!g.pass) {
-      UI.dialog({
-        title: g.isGuest ? '登录后查看完整信息' : '完成实名认证后解锁',
-        text: g.isGuest ? '注册登录后可浏览公开投递；完成实名认证后即可解锁完整联系方式与档案。' : '<b>实名认证免费</b>，完成后即可解锁完整信息；也可使用积分解锁。',
-        ok: g.isGuest ? '去登录 / 注册' : '去实名认证', cancel: '再看看',
-        onOk: function () { location.href = g.isGuest ? '../auth/login.html' : 'auth-personal.html'; }
-      });
+      if (g.isGuest) {
+        /* P0-4：游客点解锁 → GuestGate overlay 统一登录引导（四项卖点 + 组件自动附 redirect 回流）；
+           未引入 guest-gate 时回退原 dialog，保向后兼容。 */
+        if (window.GuestGate) {
+          GuestGate.open({
+            mode: 'overlay',
+            title: '登录后查看完整信息',
+            note: '注册 / 登录即可解锁联系方式与报价，发布供需、查看企业资质。',
+            benefits: ['解锁联系方式与报价', '发布供需', '邀请返佣 / 发布激励赚收益', '查看企业资质'],
+            btnText: '登录 / 注册',
+            btnHref: '../auth/login.html',
+            altText: '再看看'
+          });
+        } else {
+          UI.dialog({
+            title: '登录后查看完整信息',
+            text: '注册登录后可浏览公开投递；完成实名认证后即可解锁完整联系方式与档案。',
+            ok: '去登录 / 注册', cancel: '再看看',
+            onOk: function () { location.href = '../auth/login.html'; }
+          });
+        }
+      } else {
+        UI.dialog({
+          title: '完成实名认证后解锁',
+          text: '<b>实名认证免费</b>，完成后即可解锁完整信息；也可使用积分解锁。',
+          ok: '去实名认证', cancel: '再看看',
+          onOk: function () { location.href = 'auth-personal.html'; }
+        });
+      }
       return;
     }
     var up = UnlockCore.priceOf(rec);
     if (up.mode === 'free') { UnlockCore.store.mark(rec); UnlockCore.recordOrder(rec, { method: 'free' }); afterUnlock(ap, { method: 'free' }); return; }
     if (UnlockCore.counter.isReached(rec)) { UI.toast('该简历已达解锁上限', 'warn'); return; }
-    var memberActive = !!(window.MemberStore && MemberStore.isActive() && up.mode === 'credit');
-    if (memberActive) { var mr = UnlockCore.pay(rec, 'credit'); if (mr.ok) afterUnlock(ap, mr); return; }
+    /* 会员不免费：仅享解锁折扣（VIP 7折 / SVIP 5折），与非会员统一进入下方支付面板选支付方式扣费。 */
 
-    var costCredit = Math.round(up.price * UnlockCore.discount());
+    /* 基数 = 划线价 original（空回退原价 price）；结果价 = round(基数 × 折扣比例)；会员/入驻折扣按身份替换、不相乘。 */
+    var basePrice = (up.original != null) ? up.original : up.price;
+    var costCredit = Math.round(basePrice * UnlockCore.discount());
     var rmb = Math.round(costCredit * UnlockCore.cnyRate());
     var balCredit = window.CreditStore ? CreditStore.read().balance : 0;
     var balCash = window.BalanceStore ? BalanceStore.available() : 0;
@@ -259,7 +283,8 @@
 
     var sh = UI.sheet();
     sh.setText('解锁联系方式与完整档案');
-    var discBadge = UnlockCore.discount() < 1 ? `<span class="disc">入驻 ${Math.round(UnlockCore.discount() * 10)} 折</span>` : '';
+    var _isMember = !!(window.MemberStore && MemberStore.isActive() && up.mode === 'credit');
+    var discBadge = UnlockCore.discount() < 1 ? `<span class="disc">${_isMember ? '会员' : '入驻'} ${Math.round(UnlockCore.discount() * 10)} 折</span>` : '';
     var methodHtml = methods.map(function (m) {
       var dis = m.ok ? '' : ' is-disabled';
       var warn = m.ok ? '' : '<span class="pm-warn">不足</span>';
@@ -295,6 +320,15 @@
     var agreeRow = document.getElementById('ar-unlock-agree');
     if (agreeRow) {
       agreeRow.addEventListener('click', function (e) {
+        if (e.target.tagName === 'A') {
+          e.preventDefault();
+          UI.agreementModal({
+            title: '信息解锁服务协议', items: [{ anchor: 'credits', title: '信息解锁服务协议' }], okText: '同意', agreeRow: agreeRow,
+            onAgree: function () { agreed = true; agreeRow.classList.add('on'); },
+            onReject: function () { agreed = false; agreeRow.classList.remove('on'); }
+          });
+          return;
+        }
         e.preventDefault();
         agreed = !agreed;
         agreeRow.classList.toggle('on', agreed);
@@ -304,35 +338,42 @@
     var paying = false;
     function doPay() {
       if (paying) return;
-      /* 仅余额支付需支付密码；积分不弹、渠道支付不弹 */
-      if (current === 'balance' && window.PayPwdGate) {
-        PayPwdGate.check({ method: 'balance', detail: '解锁简历 ¥' + rmb.toFixed(2), onPass: _runPay });
-        return;
-      }
-      _runPay();
-    }
-    function _runPay() {
-      if (paying) return;
-      paying = true;
-      var res = UnlockCore.pay(rec, current, { costCredit: costCredit });
-      if (!res.ok) {
-        paying = false;
-        if (res.reason === 'credit') {
-          UI.dialog({ title: '积分不足', text: '当前余额 ' + balCredit + ' 积分，本次解锁需 ' + costCredit + ' 积分。充值后立即可用。', ok: '去充值', cancel: '再看看', onOk: function () { location.href = '../wallet/credits.html'; } });
-        } else if (res.reason === 'balance') {
-          UI.dialog({ title: '余额不足', text: '本次解锁需 ¥' + rmb.toFixed(2) + '，当前可用余额 ¥' + balCash.toFixed(2) + '。充值后可继续支付。', ok: '去充值', cancel: '再看看', onOk: function () { location.href = '../wallet/recharge.html'; } });
-        } else { UI.toast('支付方式暂不可用，请重试', 'err'); }
-        return;
-      }
-      afterUnlock(ap, res);
+      /* 余额/积分支付前置支付密码闸门；微信/支付宝放行不拦 */
+      PayPwdGate.check({
+        method: current,
+        onPass: function () {
+          if (paying) return;
+          paying = true;
+          var res = UnlockCore.pay(rec, current, { costCredit: costCredit });
+          if (!res.ok) {
+            paying = false;
+            if (res.reason === 'credit') {
+              UI.dialog({ title: '积分不足', text: '当前余额 ' + balCredit + ' 积分，本次解锁需 ' + costCredit + ' 积分。充值后立即可用。', ok: '去充值', cancel: '再看看', onOk: function () { location.href = '../wallet/credits.html'; } });
+            } else if (res.reason === 'balance') {
+              UI.dialog({ title: '余额不足', text: '本次解锁需 ¥' + rmb.toFixed(2) + '，当前可用余额 ¥' + balCash.toFixed(2) + '。充值后可继续支付。', ok: '去充值', cancel: '再看看', onOk: function () { location.href = '../wallet/recharge.html'; } });
+            } else { UI.toast('支付方式暂不可用，请重试', 'err'); }
+            return;
+          }
+          afterUnlock(ap, res);
+        },
+        onCancel: function () { /* 取消校验：停留当前页，不扣费、不解锁 */ }
+      });
     }
     if (payBtn) payBtn.addEventListener('click', function () {
       if (!agreed) {
-        UI.dialog({ title: '确认协议', text: '请确认您已阅读并同意<a href="../agreement/user.html#credits">《信息解锁服务协议》</a>', ok: '确认并继续支付', cancel: '取消', onOk: function () {
+        var dlg = UI.dialog({ title: '确认协议', text: '请确认您已阅读并同意<a href="../agreement/user.html#credits">《信息解锁服务协议》</a>', ok: '确认并继续支付', cancel: '取消', onOk: function () {
           agreed = true;
           if (agreeRow) agreeRow.classList.add('on');
           doPay();
         } });
+        var dlgLink = dlg.querySelector('.d-text a');
+        if (dlgLink) dlgLink.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          UI.agreementModal({
+            title: '信息解锁服务协议', items: [{ anchor: 'credits', title: '信息解锁服务协议' }], okText: '确认并继续支付', agreeRow: agreeRow,
+            onAgree: function () { agreed = true; agreeRow.classList.add('on'); dlg.close(); doPay(); }
+          });
+        });
         return;
       }
       doPay();

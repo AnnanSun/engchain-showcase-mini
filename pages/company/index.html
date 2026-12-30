@@ -12,10 +12,13 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
 </script><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>企业主页 · 工程链</title>
-<link rel="stylesheet" href="../../css/app.css?v=20261129a">
+<link rel="stylesheet" href="../../css/app.css?v=20261223">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M8%201.2%2013.2%203.3v4.1c0%203.1-2.2%205.5-5.2%206.4-3-.9-5.2-3.3-5.2-6.4V3.3L8%201.2Z%22%20stroke%3D%22%23B08A3C%22%20stroke-width%3D%221.3%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cellipse%20cx%3D%226.55%22%20cy%3D%228%22%20rx%3D%221.55%22%20ry%3D%221.05%22%20stroke%3D%22%23B08A3C%22%20stroke-width%3D%221.1%22%2F%3E%3Cellipse%20cx%3D%229.45%22%20cy%3D%228%22%20rx%3D%221.55%22%20ry%3D%221.05%22%20stroke%3D%22%23B08A3C%22%20stroke-width%3D%221.1%22%2F%3E%3C%2Fsvg%3E" />
 <link rel="stylesheet" href="../../css/state.css">
-<link rel="stylesheet" href="../../css/liquid-cta.css?v=20260928182312">
+<link rel="stylesheet" href="../../css/mp-visitor.css?v=20261223">
+<link rel="stylesheet" href="../../css/guest-gate.css">
+<link rel="stylesheet" href="../../css/guest-bottom-bar.css">
+<link rel="stylesheet" href="../../css/liquid-cta.css?v=20261223">
 </head>
 <body>
 <div class="phone">
@@ -63,7 +66,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
       <div class="core-lock-overlay" id="controller-lock-overlay" style="display:none;">
         <div class="core-lock-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
         <div class="core-lock-text">该企业的<b>实际控制人、持股比例、联系方式</b>为核心信息，解锁后可查看全部内容</div>
-        <button class="core-unlock-btn" id="controller-unlock-btn">
+        <button class="core-unlock-btn" id="controller-unlock-btn" data-mp-hide>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
           解锁查看核心控制人信息
         </button>
@@ -81,27 +84,30 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
   <div class="fixed-cta" style="display:flex;gap:10px;" data-lg-cta="bar">
     <button class="dab-icon" data-act="fav" onclick="UI.toast('已收藏企业','ok')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#i-fav"/></svg></button>
     <button class="dab-icon" data-act="share" onclick="UI.toast('链接已复制','ok')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#i-share"/></svg></button>
-    <button class="dab-cta" id="join-org-btn" style="display:none;">申请加入企业</button>
-    <button class="dab-cta" id="contact-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>联系TA</button>
+    <button class="dab-cta" id="join-org-btn" data-mp-hide style="display:none;">申请加入企业</button>
+    <button class="dab-cta" id="contact-btn" data-mp-hide><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>联系TA</button>
   </div>
 </div>
 
-<script src="../../js/data.js?v=20261212c"></script>
-<script src="../../js/common.js?v=20261129a"></script>
-<script src="../../js/stores.js?v=20261212c"></script>
-<script src="../../js/pay-panel.js?v=20261126e"></script>
-<script src="../../js/pay-promo.js?v=20261126d"></script>
-<script src="../../js/databus.js?v=20261221"></script>
-<script src="../../js/pay-password.js?v=20261221a"></script>
-<script src="../../js/orgs.js?v=20261128c"></script>
+<script src="../../js/data.js?v=20261223"></script>
+<script src="../../js/common.js?v=20261223"></script>
+<script src="../../js/stores.js?v=20261223"></script>
+<script src="../../js/pay-password.js?v=20261223"></script>
+<script src="../../js/pay-panel.js?v=20261223"></script>
+<script src="../../js/pay-promo.js?v=20261223"></script>
+<script src="../../js/databus.js?v=20261223b"></script>
+<script src="../../js/track.js"></script><script src="../../js/guest-gate.js"></script>
+<script src="../../js/orgs.js?v=20261223"></script>
 <script src="../../js/agent-rules.js"></script>
 <script src="../../js/agent-tax.js"></script>
 <script src="../../js/agent-store.js"></script>
 <script src="../../js/agent-region.js"></script>
 <script src="../../js/homepage-editor.js"></script>
 <script src="../../js/preview-sheet.js"></script>
-<script src="../../js/liquid-glass.iife.js?v=2026100310"></script>
-<script src="../../js/liquid-cta.js?v=20260928184535"></script>
+<script src="../../js/mp-visitor.js?v=20261223"></script>
+<script src="../../js/liquid-glass.iife.js?v=20261223"></script>
+<script src="../../js/liquid-cta.js?v=20261223"></script>
+<script src="../../js/guest-bottom-bar.js?v=20261223"></script>
 <script>
 (function () {
   window.__ROOT__ = '../../';
@@ -131,8 +137,6 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
     isUnlocked: function (rec) {
       if (!rec) return false;
       if (this.isFree(rec.bizKey)) return true;
-      /* M4-1 本省免解锁：active 代理同省放行，不写 engchain-unlocked，trade/终止态除外 */
-      if (window.AgentRegion && AgentRegion.isProvinceFreeUnlock(rec)) return true;
       var r0 = this._read()[this._key(rec)];
       if (!r0) return false;
       var days = this._ttlDays(rec);
@@ -166,8 +170,26 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
     if (joinBtn) {
       joinBtn.style.display = '';
       function renderJoinCta() {
+        /* 未登录（游客口径：engchain-state.loggedIn 缺失/为假）：可点击弹统一登录引导，不再纯置灰 */
+        if (_isVisitor()) {
+          joinBtn.textContent = '登录后申请加入';
+          joinBtn.classList.remove('off');
+          joinBtn.onclick = function () {
+            if (window.GuestGate) {
+              GuestGate.open({
+                mode: 'overlay', icon: 'user', badge: '游客模式',
+                title: '登录后申请加入企业',
+                note: '提交加入申请需先登录账号，申请由企业管理员在成员管理中审批。',
+                benefits: ['解锁联系方式与报价', '发布供需', '邀请返佣 / 发布激励赚收益', '查看企业资质'],
+                btnText: '去登录 / 注册', btnHref: '../auth/login.html'
+              });
+            } else {
+              location.href = '../auth/login.html';
+            }
+          };
+          return;
+        }
         var u = (window.DataBus && DataBus.current) ? DataBus.current() : null;
-        if (!u) { joinBtn.textContent = '登录后申请加入'; joinBtn.classList.add('off'); return; }
         /* 每次实时重读企业实体，保证提交申请/审批后按钮状态即时刷新 */
         var live = OrgsStore.get(orgIdParam);
         if (!live) { joinBtn.textContent = '申请加入企业'; joinBtn.classList.remove('off'); return; }
@@ -442,7 +464,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
     }
   }
 
-  /* ---- 解锁流程（M3 统一积分体系）：会员按折扣付费 / 省代省内免费 → CreditStore.consume → PW.mark 持久化 → 重建视图 ---- */
+  /* ---- 解锁流程（M3 统一积分体系）：会员按折扣付费 / 正常积分付费 → CreditStore.consume → PW.mark 持久化 → 重建视图 ---- */
   function afterUnlock() {
     renderCert();
     renderController();
@@ -452,7 +474,22 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
   }
   function _cnRate() { var r = (MOCK.business.credits || {}).cnyToCreditRate; return (typeof r === 'number' && r > 0) ? r : 1; }
 
+  /* [B型收口] 游客判定：与全站同口径（engchain-state.loggedIn 缺失或为假即游客） */
+  function _isVisitor() {
+    try { var s = JSON.parse(localStorage.getItem('engchain-state') || '{}'); return !(s && s.loggedIn); } catch (e) { return true; }
+  }
   function openCompanyUnlockSheet() {
+    /* [B型收口 · Q7 第一级] 游客点受控位先弹统一登录引导，不进支付面板、不暴露积分/余额 */
+    if (window.GuestGate && _isVisitor()) {
+      GuestGate.open({
+        mode: 'overlay', icon: 'user', badge: '游客模式',
+        title: '登录后查看企业核心信息',
+        note: '实际控制人、持股比例与联系方式需登录后解锁，完成实名认证即可发起对接、洽谈合作。',
+        benefits: ['解锁联系方式与报价', '发布供需', '邀请返佣 / 发布激励赚收益', '查看企业资质'],
+        btnText: '去登录 / 注册', btnHref: '../auth/login.html'
+      });
+      return;
+    }
     var sh = UI.sheet();
     sh.setText('解锁查看核心控制人信息');
     var cost = (MOCK.business.credits && MOCK.business.credits.consume && MOCK.business.credits.consume.material) || 98;
@@ -462,28 +499,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
     var bal = window.CreditStore ? CreditStore.read().balance : 0;
     var balCash = window.BalanceStore ? BalanceStore.available() : 0;
     var isMember = !!(window.MemberStore && MemberStore.isActive());
-    /* 会员不免费：仅享解锁折扣（disc 已折算），与非会员统一进入付费面板；仅省代省内免费仍直接放行 */
-    var isAgentFree = !!(window.AgentRegion && AgentRegion.isProvinceFreeUnlock(pwRec));
-    var freeUnlock = isAgentFree;
-
-    /* 免费态（省代省内）：不出方式面板，直接免费解锁 */
-    if (freeUnlock) {
-      sh.html(
-        '<div style="padding:4px 4px 16px;">' +
-          '<div style="font-size:12.5px;color:var(--text-2);line-height:1.65;margin-bottom:14px;">解锁后可查看该企业的<b style="color:var(--text-1);">实际控制人、持股比例与联系方式</b>，解锁即获对接权，平台不售卖联系方式。</div>' +
-          '<div style="text-align:center;"><div class="fw-600" style="font-size:16px;color:var(--success);margin-top:6px;">免费解锁</div></div>' +
-          '<button class="btn btn-primary btn-block btn-lg" id="confirm-unlock" style="margin-top:14px;">免费解锁</button>' +
-        '</div>'
-      );
-      var freeBtn = sh.body().querySelector('#confirm-unlock');
-      if (freeBtn) freeBtn.addEventListener('click', function () {
-        sh.close();
-        PW.mark(pwRec); afterUnlock();
-        UI.toast('省内免费解锁', 'ok');
-      });
-      sh.show();
-      return;
-    }
+    /* 会员不免费：仅享解锁折扣（disc 已折算），与非会员统一进入下方付费面板选方式扣费；isMember 仅用于首单促销资格判定。 */
 
     /* 首单限时价（PromoCard 通用组件） */
     var promoCatKey = 'company:' + (c.id || pwRec.id || '');
@@ -520,51 +536,66 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
     var agreed = false;
     var agreeRow = sh.body().querySelector('#unlockAgree');
     if (agreeRow) agreeRow.addEventListener('click', function (e) {
-      if (e.target.tagName === 'A') return;
+      if (e.target.tagName === 'A') {
+        e.preventDefault();
+        UI.agreementModal({
+          title: '信息解锁服务协议', items: [{ anchor: 'credits', title: '信息解锁服务协议' }], okText: '同意', agreeRow: agreeRow,
+          onAgree: function () { agreed = true; agreeRow.classList.add('on'); },
+          onReject: function () { agreed = false; agreeRow.classList.remove('on'); }
+        });
+        return;
+      }
       agreed = !agreed; agreeRow.classList.toggle('on', agreed);
     });
 
     function doPay() {
       var method = panel.current();
-      /* 仅余额支付需支付密码；积分与渠道支付不弹 */
-      if (method === 'balance' && window.PayPwdGate) {
-        PayPwdGate.check({ method: 'balance', detail: '解锁企业实控人 ¥' + effRmb, onPass: _runPay });
-        return;
-      }
-      _runPay();
-    }
-    function _runPay() {
-      var method = panel.current();
-      var payName = method === 'alipay' ? '支付宝' : method === 'balance' ? '余额支付' : method === 'wechat' ? '微信支付' : '积分支付';
-      if (method === 'credit') {
-        if (!(window.CreditStore && CreditStore.read().balance >= effCost)) { UI.toast('积分不足，请改用其他方式', 'warn'); return; }
-        CreditStore.consume(effCost, '解锁' + (c.name || ''));
-      } else if (method === 'balance') {
-        if (!window.BalanceStore) { UI.toast('余额账户暂不可用', 'err'); return; }
-        var paid = BalanceStore.consume(effRmb, 'unlock', { method: 'balance', remark: '余额支付 · 企业实控人解锁 · ' + (c.name || '').slice(0, 16) });
-        if (!paid) { UI.toast('余额不足，请改用其他方式', 'warn'); return; }
-      } else {
-        /* 微信/支付宝为保底方式，不校验余额；写人民币模拟流水，不碰积分账本（不双扣） */
-        if (window.BalanceStore) {
-          var s = BalanceStore.read();
-          s.balance = Math.round((s.balance - effRmb) * 100) / 100;
-          s.logs.unshift({ type: 'unlock_sim_pay', amount: -effRmb, method: method, reason: payName + ' · 企业实控人解锁（模拟）', ts: Date.now(), ref: c.id });
-          s.logs.unshift({ type: 'platform_income', amount: effRmb, method: method, reason: '企业实控人解锁平台收入（模拟）', ts: Date.now(), ref: c.id });
-          BalanceStore.write(s);
-        }
-      }
-      PW.mark(pwRec);
-      if (promoCharged && promoCatKey && window.PromoCard) PromoCard.markUsed(promoCatKey);
-      afterUnlock();
-      UI.toast(payName + '支付成功，已解锁完整信息', 'ok');
+      /* 余额/积分支付前置支付密码闸门；微信/支付宝放行不拦 */
+      PayPwdGate.check({
+        method: method,
+        detail: method === 'credit' ? ('本次支付 · ' + effCost + ' 积分') : ('本次支付 · ¥' + effRmb.toFixed(2)),
+        onPass: function () {
+          var payName = method === 'alipay' ? '支付宝' : method === 'balance' ? '余额支付' : method === 'wechat' ? '微信支付' : '积分支付';
+          if (method === 'credit') {
+            if (!(window.CreditStore && CreditStore.read().balance >= effCost)) { UI.toast('积分不足，请改用其他方式', 'warn'); return; }
+            CreditStore.consume(effCost, '解锁' + (c.name || ''));
+          } else if (method === 'balance') {
+            if (!window.BalanceStore) { UI.toast('余额账户暂不可用', 'err'); return; }
+            var paid = BalanceStore.consume(effRmb, 'unlock', { method: 'balance', remark: '余额支付 · 企业实控人解锁 · ' + (c.name || '').slice(0, 16) });
+            if (!paid) { UI.toast('余额不足，请改用其他方式', 'warn'); return; }
+          } else {
+            /* 微信/支付宝为保底方式，不校验余额；写人民币模拟流水，不碰积分账本（不双扣） */
+            if (window.BalanceStore) {
+              var s = BalanceStore.read();
+              s.balance = Math.round((s.balance - effRmb) * 100) / 100;
+              s.logs.unshift({ type: 'unlock_sim_pay', amount: -effRmb, method: method, reason: payName + ' · 企业实控人解锁（模拟）', ts: Date.now(), ref: c.id });
+              s.logs.unshift({ type: 'platform_income', amount: effRmb, method: method, reason: '企业实控人解锁平台收入（模拟）', ts: Date.now(), ref: c.id });
+              BalanceStore.write(s);
+            }
+          }
+          PW.mark(pwRec);
+          if (promoCharged && promoCatKey && window.PromoCard) PromoCard.markUsed(promoCatKey);
+          afterUnlock();
+          UI.toast(payName + '支付成功，已解锁完整信息', 'ok');
+        },
+        onCancel: function () { /* 取消校验：停留支付面板，不扣费、不解锁 */ }
+      });
     }
 
     var payBtn = sh.body().querySelector('#confirm-unlock');
     if (payBtn) payBtn.addEventListener('click', function () {
       if (!agreed) {
-        UI.dialog({ title: '确认协议', text: '请确认您已阅读并同意<a href="../agreement/user.html#credits">《信息解锁服务协议》</a>', ok: '确认并继续支付', cancel: '取消', onOk: function () {
+        var dlg = UI.dialog({ title: '确认协议', text: '请确认您已阅读并同意<a href="../agreement/user.html#credits">《信息解锁服务协议》</a>', ok: '确认并继续支付', cancel: '取消', onOk: function () {
           agreed = true; if (agreeRow) agreeRow.classList.add('on'); doPay();
         }});
+        var dlgLink = dlg.querySelector('.d-text a');
+        if (dlgLink) dlgLink.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          UI.agreementModal({
+            title: '信息解锁服务协议', items: [{ anchor: 'credits', title: '信息解锁服务协议' }], okText: '确认并继续支付', agreeRow: agreeRow,
+            onAgree: function () { agreed = true; agreeRow.classList.add('on'); dlg.close(); doPay(); }
+          });
+        });
         return;
       }
       doPay();

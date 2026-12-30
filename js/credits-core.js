@@ -15,6 +15,19 @@ window.CC = (function () {
   var TTL_DAYS    = Number(CFG.ttlDays || 365);
   var BEST_I      = 1;                             /* 主推中间档（与资金模型一致） */
 
+  /* 四项自身行为赠予金额：LS 后台覆盖层(RewardConfigStore)优先，回落 MOCK 种子，再回落 DEFAULTS。
+     register / realname / entryConstruction(建筑蓝V) / entryAgency(服务商金V)。 */
+  function rewardSeed(key) { return (RW[key] != null) ? Number(RW[key]) : 0; }
+  function rewardAmt(key) {
+    try { return window.RewardConfigStore ? RewardConfigStore.get(key, rewardSeed(key)) : rewardSeed(key); }
+    catch (e) { return rewardSeed(key); }
+  }
+  /* 当前账号入驻类型对应的奖励键；未入驻默认建筑档（任务引导占位） */
+  function entryRewardKey() {
+    try { var en = window.EntryStore ? EntryStore.read() : {}; return en && en.type === 'agency' ? 'entryAgency' : 'entryConstruction'; }
+    catch (e) { return 'entryConstruction'; }
+  }
+
   var state = { sel: BEST_I, pay: 'balance', filter: 'all', limit: 30 };
 
   function discountRate() { try { return window.creditDiscount ? creditDiscount() : 1; } catch (e) { return 1; } }
@@ -34,19 +47,23 @@ window.CC = (function () {
   function typeOf(l) {
     var cr = Number(l.credits) || 0;
     if (l.type === 'credits_expired') return 'expire';
-    if (cr > 0) return /签到|奖励|邀请|注册礼|入驻|实名/.test(l.reason || '') ? 'bonus' : 'recharge';
+    if (l.type === 'admin_grant') return 'bonus';
+    if (l.type === 'admin_revoke') return 'revoke';
+    if (l.type === 'content_incentive') return 'bonus';
+    if (cr > 0) return /签到|奖励|邀请|注册礼|入驻|实名|发布|曝光|浏览/.test(l.reason || '') ? 'bonus' : 'recharge';
     return 'spend';
   }
   var TYPE_META = {
     recharge: { tag:'充值', icon:'wallet', color:'var(--primary-dim)', bg:'var(--primary-soft)' },
     bonus:    { tag:'奖励', icon:'star',   color:'var(--success)',     bg:'rgba(43,107,79,.12)' },
     spend:    { tag:'解锁', icon:'eye',    color:'var(--danger)',      bg:'rgba(234,102,104,.10)' },
+    revoke:   { tag:'撤回', icon:'swap',   color:'var(--warning)',     bg:'rgba(192,68,42,.10)' },
     expire:   { tag:'到期', icon:'clock',  color:'var(--warning)',     bg:'rgba(192,68,42,.10)' }
   };
 
   /* 数据联动：任一 store 变化都重渲染当前页 */
   function onData(fn) {
-    ['engchain:credits', 'engchain:checkin', 'engchain:mode', 'engchain:balance', 'engchain:store-change']
+    ['engchain:credits', 'engchain:mode', 'engchain:balance', 'engchain:store-change']
       .forEach(function (ev) { window.addEventListener(ev, fn); });
   }
 
@@ -72,6 +89,7 @@ window.CC = (function () {
     loggedIn: loggedIn, banned: banned,
     fmt: fmt, money: money, pad2: pad2, esc: esc,
     typeOf: typeOf, TYPE_META: TYPE_META,
+    rewardAmt: rewardAmt, rewardSeed: rewardSeed, entryRewardKey: entryRewardKey,
     onData: onData, intro: intro
   };
 })();

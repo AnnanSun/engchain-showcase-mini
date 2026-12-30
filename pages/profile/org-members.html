@@ -13,7 +13,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>企业成员管理 · 工程链</title>
 <!-- design-intent: system-icons（B 端后台：与全项目统一的手绘 24px stroke 图标，不用通用描边图标集） -->
-<link rel="stylesheet" href="../../css/app.css?v=20261129a">
+<link rel="stylesheet" href="../../css/app.css?v=20261223">
 <style>
 /* ═══════════════════════════════════════════════════════════════
    企业成员管理 · v2.0 深度改版
@@ -398,11 +398,11 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
   </div>
 </div>
 
-<script src="../../js/data.js?v=20261212c"></script>
-<script src="../../js/common.js?v=20261129a"></script>
-<script src="../../js/stores.js?v=20261212c"></script>
-<script src="../../js/databus.js?v=20261221"></script>
-<script src="../../js/orgs.js?v=20261128c"></script>
+<script src="../../js/data.js?v=20261223"></script>
+<script src="../../js/common.js?v=20261223"></script>
+<script src="../../js/stores.js?v=20261223"></script>
+<script src="../../js/databus.js?v=20261223b"></script>
+<script src="../../js/orgs.js?v=20261223"></script>
 <script>
 (function () {
   var root = document.getElementById('om-root');
@@ -732,7 +732,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
   window.openInvite = openInvite;
   function openInvite(fromOwnerEmpty) {
     var org = resolveOrg(); if (!org) return;
-    if (OrgsStore.memberCount(org) >= OrgsStore.effectiveLimit(org)) { UI.toast.warn('成员数已达上限，开通运营包可扩容团队席位'); return; }
+    if (OrgsStore.memberCount(org) >= OrgsStore.effectiveLimit(org)) { UI.toast.warn('成员数已达上限'); return; }
     var sh = UI.sheet();
     lastSheetRef = sh;
     sh.setText('邀请成员加入「' + (org.shortName || org.co) + '」');

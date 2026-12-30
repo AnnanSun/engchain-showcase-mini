@@ -1,7 +1,6 @@
 /* ══════════════════════════════════════════════════════════
    js/pay-password.js —— 支付密码（交易密码）账本 + 支付闸门 + 6 位密码键盘组件
-   适用范围：仅「现金余额(balance)」站内支付前置核验，以及提现、换绑银行卡、换绑手机号等资金出口场景；
-             积分不校验（平台积分不可转让、不可提现，消费风险由登录态与风控承担）；
+   适用范围：仅「现金余额(balance)」「积分余额(credit)」站内支付前置核验；
              微信支付 / 支付宝 / 对公转账走外部通道自有验证，本闸门不拦截。
    忘记密码：实名门控（未实名拦截并引导先认证）→ 短信验证码 / 人脸核验二选一
              → 核验通过后复用设置流程重置 6 位新密码。
@@ -17,7 +16,14 @@
 (function () {
   'use strict';
 
+  /* 按账号隔离：同一浏览器切换不同用户登录时，密码与失败计数互不串号。 */
   var KEY_BASE = 'engchain-pay-pwd';
+  function currentUid() {
+    var u = null;
+    try { if (window.DataBus && DataBus.current) u = DataBus.current(); } catch (e) { u = null; }
+    return (u && (u.id || u.uid)) ? String(u.id || u.uid) : 'anon';
+  }
+  function k() { return KEY_BASE + ':' + currentUid(); }
   var PWD_LEN = 6;        // 6 位纯数字交易密码
   var MAX_FAIL = 5;       // 连续失败上限
   var LOCK_MS = 5 * 60 * 1000; // 达上限后临时锁定 5 分钟
@@ -93,15 +99,6 @@
     }
     return 'demo$' + h.toString(36) + '$' + pwd.length;
   }
-
-  /* 按账号隔离：同一浏览器切换不同用户登录时，密码与失败计数互不串号。
-     取不到用户时落到 anon，保证游客/演示态也能走通。 */
-  function currentUid() {
-    var u = null;
-    try { if (window.DataBus && DataBus.current) u = DataBus.current(); } catch (e) { u = null; }
-    return (u && (u.id || u.uid)) ? String(u.id || u.uid) : 'anon';
-  }
-  function k() { return KEY_BASE + ':' + currentUid(); }
 
   function load() {
     try { return JSON.parse(localStorage.getItem(k())) || null; } catch (e) { return null; }
@@ -185,7 +182,7 @@
     var body = sheet.body();
     body.innerHTML =
       '<div class="pp-wrap">' +
-        '<div class="pp-sub">' + (opts.subtitle || (mode === 'setup' ? '设置 6 位数字支付密码，用于余额支付核验' : '请输入支付密码完成本次支付')) + '</div>' +
+        '<div class="pp-sub">' + (opts.subtitle || (mode === 'setup' ? '设置 6 位数字支付密码，用于余额与积分支付核验' : '请输入支付密码完成本次支付')) + '</div>' +
         '<div class="pp-dots">' +
           Array.from({ length: PWD_LEN }, function () { return '<span class="pp-dot"></span>'; }).join('') +
         '</div>' +
@@ -254,7 +251,7 @@
         } else {
           showErr('两次输入不一致，请重新输入');
           step = 1; first = ''; digits = []; render();
-          subEl.textContent = '设置 6 位数字支付密码，用于余额支付核验';
+          subEl.textContent = '设置 6 位数字支付密码，用于余额与积分支付核验';
         }
       } else {
         var v = Store.verify(pwd);
@@ -479,10 +476,7 @@
 
   /* ---------- 支付闸门 ---------- */
   var Gate = {
-    /* 仅余额支付验密码。积分、微信、支付宝、对公均不拦截：
-       积分按平台规则不可转让提现，消费风险由登录态与风控承担；
-       微信/支付宝由渠道自身鉴权，重复校验形成双密码。 */
-    needsCheck: function (method) { return method === 'balance'; },
+    needsCheck: function (method) { return method === 'balance' || method === 'credit'; },
     /*
      * check(opts)
      * opts: { method, detail(verify 副标题/金额事项), onPass, onCancel, onFail }
@@ -495,9 +489,9 @@
       if (Store.isLocked()) {
         UI.dialog({
           title: '支付密码已锁定',
-          text: '连续输错次数过多，支付密码已临时锁定。可稍后再试，或立即通过实名核验重置密码。',
-          ok: '重置密码', cancel: '稍后再试',
-          onOk: function () { startForgot({ onResetDone: function () { opts.onPass && opts.onPass(); } }); },
+          text: '连续输错次数过多，支付密码已临时锁定，请稍后再试。',
+          ok: '我知道了', cancel: '取消',
+          onOk: function () { opts.onCancel && opts.onCancel(); },
           onCancel: function () { opts.onCancel && opts.onCancel(); }
         });
         return;
@@ -505,7 +499,7 @@
       if (!Store.has()) {
         openPwdSheet({
           mode: 'setup', title: '设置支付密码',
-          subtitle: '设置 6 位数字支付密码，用于余额支付核验',
+          subtitle: '设置 6 位数字支付密码，用于余额与积分支付核验',
           onDone: function () { opts.onPass && opts.onPass(); },
           onCancel: opts.onCancel
         });

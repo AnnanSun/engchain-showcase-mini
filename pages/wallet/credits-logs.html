@@ -12,15 +12,16 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
 </script><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>积分明细 · 工程链</title>
-<link rel="stylesheet" href="../../css/app.css?v=20261129a">
+<link rel="stylesheet" href="../../css/app.css?v=20261223">
 <link rel="stylesheet" href="../../css/credits.css">
+<link rel="stylesheet" href="../../css/guest-gate.css">
 </head>
 <body>
 <div class="phone">
   <div class="navbar">
     <button class="nav-back" onclick="history.back()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
     <div class="nav-title">积分明细</div>
-    <div class="nav-right"><a href="credits-rules.html" class="nav-text-btn">规则</a></div>
+    <div class="nav-right"><a href="credits-rules.html?v=20261224a" class="nav-text-btn">规则</a></div>
   </div>
 
   <div class="scroll cc-pane">
@@ -37,7 +38,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
     </div>
     <div id="lg-body"></div>
     <div class="cc-foot-link" id="lg-foot-duo">
-      <a href="credits.html">去充值</a><i>·</i><a href="credits-earn.html">去赚积分</a>
+      <a href="credits.html">去充值</a><i>·</i><a href="credits-earn-v2.html">去赚积分</a>
     </div>
     <div class="cc-foot-link cc-foot-link--sub">
       <a href="../order/index.html">解锁记录见「我的订单」 ›</a>
@@ -45,11 +46,12 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
   </div>
 </div>
 
-<script src="../../js/data.js?v=20261212c"></script>
-<script src="../../js/common.js?v=20261129a"></script>
-<script src="../../js/stores.js?v=20261212c"></script>
-<script src="../../js/databus.js?v=20261221"></script>
+<script src="../../js/data.js?v=20261223"></script>
+<script src="../../js/common.js?v=20261223"></script>
+<script src="../../js/stores.js?v=20261223"></script>
+<script src="../../js/databus.js?v=20261223b"></script>
 <script src="../../js/credits-core.js"></script>
+<script src="../../js/track.js"></script><script src="../../js/guest-gate.js"></script>
 <script>
 (function(){
 window.__ROOT__='../../';
@@ -90,7 +92,7 @@ function renderLogs(){
     var t = typeOf(l);
     if (state.filter === 'all') return true;
     if (state.filter === 'in') return t === 'recharge' || t === 'bonus';
-    if (state.filter === 'out') return t === 'spend';
+    if (state.filter === 'out') return t === 'spend' || t === 'revoke';
     return t === 'expire';
   });
 
@@ -100,7 +102,7 @@ function renderLogs(){
       '<div class="cc-empty-ic"><svg class="ic"><use href="#i-doc"/></svg></div>' +
       '<div class="cc-empty-t">' + (logs.length ? '这个分类下没有记录' : '还没有积分记录') + '</div>' +
       '<div class="cc-empty-s">' + (logs.length ? '换个分类看看' : '充值、做任务或解锁后，每一笔都会记在这里') + '</div>' +
-      (logs.length ? '' : '<div class="cc-empty-row"><button class="btn btn-primary" onclick="location.href=\'credits.html\'">去充值</button><button class="btn btn-ghost" onclick="location.href=\'credits-earn.html\'">去赚积分</button></div>') +
+      (logs.length ? '' : '<div class="cc-empty-row"><button class="btn btn-primary" onclick="location.href=\'credits.html\'">去充值</button><button class="btn btn-ghost" onclick="location.href=\'credits-earn-v2.html\'">去赚积分</button></div>') +
     '</div>';
     return;
   }
@@ -137,7 +139,7 @@ function renderLogs(){
       return '<div class="lg-row">' +
         '<span class="lg-ic" style="background:' + meta.bg + ';color:' + meta.color + '"><svg class="ic"><use href="#i-' + meta.icon + '"/></svg></span>' +
         '<div class="lg-main">' +
-          '<div class="lg-t">' + esc(l.reason || meta.tag) + '</div>' +
+          '<div class="lg-t">' + esc(l.reason || meta.tag) + (l.status === 'recalled' ? ' <span class="lg-tag" style="color:var(--warning);background:rgba(192,68,42,.10);">已撤回</span>' : '') + '</div>' +
           '<div class="lg-s">' + ds + expTxt + '<span class="lg-tag" style="color:' + meta.color + ';background:' + meta.bg + '">' + meta.tag + '</span></div>' +
         '</div>' +
         '<div class="lg-amt" style="' + amtCls + '">' + (cr > 0 ? '+' : '-') + fmt(Math.abs(cr)) + '<small>分</small></div>' +
@@ -164,9 +166,21 @@ document.getElementById('lg-chips').addEventListener('click', function(e){
   renderLogs();
 });
 
-renderLogs();
-CC.onData(renderLogs);
-CC.intro('.lg-sum,.lg-chip,.lg-month,.lg-list');
+/* [C1] 未登录游客：整门登录引导，隐藏余额与积分明细，门内不显积分数字 */
+if (!loggedIn()) {
+  var _sc = document.querySelector('.scroll'); if (_sc) _sc.style.display = 'none';
+  window.GuestGate && GuestGate.open({
+    mode: 'overlay', icon: 'doc', badge: '游客模式',
+    title: '登录后查看积分明细',
+    note: '积分余额、收支记录与有效期仅对登录用户可见。',
+    benefits: ['查看积分余额与本月收支汇总', '按类型筛选并追溯每笔记录', '积分有效期与消费记录可查'],
+    btnText: '去登录', btnHref: '../auth/login.html'
+  });
+} else {
+  renderLogs();
+  CC.onData(renderLogs);
+  CC.intro('.lg-sum,.lg-chip,.lg-month,.lg-list');
+}
 })();
 </script>
 </body>

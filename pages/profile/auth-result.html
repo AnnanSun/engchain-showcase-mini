@@ -12,8 +12,9 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
 </script><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>认证结果 · 工程链</title>
-<link rel="stylesheet" href="../../css/app.css?v=20261129a">
-<link rel="stylesheet" href="../../css/liquid-cta.css?v=20260928183624">
+<link rel="stylesheet" href="../../css/app.css?v=20261223">
+<link rel="stylesheet" href="../../css/guest-gate.css">
+<link rel="stylesheet" href="../../css/liquid-cta.css?v=20261223">
 </head>
 <body>
 <div class="phone">
@@ -25,10 +26,11 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
   <div class="scroll ar-scroll" id="root"></div>
 </div>
 
-<script src="../../js/data.js?v=20261212c"></script>
-<script src="../../js/common.js?v=20261129a"></script>
-<script src="../../js/stores.js?v=20261212c"></script>
-<script src="../../js/databus.js?v=20261221"></script>
+<script src="../../js/data.js?v=20261223"></script>
+<script src="../../js/common.js?v=20261223"></script>
+<script src="../../js/stores.js?v=20261223"></script>
+<script src="../../js/databus.js?v=20261223b"></script>
+<script src="../../js/track.js"></script><script src="../../js/guest-gate.js"></script>
 <script>
 (function(){window.__ROOT__='../../';
 var q=new URLSearchParams(location.search);
@@ -98,7 +100,8 @@ function render(){
 }
 function rewardLine(type){
   if(type!=='realname')return '';
-  var n=(MOCK.business.credits&&MOCK.business.credits.rewards&&MOCK.business.credits.rewards.realname)||100;
+  var seed=(MOCK.business.credits&&MOCK.business.credits.rewards&&MOCK.business.credits.rewards.realname)||100;
+  var n=(window.RewardConfigStore&&RewardConfigStore.get('realname',seed))||seed;
   return '<div class="ar-reward"><svg class="ic" style="width:16px;height:16px;"><use href="#i-wallet"/></svg> 实名奖励 <b>+'+n+' 积分</b> 已发放至账户</div>';
 }
 render();
@@ -122,7 +125,9 @@ window.addEventListener('engchain:auth',render);
 .ap-field:last-child{border-bottom:none;}
 .ap-field label{flex:none;width:64px;font-size:13px;color:var(--text-2);}
 .ap-field-ro b{flex:1;text-align:right;font-weight:600;min-width:0;}
-.ar-rj{border-radius:14px;padding:13px 14px;margin-bottom:14px;background:rgba(212,76,71,.07);border:1px solid rgba(212,76,71,.25);}
+.ar-rj{position:relative;border-radius:14px;padding:14px 15px 14px 18px;margin-bottom:14px;background:rgba(212,76,71,.06);border:1px solid rgba(212,76,71,.22);overflow:hidden;}
+.ar-rj::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,rgba(212,76,71,.7),rgba(212,76,71,.35));}
+.ar-rj .fw-600{color:#9c3a36;letter-spacing:.02em;}
 .ar-steps{display:flex;align-items:center;background:var(--bg-card);border:1px solid var(--card-border, var(--line));border-radius:14px;padding:13px 12px;font-size:11.5px;color:var(--text-3);}
 .ar-steps>div{flex:1;text-align:center;}
 .ar-steps .ok{color:var(--primary);font-weight:600;}
@@ -132,7 +137,7 @@ window.addEventListener('engchain:auth',render);
 .ar-reward b{color:var(--primary-ink);}
 .ar-cta{left:14px;right:14px;}
 </style>
-<script src="../../js/liquid-glass.iife.js?v=2026100310"></script>
-<script src="../../js/liquid-cta.js?v=20260928184535"></script>
+<script src="../../js/liquid-glass.iife.js?v=20261223"></script>
+<script src="../../js/liquid-cta.js?v=20261223"></script>
 </body>
 </html>

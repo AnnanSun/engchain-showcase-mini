@@ -12,7 +12,8 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
 </script><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>实名认证 · 工程链</title>
-<link rel="stylesheet" href="../../css/app.css?v=20261129a">
+<link rel="stylesheet" href="../../css/app.css?v=20261223">
+<link rel="stylesheet" href="../../css/guest-gate.css">
 </head>
 <body>
 <div class="phone">
@@ -84,11 +85,12 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
   </div>
 </div>
 
-<script src="../../js/data.js?v=20261218a"></script>
-<script src="../../js/common.js?v=20261129a"></script>
-<script src="../../js/stores.js?v=20261212c"></script>
-<script src="../../js/databus.js?v=20261221"></script>
-<script src="../../js/image-source-sheet.js?v=20261122"></script>
+<script src="../../js/data.js?v=20261223"></script>
+<script src="../../js/common.js?v=20261223"></script>
+<script src="../../js/stores.js?v=20261223"></script>
+<script src="../../js/databus.js?v=20261223b"></script>
+<script src="../../js/guest-gate.js"></script>
+<script src="../../js/image-source-sheet.js?v=20261223"></script>
 <script>
 (function(){window.__ROOT__='../../';
 var a=AuthStore.read(), st=UI.state.get();
@@ -155,6 +157,26 @@ function fmtTs(t){if(!t)return '—';var d=new Date(t);return d.getFullYear()+'-
 function maskMobile(m){return m?m.replace(/^(\d{3})\d{4}(\d{4})$/,'$1****$2'):'—';}
 
 if(a.realname.ok){showDone();}
+
+/* [Q8 · D型] 游客点提交先弹统一登录门，不进入实名提交 */
+(function(){
+  function _visitor(){ try{ var s=JSON.parse(localStorage.getItem('engchain-state')||'{}'); return !(s&&s.loggedIn); }catch(e){ return true; } }
+  var btn=document.getElementById('submit-btn');
+  if(btn){
+    btn.addEventListener('click', function(e){
+      if(window.GuestGate && _visitor()){
+        e.preventDefault(); e.stopPropagation();
+        GuestGate.open({
+          mode:'overlay', icon:'user', badge:'游客模式',
+          title:'登录后完成实名认证',
+          note:'实名提交与短信验证需先登录账号，登录后回到本步骤完成三要素验证。',
+          benefits:['登录后填写实名信息并完成短信验证','实名认证通过后解锁全部业务身份','信息加密存储，不对外展示'],
+          btnText:'去登录 / 注册', btnHref:'../auth/login.html'
+        });
+      }
+    }, true);
+  }
+})();
 function showDone(){
   document.getElementById('form-box').style.display='none';
   document.getElementById('done-box').style.display='block';

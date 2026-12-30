@@ -38,7 +38,9 @@ window.DataBus = (function () {
     'franchise-demand':  { cat: '资质招商', role: 'demand', detailLevel: 'brief',  bizKey: 'franchise' },
     'trade-demand':      { cat: '建企买卖', role: 'demand', detailLevel: 'brief', bizKey: 'trade' },
     'talent-supply':     { cat: '求职',   role: 'demand',  detailLevel: 'brief',  bizKey: 'talent' },
-    'agency-demand':     { cat: '服务商', role: 'demand', detailLevel: 'brief', bizKey: 'agency' }
+    'agency-demand':     { cat: '服务商', role: 'demand', detailLevel: 'brief', bizKey: 'agency' },
+    'investment-supply': { cat: '资金投资', role: 'supply', detailLevel: 'detail', bizKey: 'investment' },
+    'investment-demand': { cat: '资金投资', role: 'demand', detailLevel: 'brief', bizKey: 'investment' }
   };
   /* 旧 bizKey + 方向/深度 → typeKey 反查表（用于存量记录兜底，不臆造新定位） */
   var BIZ_TO_TYPE = {
@@ -50,7 +52,8 @@ window.DataBus = (function () {
     'trade|supply|detail': 'trade-supply', 'trade|demand|brief': 'trade-demand',
     'personnel|demand|detail': 'personnel-demand',
     'agency|supply|detail': 'agency-supply', 'agency|demand|brief': 'agency-demand',
-    'talent|demand|brief': 'talent-supply'
+    'talent|demand|brief': 'talent-supply',
+    'investment|supply|detail': 'investment-supply', 'investment|demand|brief': 'investment-demand'
   };
   /* resolveType(rec)：返回 {typeKey,cat,role,detailLevel,bizKey}；无法识别返回 null。
      只读，不修改入参。 */
@@ -84,6 +87,13 @@ window.DataBus = (function () {
       if (!out.detailLevel) out.detailLevel = r.detailLevel;
       if (!out.cat) out.cat = r.cat;
     }
+    /* 标题兜底：旧记录 / 异常缺 title 时，按简介 / 描述 / 正文顺序回落，避免详情 Hero 与列表卡出现空标题 */
+    if (!String(out.title || '').trim()) {
+      out.title = out.intro || out.description || out.desc || out.detail || '';
+    }
+    /* 简要类详情无顶层 fields 键值参数表：归一化时剥离，避免简要模板 / 列表卡渲染遗留参数表。
+       详细类记录（detailLevel !== 'brief'）的顶层 fields 由对应专业渲染器保留，不在此剥离。 */
+    if (out.detailLevel === 'brief' && out.fields) delete out.fields;
     return out;
   }
 
@@ -97,22 +107,39 @@ window.DataBus = (function () {
      identity = { personal: 'none'|'verified'|'professional', enterprise: 'none'|'verified'|'resident', entryTypes: [] }
      auth.qual 已拆分为 auth.personalQual（个人资质）+ auth.enterpriseQual（企业资质），旧 auth.qual 保留兼容
      旧 u.status / u.entry.type 保留为兼容别名，新代码应使用 u.identity */
+  /* [演示数据 · 积分到期校准] 给有余额的种子账号挂一笔 5 天后到期的积分流水（不改余额数字），
+     让赚积分卡「您有 X 积分将在未来7天内过期」在演示时可见；已有未到期流水则不重复注入。 */
+  function demoCreditExpireLog(u) {
+    var bal = Number(u && u.credits && u.credits.balance) || 0;
+    return { id: 'seed-exp-' + (u.id || 'u'), type: 'recharge', credits: Math.min(bal, 200), reason: '活动赠分',
+      ts: now - 355 * 864e5, expireAt: now + 5 * 864e5, status: 'success' };
+  }
+  function ensureDemoExpiringLog(u) {
+    if (!u || !u.credits) return false;
+    var bal = Number(u.credits.balance) || 0;
+    if (bal <= 0) return false;
+    if (!Array.isArray(u.credits.logs)) u.credits.logs = [];
+    var has = u.credits.logs.some(function (l) { return l && l.credits > 0 && l.expireAt && l.expireAt > Date.now(); });
+    if (has) return false;
+    u.credits.logs.unshift(demoCreditExpireLog(u));
+    return true;
+  }
   function seedUsers() {
-    return [
+    var list = [
       { id:'u1', name:'陈建国', company:'四川省蜀建第九建筑工程有限公司', account:'chenjianguo@engchain.cn', pwd:'demo8888',
         mobile:'13800001234', avatar:'陈', tag:'入驻企业 · 建筑', status:'resident',
         identity:{ personal:'verified', enterprise:'resident', entryTypes:['construction'] },
         auth:{ realname:{ok:true,ts:now-DAY*30,name:'陈建国',idNo:'510107199003151232',mobile:'138****1234',idMask:'5101**********1232'}, enterprise:{ok:true,expireAt:now+YEAR,co:'四川省蜀建第九建筑工程有限公司',code:'91510107MA6C9LKD1X',legal:'陈建国',shortName:'蜀建九建',nameBasis:'tradeName',nameProof:[],region:'四川省·成都市',registeredAddress:'成都市武侯区天府大道北段1700号蜀建大厦15楼',address:'成都市武侯区天府大道北段1700号蜀建大厦15楼',contactName:'陈建国',contactPhone:'13800001234',contactWechat:'cj_franchise',founded:'2008-03-18',capital:'5000万元',staffSize:'101-500人',industry:'房屋建筑业',scope:'房屋建筑工程 · 市政公用工程 · 建筑装修装饰工程 · 机电设备安装工程 · 建筑幕墙工程 · 钢结构工程 · 地基基础工程 · 环保工程 · 城市及道路照明工程 · 特种工程（结构补强）施工；建筑材料销售',website:'https://www.shujian9.example.com',dimensions:{business:{status:'approved',submittedAt:now-DAY*60,files:[{name:'营业执照'}]},legal:{status:'approved',submittedAt:now-DAY*58,files:[{name:'法定代表人身份证'}]},qualification:{status:'approved',submittedAt:now-DAY*55,files:[{name:'建筑工程施工总承包贰级证书'},{name:'市政公用工程施工总承包叁级证书'}]},bank:{status:'approved',submittedAt:now-DAY*50,files:[{name:'开户许可证'}]},office:{status:'approved',submittedAt:now-DAY*48,files:[{name:'办公场所证明'}]}}}, personalQual:{ok:false,list:[]}, enterpriseQual:{ok:true,list:['建筑业企业资质 · 建筑工程施工总承包贰级']}, qual:{ok:true,list:['建筑业企业资质 · 建筑工程施工总承包贰级']}, payment:{ok:true,ts:now-DAY*60} },
         entry:{ type:'construction', types:['construction'], orderId:'EN20260601001', status:'active', active:true, paidAt:now-DAY*60, expireAt:now+YEAR, fee:2998, contact:'陈建国', tel:'13800001234', scope:'房屋建筑工程 · 市政公用工程 · 建筑装修装饰工程 · 机电设备安装工程 · 建筑幕墙工程 · 钢结构工程 · 地基基础工程 · 环保工程 · 城市及道路照明工程 · 特种工程（结构补强）', qualifications:[{name:'建筑工程施工总承包',level:'贰级',no:'D251107193',expireAt:'2027-12-31',image:''},{name:'市政公用工程施工总承包',level:'叁级',no:'D351107194',expireAt:'2028-06-30',image:''}], intro:{founded:'2008',capital:'5000',staffSize:'101-500人',desc:'四川省蜀建第九建筑工程有限公司成立于2008年，是一家集房屋建筑、市政公用、装饰装修、机电安装于一体的综合性建筑施工企业。公司注册资本5000万元，拥有建筑工程施工总承包贰级、市政公用工程施工总承包叁级等多项资质。现有员工300余人，其中高级工程师20人，一级注册建造师15人，二级注册建造师30人。公司先后承建了成都天府新区多个重点项目，累计施工面积超过200万平方米，工程合格率100%，多次获得"四川省优质工程奖"、"成都市安全文明工地"等荣誉。公司秉承"质量第一、信誉至上"的经营理念，致力于为客户提供优质、高效、安全的建筑服务。'}, cases:[{name:'成都天府新区锦澜商业中心项目',type:'房屋建筑',amount:'32000',startDate:'2023-03-01',endDate:'2025-06-30',desc:'项目位于成都天府新区核心商务区，总建筑面积约18万平方米，包含两栋甲级写字楼、一栋商业裙楼及地下三层车库。我司承担总承包施工，涵盖基坑支护、主体结构、机电安装、装饰装修全流程。项目采用BIM技术进行全过程管理，荣获2024年度四川省建设工程"天府杯"银奖。施工期间实现零安全事故，主体结构提前45天封顶。',images:[]},{name:'成都市武侯区科华路道路改造工程',type:'市政公用',amount:'8600',startDate:'2022-05-01',endDate:'2023-11-30',desc:'项目对成都市武侯区三条主干道进行综合改造，道路总长4.2公里，包含路面翻新、雨污管网分流、绿化景观提升、照明系统更新及交通设施完善。施工期间采用半幅通行方案，最大限度减少对市民出行的影响。项目竣工验收评定为优良工程。',images:[]}], address:{province:'四川省',city:'成都市',district:'武侯区',detail:'天府大道北段1700号蜀建大厦15楼'}, website:'https://www.shujian9.example.com', attachments:[] },
         balance:{ balance:1286.50, frozen:200, totalIn:13486.50 },
-        credits:{ balance:2350 } },
+        credits:{ balance:2350 }, member:{ tier:'svip', billing:'year' } },
       { id:'u2', name:'李雅', company:'四川蓉信工程服务有限公司', account:'liya@engchain.cn', pwd:'demo8888',
         mobile:'13700002345', avatar:'李', tag:'入驻企业 · 服务商', status:'resident',
         identity:{ personal:'verified', enterprise:'resident', entryTypes:['agency'] },
         auth:{ realname:{ok:true,ts:now-DAY*45,name:'李雅',idNo:'510108198807102243',mobile:'137****2345',idMask:'5101**********2243'}, enterprise:{ok:true,expireAt:now+DAY*18,co:'四川蓉信工程服务有限公司',code:'91510100MA6C7R882Q',legal:'李雅',shortName:'蓉信工程',nameBasis:'tradeName',nameProof:[],region:'四川省·成都市',registeredAddress:'成都高新区天府三街69号新希望国际B座1806',address:'成都高新区天府三街69号新希望国际B座1806',contactName:'李雅',contactPhone:'13700002345',contactWechat:'liya_rongxin',founded:'2015-06-09',capital:'200万元',staffSize:'11-50人',industry:'专业技术服务业',scope:'工程造价咨询 · 招标代理 · 工程管理服务 · 房地产经纪 · 政府采购代理',website:'https://www.rongxin-gc.example.com',dimensions:{business:{status:'approved',submittedAt:now-DAY*70,files:[{name:'营业执照'}]},legal:{status:'approved',submittedAt:now-DAY*68,files:[{name:'法定代表人身份证'}]},qualification:{status:'approved',submittedAt:now-DAY*66,files:[{name:'工程造价咨询乙级资质证书'},{name:'房地产经纪机构备案证明'}]},bank:{status:'approved',submittedAt:now-DAY*64,files:[{name:'开户许可证'}]},office:{status:'approved',submittedAt:now-DAY*62,files:[{name:'办公场所租赁合同'}]}}}, personalQual:{ok:false,list:[]}, enterpriseQual:{ok:true,list:['房地产经纪机构备案','工程造价咨询乙级']}, qual:{ok:true,list:['房地产经纪机构备案','工程造价咨询乙级']}, payment:{ok:true,ts:now-DAY*40} },
         entry:{ type:'agency', types:['agency'], orderId:'EN20260615001', status:'active', active:true, paidAt:now-DAY*40, expireAt:now+YEAR, fee:2998, contact:'李雅', tel:'13700002345', scope:'工程造价咨询 · 招标代理 · 工程管理服务 · 房地产经纪', qualifications:[{name:'工程造价咨询',level:'乙级',no:'乙2023051',expireAt:'2027-09-30',image:''},{name:'房地产经纪机构备案',level:'备案',no:'川房经备〔2023〕0517号',expireAt:'2028-05-31',image:''}], intro:{founded:'2015',capital:'200',staffSize:'11-50人',desc:'四川蓉信工程服务有限公司成立于2015年，专注工程造价咨询、招标代理与工程管理服务，累计服务建筑企业60余家，承接咨询项目300余个，2025年营业收入1800万元。公司拥有工程造价咨询乙级资质与房地产经纪机构备案，团队中一级造价工程师6人、高级工程师4人。'}, cases:[{name:'成都高新区新川科技园二期造价咨询项目',type:'造价咨询',amount:'68',startDate:'2024-03-01',endDate:'2025-09-30',desc:'为总建筑面积26万平方米的科技园二期提供全过程造价咨询，涵盖投资估算、招标控制价编制、施工阶段造价控制与结算审核，累计核减工程造价1.2亿元。',images:[]},{name:'成都天府新区锦澜商业中心招标代理服务',type:'招标代理',amount:'120',startDate:'2023-01-10',endDate:'2023-12-20',desc:'承担项目施工总承包、监理、机电安装等8个标段的招标代理，编制招标文件与评标办法，完成8个标段定标，平均节资率6.8%。',images:[]}], address:{province:'四川省',city:'成都市',district:'高新区',detail:'天府三街69号新希望国际B座1806'}, website:'https://www.rongxin-gc.example.com', attachments:[] },
         balance:{ balance:8600, frozen:1200, totalIn:51200 },
-        credits:{ balance:1200 } },
+        credits:{ balance:1200 }, member:{ tier:'svip', billing:'year' } },
       { id:'u3', name:'王强', company:'成都鼎信建设工程有限公司', account:'wangqiang@engchain.cn', pwd:'demo8888',
         mobile:'13600003456', avatar:'王', tag:'企业认证', status:'enterprise',
         identity:{ personal:'verified', enterprise:'verified', entryTypes:[] },
@@ -126,7 +153,7 @@ window.DataBus = (function () {
         auth:{ realname:{ok:true,ts:now-DAY*60,name:'张敏',idNo:'510107199006122023',mobile:'139****5678',idMask:'5101**********2023'}, enterprise:{ok:false,expireAt:0}, personalQual:{ok:true,list:['一级注册建造师 · 建筑工程','注册安全工程师']}, personalEntry:{ok:true,status:'approved',note:'',submittedAt:now-DAY*50,list:[{name:'一级注册建造师（建筑工程）',no:'川151201801237',level:'一级',expireAt:'2027-08-31',image:''},{name:'注册安全工程师',no:'202002100145',level:'中级',expireAt:'2026-11-10',image:''}],certs:[{name:'一级注册建造师注册证书',no:'川151201801237',level:'一级',expireAt:'2027-08-31',image:''},{name:'注册安全工程师执业证',no:'202002100145',level:'中级',expireAt:'2026-11-10',image:''}],profile:{basic:{gender:'女',birth:'1990-06',location:'四川省成都市高新区',jobStatus:'在职-考虑机会',mobile:'13900005678'},education:[{school:'四川大学',major:'土木工程',degree:'本科',start:'2008-09',end:'2012-06',certFile:''},{school:'西南交通大学',major:'建筑与土木工程',degree:'硕士',start:'2012-09',end:'2015-06',certFile:''}],work:[{company:'四川省蜀建第九建筑工程有限公司',position:'项目技术负责人',start:'2015-07',end:'2022-08',desc:'负责房建项目现场技术管理，参与3个总承包项目的施工组织设计编制与现场协调，管理施工班组约80人，累计完成产值约4.2亿元。'},{company:'成都锦澜置业有限公司',position:'工程主管',start:'2022-09',end:'至今',desc:'负责地产项目工程管理，统筹总包、监理、分包单位，管控进度、质量、安全，累计管理项目面积约25万平方米。'}],project:[{name:'成都天府新区锦澜国际社区项目',role:'现场技术负责人',time:'2017-2020',desc:'26万㎡住宅社区项目，负责主体结构施工技术管理，解决深基坑、高支模等技术难题。'},{name:'成都锦澜·云庭住宅项目',role:'工程主管',time:'2022-2025',desc:'30万㎡住宅开发项目，统筹工程全流程管理，实现按期交付，业主满意度95%。'}],skills:['一级注册建造师','注册安全工程师','BIM建模','项目管理','施工组织设计','质量管控','安全管理'],jobIntent:{position:'工程项目经理',salary:'25-35K',location:'成都',workType:'全职'},intro:'10年建筑行业从业经验，拥有一级注册建造师（建筑工程）和注册安全工程师双证。熟悉房建项目全流程管理，具备丰富的现场技术管理和团队协调经验。曾参与多个大型商业综合体和住宅项目建设，累计管理面积超50万平方米。工作认真负责，具备良好的沟通协调能力和抗压能力。',resumeFile:'张敏-个人简历.pdf'}}, enterpriseQual:{ok:false,list:[]}, qual:{ok:true,list:['一级注册建造师 · 建筑工程','注册安全工程师']}, payment:{ok:false,ts:0} },
         entry:{ type:null, types:[], orderId:null, status:null, active:false, paidAt:0, expireAt:0, note:'' },
         balance:{ balance:150, frozen:0, totalIn:650 },
-        credits:{ balance:800 } },
+        credits:{ balance:800 }, member:{ tier:'vip', billing:'year' } },
       { id:'u5', name:'赵磊', company:'', account:'zhaolei@engchain.cn', pwd:'demo8888',
         mobile:'13500004567', avatar:'赵', tag:'个人认证', status:'realname',
         identity:{ personal:'verified', enterprise:'none', entryTypes:[] },
@@ -185,10 +212,12 @@ window.DataBus = (function () {
           enterpriseQual:{ok:true,list:['平台运营资质']},
           qual:{ok:true,list:['平台运营管理员资质']},
           payment:{ok:true,ts:now-DAY*365} },
-        entry:{ type:'construction', types:['construction','agency'], orderId:'EN20260118001', status:'active', active:true, paidAt:now-DAY*365, expireAt:now+YEAR, fee:0, contact:'周平台', tel:'13000000000', scope:'平台运营治理 · 供需撮合管理 · 认证与入驻审核', qualifications:[], intro:{founded:'2023',capital:'1000',staffSize:'51-100人',desc:'成都工程链数字科技有限公司成立于2023年，是工程链平台的运营主体，负责平台产品研发、供需撮合治理、企业认证与入驻审核、结算与风控等业务，现有员工68人。'}, cases:[], address:{province:'四川省',city:'成都市',district:'高新区',detail:'天府五街200号菁蓉汇7号楼6层'}, website:'https://www.engchain.example.com', attachments:[] },
+        entry:{ type:'construction', types:['construction'], orderId:'EN20260118001', status:'active', active:true, paidAt:now-DAY*365, expireAt:now+YEAR, fee:0, contact:'周平台', tel:'13000000000', scope:'平台运营治理 · 供需撮合管理 · 认证与入驻审核', qualifications:[], intro:{founded:'2023',capital:'1000',staffSize:'51-100人',desc:'成都工程链数字科技有限公司成立于2023年，是工程链平台的运营主体，负责平台产品研发、供需撮合治理、企业认证与入驻审核、结算与风控等业务，现有员工68人。'}, cases:[], address:{province:'四川省',city:'成都市',district:'高新区',detail:'天府五街200号菁蓉汇7号楼6层'}, website:'https://www.engchain.example.com', attachments:[] },
         balance:{ balance:0, frozen:0, totalIn:0 },
         credits:{ balance:0 } }
     ];
+    list.forEach(ensureDemoExpiringLog);
+    return list;
   }
 
   /* ---- 用户表读写 ---- */
@@ -207,7 +236,7 @@ window.DataBus = (function () {
     /* [演示数据 · 有效期校准] 让"审核中 / 即将到期 / 已过期"在存量浏览器缓存里同样可见：
        u2 企业工商认证年审 18 天后到期；u4 个人专业入驻的注册安全工程师证已过期；
        u3 企业入驻待审、u5 企业工商认证待审。带版本戳只跑一次，不覆盖用户后续真实操作。 */
-    var DEMO_VER = '20261121-expiry2';
+    var DEMO_VER = '20261223-credit-expiring';
     var verPending = false;
     try { verPending = (LS.getItem('engchain-demo-ver') !== DEMO_VER); } catch (e) { verPending = false; }
     a.forEach(function (u) {
@@ -220,7 +249,14 @@ window.DataBus = (function () {
         dirty = true;
       }
       if (!u.entry) { u.entry = { type: null, types: [], orderId: null, status: null, active: false, paidAt: 0, expireAt: 0, note: '' }; dirty = true; }
+      /* [单选·一生一单] 存量缓存收敛：入驻大类只保留主类型 entry.type，剥离残留并行旧类；
+         企业经营多标签 entTypes 为合法多选，不在此收敛。 */
+      if (u.entry && u.entry.type && Array.isArray(u.entry.types) &&
+          (u.entry.types.length !== 1 || u.entry.types[0] !== u.entry.type)) {
+        u.entry.types = [u.entry.type]; dirty = true;
+      }
       if (verPending) {
+        if (ensureDemoExpiringLog(u)) dirty = true;
         if (u.id === 'u2' && u.auth.enterprise && u.auth.enterprise.ok) {
           u.auth.enterprise.expireAt = Date.now() + 18 * 864e5; dirty = true;
         }
@@ -262,8 +298,33 @@ window.DataBus = (function () {
         }
       }
     });
-    if (verPending) { try { LS.setItem('engchain-demo-ver', DEMO_VER); } catch (e) {} }
     if (dirty) { try { LS.setItem(USERS_KEY, JSON.stringify(a)); } catch (e) {} }
+    if (verPending) {
+      try { LS.setItem('engchain-demo-ver', DEMO_VER); } catch (e) {}
+      /* 当前登录账号：同步积分到期流水，让赚积分页的「7天内过期」提示立刻可见（不动已有余额） */
+      try {
+        if (window.CreditStore && !isGuest()) {
+          var st0 = (window.UI && UI.state) ? UI.state.get() : {};
+          var acct0 = st0.account || '', hitU = null;
+          for (var mi = 0; mi < a.length; mi++) if (a[mi].account && a[mi].account === acct0) { hitU = a[mi]; break; }
+          if (hitU && hitU.credits && Array.isArray(hitU.credits.logs) && hitU.credits.logs.length) {
+            var rawCr = LS.getItem('engchain-credits');
+            if (rawCr === null) {
+              CreditStore.write(JSON.parse(JSON.stringify(hitU.credits)));
+            } else {
+              var curCr = CreditStore.read();
+              var hasFut = (curCr.logs || []).some(function (l) { return l && l.credits > 0 && l.expireAt && l.expireAt > Date.now(); });
+              if ((curCr.balance || 0) > 0 && !hasFut) {
+                curCr.logs = curCr.logs || [];
+                curCr.logs.unshift({ id: 'seed-exp-cur', type: 'recharge', credits: Math.min(curCr.balance, 200), reason: '活动赠分',
+                  ts: Date.now() - 355 * 864e5, expireAt: Date.now() + 5 * 864e5, status: 'success' });
+                CreditStore.write(curCr);
+              }
+            }
+          }
+        }
+      } catch (e) {}
+    }
   }
 
   function loadUsers() {
@@ -329,6 +390,8 @@ window.DataBus = (function () {
     var crSnap = JSON.parse(JSON.stringify(u.credits || { balance: 0 }));
     if (!Array.isArray(crSnap.logs)) crSnap.logs = [];
     if (window.CreditStore) CreditStore.write(crSnap);
+    /* 会员演示档按种子注入：种子带 tier 则恢复对应 VIP/SVIP，否则复位，避免上一账号会员态残留 */
+    try { if (window.MemberStore) MemberStore.restore(u.member); } catch (e) {}
     if (window.UI && UI.state) {
       UI.state.set({
         user: u.name, company: u.company || '', account: u.account || '',
@@ -339,14 +402,19 @@ window.DataBus = (function () {
         demoOverride: undefined /* 真实登录：清除 preview 演示状态覆盖标记（JSON 序列化后键被移除） */
       });
     }
+    /* 切换账号：注销快照归属校验，异账号清掉旧注销态 */
+    try {
+      if (window.CloseStore) {
+        var _cs = CloseStore.read();
+        if (_cs.status !== 'none' && _cs.uid && _cs.uid !== u.id) CloseStore.reset();
+      }
+    } catch (e) {}
     /* 登录历史：去重置顶，限 5 条 */
     var h = history().filter(function (x) { return x !== id; });
     h.unshift(id);
     saveHistory(h.slice(0, 5));
     /* 付费墙按新身份重估 */
     try { LS.removeItem('engchain-unlocked'); } catch (e) {}
-    /* 分享访客登录后仍保持「分享预览」限制（身份语境仍是从分享进入），
-       标记只在切换演示身份 / 重置演示时清除，不随登录清掉 */
     window.dispatchEvent(new CustomEvent('engchain:login', { detail: { id: id, user: u } }));
     window.dispatchEvent(new CustomEvent('engchain:state', { detail: (window.UI ? UI.state.get() : {}) }));
     audit('登录', '账号', u.name, '切换账号：' + u.tag);
@@ -361,7 +429,7 @@ window.DataBus = (function () {
     try { if (window.EntryStore && EntryStore.reset) EntryStore.reset(); } catch (e) {}
     try { if (window.BalanceStore && BalanceStore.reset) BalanceStore.reset(); } catch (e) {}
     try { if (window.CreditStore && CreditStore.reset) CreditStore.reset(); } catch (e) {}
-    /* 会员态一并复位：避免退出后残留 active 把下一账号拦进会员免费分支、拦截促销资格 */
+    /* 会员态一并复位：避免退出后残留 active 影响下一账号的折扣与促销资格判定 */
     try { if (window.MemberStore && MemberStore.reset) MemberStore.reset(); } catch (e) {}
     if (window.UI && UI.state) UI.state.set({ loggedIn: false, status: 'guest', member: false, demoOverride: null, displayOrgId: null, currentOrgId: null, orgRole: '', orgName: '', company: '' });
     try { LS.removeItem('engchain-unlocked'); } catch (e) {}
@@ -371,8 +439,145 @@ window.DataBus = (function () {
     return true;
   }
 
+  /* =====================================================================
+     账号注销链路（engchain-close）
+     状态机：none → pending（冷静期+复核中）→ approved（复核通过待冷静期满）/ rejected（驳回）→ closed
+     ===================================================================== */
+  function closeRequest() { return window.CloseStore ? CloseStore.read() : { status: 'none', issues: [], notes: [] }; }
+  function isClosing() { return !!(window.CloseStore && CloseStore.isActive()); }
+
+  /* 未结事项检测：余额/冻结、待结算佣金、未到期/审核中入驻、在架/待审供求、未结案违规 */
+  function detectCloseIssues() {
+    var issues = [];
+    if (isGuest()) return issues;
+    var u = current();
+    if (!u) return issues;
+    var uid = u.id;
+    try {
+      var bal = window.BalanceStore ? BalanceStore.read() : {};
+      var avail = Math.round(((bal.balance || 0) - (bal.frozen || 0)) * 100) / 100;
+      if ((bal.balance || 0) > 0 || (bal.frozen || 0) > 0) {
+        issues.push({ key: 'balance', label: '钱包余额 / 冻结资金', detail: '可用 ¥' + avail.toFixed(2) + '，冻结 ¥' + (bal.frozen || 0).toFixed(2), href: '../wallet/index.html' });
+      }
+    } catch (e) {}
+    try {
+      var flows = loadDistFlows() || [];
+      var pending = flows.filter(function (f) { return String(f.uid) === String(uid) && (f.status === 'pending' || f.status === 'first_ok'); });
+      if (pending.length) issues.push({ key: 'commission', label: '待结算推广佣金', detail: '共 ' + pending.length + ' 笔待结算', href: '../distribution/earnings.html' });
+    } catch (e) {}
+    try {
+      var es = window.EntryStore ? EntryStore.read() : {};
+      if (es && es.active && es.expireAt && es.expireAt > Date.now()) {
+        issues.push({ key: 'entry', label: '未到期入驻服务', detail: '服务有效期至 ' + new Date(es.expireAt).toLocaleDateString(), href: 'entry.html' });
+      } else if (es && (es.status === 'pending' || es.status === 'first_ok')) {
+        issues.push({ key: 'entry-pending', label: '入驻申请审核中', detail: '资料提交后待平台审核', href: 'entry.html' });
+      }
+    } catch (e) {}
+    try {
+      var mineActive = (window.SupplyStore ? SupplyStore.listActive() : []).filter(function (i) { return String(i.publisher) === String(uid) || String(i.owner) === String(uid); });
+      var minePending = window.SupplyStore ? SupplyStore.listMinePending(uid) : [];
+      if (mineActive.length) issues.push({ key: 'supply-active', label: '在架供求信息', detail: '共 ' + mineActive.length + ' 条展示中', href: '../supply/list.html' });
+      if (minePending.length) issues.push({ key: 'supply-pending', label: '待审核供求信息', detail: '共 ' + minePending.length + ' 条审核中', href: '../supply/list.html' });
+    } catch (e) {}
+    try {
+      var viols = loadViolations().filter(function (v) { return String(v.uid) === String(uid) && v.status === 'open'; });
+      if (viols.length) issues.push({ key: 'violation', label: '未处理违规记录', detail: '共 ' + viols.length + ' 条待处理，请先联系客服', href: 'contact.html' });
+    } catch (e) {}
+    return issues;
+  }
+
+  /* 提交注销申请（issues 由弹窗检测后回传快照） */
+  function requestClose(issues) {
+    if (isGuest()) return { ok: false, msg: '未登录' };
+    var u = current();
+    if (!u) return { ok: false, msg: '未登录' };
+    var now = Date.now();
+    CloseStore.write({
+      status: 'pending',
+      uid: u.id, account: u.account || '', name: u.name || '', identity: u.tag || '', mobile: u.mobile || '',
+      submittedAt: now, reviewDueAt: now + CloseStore.REVIEW_WINDOW, closeDueAt: now + CloseStore.COOLING_PERIOD,
+      reviewedAt: 0, reviewer: '', rejectReason: '',
+      issues: issues || detectCloseIssues(),
+      notes: []
+    });
+    CloseStore.addNote('注销申请已提交', '平台将在 48 小时内完成复核，7 天冷静期内可随时撤销注销。');
+    try { pushDirectMessage(u.id, '注销申请已提交', '平台将在 48 小时内完成复核，7 天冷静期内可随时撤销注销。'); } catch (e) {}
+    window.dispatchEvent(new CustomEvent('engchain:close', { detail: CloseStore.read() }));
+    audit('提交注销', '账号', u.name, '进入注销审核中');
+    return { ok: true };
+  }
+
+  /* 撤销注销（冷静期内可随时撤回） */
+  function revokeClose() {
+    var s = closeRequest();
+    if (s.status !== 'pending' && s.status !== 'approved') return { ok: false, msg: '当前状态不可撤销' };
+    var uid = s.uid;
+    CloseStore.reset();
+    try { if (uid) pushDirectMessage(uid, '注销申请已撤销', '账号已恢复正常使用，全部功能权限保留。'); } catch (e) {}
+    window.dispatchEvent(new CustomEvent('engchain:close', { detail: CloseStore.read() }));
+    audit('撤销注销', '账号', s.name || '', '注销申请已撤回');
+    return { ok: true };
+  }
+
+  /* admin 复核回写：action = approve / reject */
+  function reviewClose(action, reason, reviewer) {
+    var s = closeRequest();
+    if (s.status !== 'pending') return { ok: false, msg: '当前状态不可复核' };
+    var now = Date.now();
+    if (action === 'approve') {
+      s.status = 'approved'; s.reviewedAt = now; s.reviewer = reviewer || '平台管理员'; s.rejectReason = '';
+      CloseStore.write(s);
+      CloseStore.addNote('复核已通过', '账号将在冷静期满后完成注销，届时个人资料与发布内容将被清除。');
+      try { if (s.uid) pushDirectMessage(s.uid, '注销申请已通过复核', '账号将在冷静期满后完成注销，届时个人资料与发布内容将被清除。'); } catch (e) {}
+    } else {
+      s.status = 'rejected'; s.reviewedAt = now; s.reviewer = reviewer || '平台管理员'; s.rejectReason = reason || '';
+      CloseStore.write(s);
+      CloseStore.addNote('复核未通过', reason ? '驳回原因：' + reason : '账号已恢复正常使用。');
+      try { if (s.uid) pushDirectMessage(s.uid, '注销申请未通过', reason ? '驳回原因：' + reason : '账号已恢复正常使用。'); } catch (e) {}
+    }
+    window.dispatchEvent(new CustomEvent('engchain:close', { detail: CloseStore.read() }));
+    return { ok: true };
+  }
+
+  /* 驳回结果知悉后清除快照，账号回到 normal */
+  function dismissCloseResult() {
+    var s = closeRequest();
+    if (s.status !== 'rejected') return { ok: false };
+    CloseStore.reset();
+    window.dispatchEvent(new CustomEvent('engchain:close', { detail: CloseStore.read() }));
+    return { ok: true };
+  }
+
+  /* 真实注销：全量清空个人业务数据，转游客态 */
+  function finalizeClose() {
+    logout();
+    /* engchain-state 保留：清完业务键后显式写回游客态，避免重载后回退默认登录账号 */
+    var KEEP = ['engchain-theme', 'engchain-sidenav', 'engchain-state'];
+    try {
+      var keys = [];
+      for (var i = 0; i < LS.length; i++) {
+        var k = LS.key(i);
+        if (!k) continue;
+        /* 兼容连字符 engchain-、冒号 engchain:、下划线 engchain_ 三种命名前缀 */
+        var isDemoKey = k.indexOf('engchain-') === 0 || k.indexOf('engchain:') === 0 || k.indexOf('engchain_') === 0;
+        if (isDemoKey && KEEP.indexOf(k) < 0) keys.push(k);
+      }
+      keys.forEach(function (k) { LS.removeItem(k); });
+    } catch (e) {}
+    var guestState = {
+      loggedIn: false, status: 'guest', member: false,
+      user: '', company: '', account: '', mobile: '',
+      demoOverride: null, displayOrgId: null, currentOrgId: null, orgRole: '', orgName: ''
+    };
+    try { LS.setItem('engchain-state', JSON.stringify(guestState)); } catch (e) {}
+    if (window.UI && UI.state) UI.state.set(guestState);
+    window.dispatchEvent(new CustomEvent('engchain:close', { detail: { status: 'closed' } }));
+    audit('账号注销', '账号', '', '复核通过，个人数据已清空，转为游客态');
+    return true;
+  }
+
   /* ---- 全局重置：恢复所有用户数据到预设初始状态（仅业务数据，不动 UI 偏好） ---- */
-  /* 重置范围：用户表/登录历史/认证/入驻/余额/积分/订单/供需/消息/提现/发票/团队/资质/违规/签到/模式/解锁记录/收藏/角色/审计
+  /* 重置范围：用户表/登录历史/认证/入驻/余额/积分/订单/供需/消息/提现/发票/团队/资质/违规/模式/解锁记录/收藏/角色/审计
      不重置：engchain-theme（主题偏好）、engchain-sidenav（后台侧边栏折叠状态） */
   function resetAll() {
     var KEEP = ['engchain-theme', 'engchain-sidenav'];
@@ -413,7 +618,7 @@ window.DataBus = (function () {
     try { if (window.EntryStore && EntryStore.reset) EntryStore.reset(); } catch (e) {}
     try { if (window.BalanceStore && BalanceStore.reset) BalanceStore.reset(); } catch (e) {}
     try { if (window.CreditStore && CreditStore.reset) CreditStore.reset(); } catch (e) {}
-    /* 会员态随业务数据一并复位：否则 engchain-member 残留 active 会把解锁弹窗拦到会员免费分支，促销资格被 memberActive 拦截 */
+    /* 会员态随业务数据一并复位：否则 engchain-member 残留 active 会影响下一账号的折扣与促销资格判定 */
     try { if (window.MemberStore && MemberStore.reset) MemberStore.reset(); } catch (e) {}
     if (window.UI && UI.state) {
       UI.state.set({ user: '', company: '', account: '', status: 'guest', loggedIn: false, member: false, demoOverride: null, displayOrgId: null, currentOrgId: null, orgRole: '', orgName: '' });
@@ -452,6 +657,213 @@ window.DataBus = (function () {
     return u;
   }
 
+  /* ---- 后台主动赠分辅助：省代 active 判定（直读 engchain-province-agents，不依赖当前登录） ---- */
+  function _agentActive(uid) {
+    try {
+      var pa = JSON.parse(LS.getItem('engchain-province-agents') || '[]');
+      if (Array.isArray(pa)) for (var i = 0; i < pa.length; i++) {
+        if (pa[i].uid === uid && (pa[i].status === 'active' || pa[i].status === 'suspended')) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  /* ---- 后台主动赠分辅助：入驻类型是否含指定档（identity.entryTypes 优先，回退 entry.type） ---- */
+  function _hasEntryType(u, t) {
+    var types = (u.identity && u.identity.entryTypes) || (u.entry && u.entry.type ? [u.entry.type] : []) || [];
+    return types.indexOf(t) >= 0;
+  }
+  /* 后台赠予单可撤回周期：入账起 30 天（超期不可撤回） */
+  var GRANT_REVOKE_DAYS = 30;
+  function _grantId(prefix) { return prefix + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase(); }
+  /* 后台赠予命中匹配（user 精确 / role 身份 / feature 会员档位·归属省），赠分与赠现金共用 */
+  function _grantMatch(u, mode, target) {
+    if (mode === 'user') return u.id === target;
+    if (mode === 'role') {
+      var st = statusOf(u);
+      if (target === 'agent') return _agentActive(u.id);
+      if (target === 'construction') return st === 'resident' && _hasEntryType(u, 'construction');
+      if (target === 'agency') return st === 'resident' && _hasEntryType(u, 'agency');
+      return st === target;
+    }
+    if (mode === 'feature') {
+      var f = target || {};
+      if (f.tier) { var mt = (u.member && u.member.tier) || 'none'; if (mt !== f.tier) return false; }
+      if (f.province) {
+        var prov = (u.identity && u.identity.region && u.identity.region.province) || (u.region && u.region.province) || '';
+        if (prov.indexOf(f.province) < 0) return false;
+      }
+      return true;
+    }
+    return false;
+  }
+
+  /* ---- 后台主动赠分（admin grant）：按 指定用户 / 指定身份 / 指定用户特征 向命中用户赠送指定数值积分。
+     opts: { mode:'user'|'role'|'feature', target, amount, note }
+       mode=user    target=用户 id（精确单个）
+       mode=role    target=身份键 guest/registered/realname/pro/partner/enterprise/construction/agency/agent（批量）
+       mode=feature target={ tier?:''|'vip'|'svip', province?:'' }（会员档位 / 归属省，可组合）
+     命中用户 credits.balance 加分、追加 admin_grant 流水、写回用户表；当前登录命中则同步本地 CreditStore；写审计。 */
+  function grantCredits(opts) {
+    opts = opts || {};
+    var rawAmount = Number(opts.amount);
+    if (!Number.isInteger(rawAmount) || rawAmount <= 0) return { ok: false, error: '积分数值须为 >0 整数', hits: [] };
+    var amount = rawAmount;
+    var mode = opts.mode || 'user';
+    var target = opts.target;
+    var note = opts.note || '';
+    var all = loadUsers();
+    var hits = [];
+    var now = Date.now();
+
+    function match(u) {
+      if (mode === 'user') return u.id === target;
+      if (mode === 'role') {
+        var st = statusOf(u);
+        if (target === 'agent') return _agentActive(u.id);
+        if (target === 'construction') return st === 'resident' && _hasEntryType(u, 'construction');
+        if (target === 'agency') return st === 'resident' && _hasEntryType(u, 'agency');
+        return st === target;
+      }
+      if (mode === 'feature') {
+        var f = target || {};
+        if (f.tier) { var mt = (u.member && u.member.tier) || 'none'; if (mt !== f.tier) return false; }
+        if (f.province) {
+          var prov = (u.identity && u.identity.region && u.identity.region.province) || (u.region && u.region.province) || '';
+          if (prov.indexOf(f.province) < 0) return false;
+        }
+        return true;
+      }
+      return false;
+    }
+
+    all.forEach(function (u) {
+      if (!match(u)) return;
+      u.credits = u.credits || { balance: 0, logs: [] };
+      if (!Array.isArray(u.credits.logs)) u.credits.logs = [];
+      u.credits.balance = (u.credits.balance || 0) + amount;
+      var gId = _grantId('AG');
+      u.credits.logs.unshift({ id: gId, type: 'admin_grant', credits: amount, reason: note || '后台赠分', ts: now, status: 'success', operator: '平台运营台', mode: mode, target: String(target) });
+      hits.push({ id: u.id, name: u.name || '', account: u.account || '', balance: u.credits.balance, grantId: gId });
+    });
+    saveUsers(all);
+
+    /* 当前登录用户命中：同步本地 CreditStore 余额与流水（复用同一单号，便于撤回回标） */
+    var cur = current();
+    if (cur && window.CreditStore && hits.some(function (h) { return h.id === cur.id; })) {
+      var c = CreditStore.read();
+      c.balance = (c.balance || 0) + amount;
+      c.logs = c.logs || [];
+      var hit = hits.filter(function (h) { return h.id === cur.id; })[0];
+      c.logs.unshift({ id: hit ? hit.grantId : _grantId('AG'), type: 'admin_grant', credits: amount, reason: note || '后台赠分', ts: now, status: 'success' });
+      CreditStore.write(c);
+    }
+    audit('后台赠分', '平台运营台', mode + ' 命中 ' + hits.length + ' 人', '+' + amount + ' 积分' + (note ? ' · ' + note : ''));
+    return { ok: true, amount: amount, hits: hits };
+  }
+
+  /* ---- 后台提交现金（admin grant cash）：按 指定用户 / 指定身份 / 指定用户特征 向命中用户赠送现金，入账可用余额。
+       opts: { mode:'user'|'role'|'feature', target, amount(元·两位小数), note }；金额 >0、最多两位小数；当前登录命中同步本地 BalanceStore；写审计。 */
+  function grantCash(opts) {
+    opts = opts || {};
+    var raw = Number(opts.amount);
+    if (!(raw > 0)) return { ok: false, error: '现金金额须为 >0 数值', hits: [] };
+    var amt = Math.round(raw * 100) / 100;
+    var mode = opts.mode || 'user';
+    var target = opts.target;
+    var note = opts.note || '';
+    var all = loadUsers();
+    var hits = [];
+    var now = Date.now();
+
+    all.forEach(function (u) {
+      if (!_grantMatch(u, mode, target)) return;
+      u.balance = u.balance || { balance: 0, frozen: 0, totalIn: 0, totalRebate: 0, logs: [] };
+      if (!Array.isArray(u.balance.logs)) u.balance.logs = [];
+      u.balance.balance = Math.round(((u.balance.balance || 0) + amt) * 100) / 100;
+      var gId = _grantId('CG');
+      u.balance.logs.unshift({ id: gId, type: 'admin_grant_cash', amount: amt, reason: note || '后台提交现金', ts: now, status: 'success', operator: '平台运营台', mode: mode, target: String(target) });
+      hits.push({ id: u.id, name: u.name || '', account: u.account || '', balance: u.balance.balance, grantId: gId });
+    });
+    saveUsers(all);
+
+    var cur = current();
+    if (cur && window.BalanceStore && hits.some(function (h) { return h.id === cur.id; })) {
+      var b = BalanceStore.read();
+      b.balance = Math.round(((b.balance || 0) + amt) * 100) / 100;
+      b.logs = b.logs || [];
+      var hit = hits.filter(function (h) { return h.id === cur.id; })[0];
+      b.logs.unshift({ id: hit ? hit.grantId : _grantId('CG'), type: 'admin_grant_cash', amount: amt, reason: note || '后台提交现金', ts: now, status: 'success' });
+      BalanceStore.write(b);
+    }
+    audit('后台提交现金', '平台运营台', mode + ' 命中 ' + hits.length + ' 人', '+' + amt + ' 元' + (note ? ' · ' + note : ''));
+    return { ok: true, amount: amt, hits: hits };
+  }
+
+  /* ---- 撤回后台赠予（积分 admin_grant / 现金 admin_grant_cash）：
+       30 天可撤回周期；允许余额扣成负数（后续入账优先抵扣）；原单标记 recalled，追加负向撤回流水，写审计。
+       opts: { kind:'credits'|'cash', targetUid, logId, note(必填) } */
+  function revokeGrant(opts) {
+    opts = opts || {};
+    var kind = opts.kind;
+    var uid = opts.targetUid;
+    var logId = opts.logId;
+    var note = (opts.note || '').trim();
+    if (!note) return { ok: false, error: '撤回备注必填' };
+    if (kind !== 'credits' && kind !== 'cash') return { ok: false, error: '未知赠予类型' };
+    var u = byId(uid);
+    if (!u) return { ok: false, error: '目标用户不存在' };
+    var bucket = kind === 'credits'
+      ? (u.credits = u.credits || { balance: 0, logs: [] })
+      : (u.balance = u.balance || { balance: 0, logs: [] });
+    if (!Array.isArray(bucket.logs)) bucket.logs = [];
+
+    var rec = null;
+    for (var i = 0; i < bucket.logs.length; i++) {
+      var l = bucket.logs[i];
+      var matchType = kind === 'credits' ? l.type === 'admin_grant' : l.type === 'admin_grant_cash';
+      if (l.id === logId && matchType) { rec = l; break; }
+    }
+    if (!rec) return { ok: false, error: '未找到对应赠予单' };
+    if (rec.status === 'recalled') return { ok: false, error: '该赠予单已撤回' };
+    var now = Date.now();
+    if (now - (rec.ts || 0) > GRANT_REVOKE_DAYS * 24 * 3600 * 1000) return { ok: false, error: '已超过 30 天可撤回期限' };
+
+    var amt = Number(rec.amount != null ? rec.amount : rec.credits) || 0;
+    bucket.balance = Math.round(((bucket.balance || 0) - amt) * 100) / 100;
+    rec.status = 'recalled';
+    rec.recalledAt = now;
+    rec.recalledBy = '平台运营台';
+    rec.revokeNote = note;
+    var _rvEntry = { id: _grantId('RV'), type: 'admin_revoke', kind: kind, reason: note, refLogId: logId, ts: now, status: 'success', operator: '平台运营台' };
+    if (kind === 'credits') _rvEntry.credits = -amt; else _rvEntry.amount = -amt;
+    bucket.logs.unshift(_rvEntry);
+    saveUsers(loadUsers());
+
+    var cur = current();
+    if (cur && cur.id === uid) {
+      if (kind === 'credits' && window.CreditStore) {
+        var c = CreditStore.read();
+        c.balance = Math.round(((c.balance || 0) - amt) * 100) / 100;
+        c.logs = c.logs || [];
+        var localC = c.logs.filter(function (x) { return x.id === logId && x.type === 'admin_grant'; })[0];
+        if (localC) { localC.status = 'recalled'; localC.recalledAt = now; localC.recalledBy = '平台运营台'; localC.revokeNote = note; }
+        c.logs.unshift({ type: 'admin_revoke', kind: kind, credits: -amt, reason: note, refLogId: logId, ts: now, status: 'success' });
+        CreditStore.write(c);
+      }
+      if (kind === 'cash' && window.BalanceStore) {
+        var b2 = BalanceStore.read();
+        b2.balance = Math.round(((b2.balance || 0) - amt) * 100) / 100;
+        b2.logs = b2.logs || [];
+        var localB = b2.logs.filter(function (x) { return x.id === logId && x.type === 'admin_grant_cash'; })[0];
+        if (localB) { localB.status = 'recalled'; localB.recalledAt = now; localB.recalledBy = '平台运营台'; localB.revokeNote = note; }
+        b2.logs.unshift({ id: _grantId('RV'), type: 'admin_revoke', kind: kind, amount: -amt, reason: note, refLogId: logId, ts: now, status: 'success' });
+        BalanceStore.write(b2);
+      }
+    }
+    audit('撤回后台赠予', '平台运营台', kind + ' · ' + uid, '-' + amt + (kind === 'cash' ? ' 元' : ' 积分') + ' · ' + note);
+    return { ok: true, balance: bucket.balance };
+  }
+
   /* ---- 平台统计（后台数据总览 KPI / 运营看板用） ---- */
   /* ---- Phase 3 用户与认证中心 API ----
      权威：用户表 engchain-users（后台审批直接写用户表）；
@@ -467,7 +879,7 @@ window.DataBus = (function () {
     if (u.identity) {
       if (u.identity.enterprise === 'resident') return 'resident';
       if (u.identity.enterprise === 'verified') return 'enterprise';
-      /* v3.0：个人合伙人优先级高于个人入驻 */
+      /* v3.0：个人合伙人优先级高于持证个人入驻 */
       if (u.identity.partner) return 'partner';
       if (u.identity.personal === 'professional' || u.identity.personal === 'full') return 'pro';
       if (u.identity.personal === 'verified') return 'realname';
@@ -489,7 +901,7 @@ window.DataBus = (function () {
     }
     if (st2 === 'enterprise') return '企业认证';
     if (st2 === 'partner') return '个人合伙人';
-    if (st2 === 'pro') return '个人入驻';
+    if (st2 === 'pro') return '持证个人入驻';
     if (st2 === 'realname') return '个人认证';
     if (st2 === 'guest') return '游客 · 未登录';
     return '注册会员';
@@ -533,6 +945,10 @@ window.DataBus = (function () {
       ? window.ENTERPRISE_TAXONOMY.entTypesFromEntry(e)
       : ((e.entTypes && e.entTypes.length) ? e.entTypes : types.map(function (t) { return { l1: t, l2: '', l3: '' }; }));
     u.identity = { personal: personal, partner: partnerOk, enterprise: enterprise, identities: identities, entryTypes: enterprise === 'resident' ? types : [], entTypes: entTypes };
+    /* [身份对齐 2026-12-05] 与 stores.deriveIdentity 同口径透出会员等级 / 代理角色 / 归属区域 */
+    u.identity.memberTier = (window.MemberStore && typeof MemberStore.tier === 'function') ? MemberStore.tier() : 'none';
+    u.identity.agentRole = (u.identity.agent && u.identity.agent.active) ? 'leader' : null;
+    u.identity.region = { province: (e.address && e.address.province) || '', city: (e.address && e.address.city) || '' };
   }
   /* 被审用户若为当前登录 → 同步快照 + 状态，App 端即时派生 */
   function syncSnapshotIfCurrent(u) {
@@ -576,7 +992,7 @@ window.DataBus = (function () {
   function authApprove(id, type, note) {
     var u = byId(id); if (!u) return null;
     /* [Bug A 修复] 后台"个人资质"tab 传 personalQual，归一到 qual 轨道，
-       复用下方 qual 分支对 qual/personalQual/personalEntry 的三写，保证个人入驻身份正确晋升为 pro。 */
+       复用下方 qual 分支对 qual/personalQual/personalEntry 的三写，保证持证个人入驻身份正确晋升为 pro。 */
     if (type === 'personalQual') type = 'qual';
     var t = Date.now();
     if (type === 'payment') {
@@ -619,14 +1035,14 @@ window.DataBus = (function () {
   }
   function authReject(id, type, note) {
     var u = byId(id); if (!u) return null;
-    /* [Bug A 修复] 与 authApprove 同口径：personalQual 归一到 qual，保证个人入驻驳回三写一致 */
+    /* [Bug A 修复] 与 authApprove 同口径：personalQual 归一到 qual，保证持证个人入驻驳回三写一致 */
     if (type === 'personalQual') type = 'qual';
     if (type === 'payment') { if (u.auth) u.auth.payment = { ok: false, ts: 0, note: note || '资料不齐' }; }
     else if (u.auth && u.auth[type]) { u.auth[type].ok = false; u.auth[type].status = 'rejected'; u.auth[type].note = note || '资料不齐';
       if (type === 'qual') {
         u.auth.personalQual = JSON.parse(JSON.stringify(u.auth.qual));
         /* [Bug A 修复] deriveIdentity / auth.html 优先读 personalEntry，必须同步驳回态，
-           否则 App 个人入驻会一直卡在"审核中"而不是显示驳回原因 */
+           否则 App 持证个人入驻会一直卡在"审核中"而不是显示驳回原因 */
         if (u.auth.personalEntry) {
           u.auth.personalEntry.ok = false;
           u.auth.personalEntry.status = 'rejected';
@@ -678,10 +1094,10 @@ window.DataBus = (function () {
     var t = Date.now();
     var orderId = 'EN2026' + String(t).slice(-5);
     var prevE = u.entry || {};
-    var prevTypes = (prevE.types && prevE.types.length) ? prevE.types : (prevE.type ? [prevE.type] : []);
-    if (prevTypes.indexOf(type) < 0) prevTypes.push(type);
+    /* [单选·一生一单] 终审生效即唯一类型，不再保留历史/并行类型。 */
+    var types = [type];
     /* 入驻不产生冻结：终审只确认入驻生效，不产生冻结、划转或流水。 */
-    u.entry = { type: type, types: prevTypes, orderId: orderId, status: 'active', active: true, paidAt: t, expireAt: t + YEAR, auditPass: type === 'partner', firstBy: prevE.firstBy || '', firstAt: prevE.firstAt || 0, submittedAt: prevE.submittedAt || 0, contact: prevE.contact || '', tel: prevE.tel || '', scope: prevE.scope || '', fee: prevE.fee || fee };
+    u.entry = { type: type, types: types, orderId: orderId, status: 'active', active: true, paidAt: t, expireAt: t + YEAR, auditPass: type === 'partner', firstBy: prevE.firstBy || '', firstAt: prevE.firstAt || 0, submittedAt: prevE.submittedAt || 0, contact: prevE.contact || '', tel: prevE.tel || '', scope: prevE.scope || '', fee: prevE.fee || fee };
     recomputeIdentity(u); u.status = statusOf(u); u.tag = tagOf(u);
     saveUsersPatch(u);
     var fees = [];
@@ -700,10 +1116,10 @@ window.DataBus = (function () {
     var t = Date.now();
     var orderId = 'EN2026' + String(t).slice(-5);
     var prevE2 = u.entry || {};
-    var prevTypes2 = (prevE2.types && prevE2.types.length) ? prevE2.types : (prevE2.type ? [prevE2.type] : []);
-    if (prevTypes2.indexOf(type) < 0) prevTypes2.push(type);
+    /* [单选·一生一单] 直通生效即唯一类型，不保留历史/并行类型。 */
+    var types2 = [type];
     /* 单级直通审批同样不涉及冻结。 */
-    u.entry = { type: type, types: prevTypes2, orderId: orderId, status: 'active', active: true, paidAt: t, expireAt: t + YEAR, auditPass: type === 'partner', submittedAt: prevE2.submittedAt || 0, contact: prevE2.contact || '', tel: prevE2.tel || '', scope: prevE2.scope || '', fee: prevE2.fee || fee };
+    u.entry = { type: type, types: types2, orderId: orderId, status: 'active', active: true, paidAt: t, expireAt: t + YEAR, auditPass: type === 'partner', submittedAt: prevE2.submittedAt || 0, contact: prevE2.contact || '', tel: prevE2.tel || '', scope: prevE2.scope || '', fee: prevE2.fee || fee };
     recomputeIdentity(u); u.status = statusOf(u); u.tag = tagOf(u);
     saveUsersPatch(u);
     var fees = [];
@@ -753,6 +1169,7 @@ window.DataBus = (function () {
      'balance'|'wechat'|'alipay'|'corp'。企业认证收费统一经 BalanceStore.consume 扣减并写 logs，
      logs.method 记录所选方式；非余额通道标注"模拟支付"。选对公转账(corp)不扣款，生成 CorpPay 待审记录。 */
   function authApply(type, payload, fee, payMethod) {
+    if (isClosing()) return { error: '账号注销审核中，暂不可提交认证资料' };
     payload = payload || {};
     var u = current();
     if (!u) return { error: '未登录' };
@@ -818,7 +1235,7 @@ window.DataBus = (function () {
         list: certs.map(function (x) { return x.name; }), certs: certs, note: '' };
       u.auth.qual = q;
       u.auth.personalQual = JSON.parse(JSON.stringify(q));
-      /* v3.0：同步写入 personalEntry（个人入驻新结构，含 profile 占位） */
+      /* v3.0：同步写入 personalEntry（持证个人入驻新结构，含 profile 占位） */
       if (!u.auth.personalEntry) u.auth.personalEntry = { ok: false, status: '', note: '', submittedAt: 0, list: [], certs: [],
         profile: { basic: {}, education: [], work: [], project: [], skills: [], jobIntent: {}, intro: '', resumeFile: '' } };
       u.auth.personalEntry.ok = false; u.auth.personalEntry.status = 'pending'; u.auth.personalEntry.note = '';
@@ -826,6 +1243,35 @@ window.DataBus = (function () {
       u.auth.personalEntry.certs = certs;
     } else if (type === 'partner') {
       /* v3.0：个人合伙人申请（与企业入驻 partner 类型分离） */
+      /* [Q3] 省代负责人，以及省代组织全部成员（owner 负责人 / admin 管理员 / member 普通成员）
+         的线索与业绩已统一归集省代单盘，禁止另行申请个人合伙人。 */
+      var _paBlocked = false;
+      /* [Q3] 直读 localStorage 自包含判定（申请页未必加载 agent-store.js / orgs.js，
+         不能依赖 window.AgentStore / window.OrgsStore 挂载）：
+         ① 省代负责人：engchain-province-agents 中 uid 命中且 status active/suspended；
+         ② 省代组织成员：engchain-orgs 中 province_agent 组织的 active 成员（owner/admin/member）。 */
+      try {
+        var _paList = JSON.parse(localStorage.getItem('engchain-province-agents') || '[]');
+        for (var _pi = 0; _pi < _paList.length; _pi++) {
+          if (_paList[_pi] && _paList[_pi].uid === u.id && (_paList[_pi].status === 'active' || _paList[_pi].status === 'suspended')) { _paBlocked = true; break; }
+        }
+      } catch (e) {}
+      if (!_paBlocked) { try { var _b = (window.AgentStore && typeof window.AgentStore.bitsFor === 'function') ? window.AgentStore.bitsFor(u.id) : null; if (_b && _b.isProvinceAgent) _paBlocked = true; } catch (e) {} }
+      if (!_paBlocked) {
+        try {
+          var _orgList = JSON.parse(localStorage.getItem('engchain-orgs') || '[]');
+          for (var _oi = 0; _oi < _orgList.length; _oi++) {
+            if ((_orgList[_oi].entryTypes || []).indexOf('province_agent') < 0) continue;
+            var _ms = _orgList[_oi].members || [];
+            for (var _mj = 0; _mj < _ms.length; _mj++) {
+              if (_ms[_mj] && _ms[_mj].uid === u.id && _ms[_mj].status === 'active') { _paBlocked = true; break; }
+            }
+            if (_paBlocked) break;
+          }
+        } catch (e) {}
+      }
+      if (!_paBlocked) { try { if (window.OrgsStore && typeof window.OrgsStore.isProvinceAgentMember === 'function' && window.OrgsStore.isProvinceAgentMember(u.id)) _paBlocked = true; } catch (e) {} }
+      if (_paBlocked) return { error: '省代团队成员的线索与业绩统一归集省代单盘，不可另行申请个人合伙人' };
       if (u.auth.partner && u.auth.partner.ok) return { error: '已通过个人合伙人认证，无需重复提交' };
       u.auth.partner = { ok: false, status: 'pending', note: '', submittedAt: t, approvedAt: 0,
         channel: payload.channel || [], intent: payload.intent || '',
@@ -847,20 +1293,62 @@ window.DataBus = (function () {
     var base = Math.max(u.auth.enterprise.expireAt || 0, Date.now());
     u.auth.enterprise.expireAt = base + YEAR;
     u.auth.enterprise.renewedAt = Date.now();
-    if (fee && u.balance) u.balance.balance -= fee;
+    if (fee) {
+      /* [FIX] 年审扣费统一走 BalanceStore.consume 扣减并写流水日志，不再直接减余额 */
+      var renewRec = window.BalanceStore
+        ? BalanceStore.consume(fee, 'renew', { method: 'balance', remark: '企业认证年审费' })
+        : null;
+      if (!renewRec) return { error: '余额不足，请先充值' };
+      try { var bsRenew = BalanceStore.read(); u.balance = u.balance || {}; u.balance.balance = bsRenew.balance; u.balance.frozen = bsRenew.frozen; u.balance.totalIn = bsRenew.totalIn; } catch (eRenew) {}
+    }
     recomputeIdentity(u); u.status = statusOf(u); u.tag = tagOf(u);
     saveUsersPatch(u);
     syncSnapshotIfCurrent(u);
     audit('企业认证续费', '认证审核', u.name, '有效期至 ' + new Date(u.auth.enterprise.expireAt).toISOString().slice(0, 10));
     return { ok: true, expireAt: u.auth.enterprise.expireAt };
   }
-  /* App 端 → 后台：入驻申请（三类统一进入后台两级审核队列；partner 免费审核制） */
-  /* [FEAT 9.2-2] 增加 cycle 参数：once=一次性 / yearly=年度订阅 */
+  /* 个人资料 · 所在地区当前生效值（企业认证 region 优先，回退个人入驻基础信息 location） */
+  function effectiveLocationOf(u) {
+    var ent = (u.auth && u.auth.enterprise) || {};
+    var basic = (u.auth && u.auth.personalEntry && u.auth.personalEntry.profile && u.auth.personalEntry.profile.basic) || {};
+    return ent.region || basic.location || '';
+  }
+  /* 个人资料 · 所在地区变更：提交后台运营审核（pending；通过后写回正式地区，驳回保留原值） */
+  function applyRegionChange(payload) {
+    if (isClosing()) return { error: '账号注销审核中，暂不可修改地区' };
+    var u = current();
+    if (!u) return { error: '未登录' };
+    if (!u.auth) u.auth = {};
+    payload = payload || {};
+    var t = Date.now();
+    var prev = (u.auth.region && u.auth.region.status === 'pending') ? u.auth.region.location : effectiveLocationOf(u);
+    u.auth.region = {
+      ok: false, status: 'pending', submittedAt: t,
+      province: payload.province || '', city: payload.city || '', district: payload.district || '',
+      location: payload.location || '', prevLocation: prev,
+      reviewedAt: 0, reviewer: '', note: '', rejectReason: ''
+    };
+    recomputeIdentity(u); u.status = statusOf(u); u.tag = tagOf(u);
+    saveUsersPatch(u);
+    syncSnapshotIfCurrent(u);
+    audit('提交地区变更', '认证审核', u.name, '地区：' + (prev || '未设置') + ' → ' + (payload.location || '') + ' · 待后台审核');
+    return { ok: true, pending: true, region: u.auth.region };
+  }
+  /* App 端 → 后台：入驻申请（三类统一进入后台两级审核队列；partner 免费审核制）。
+     入驻为一次性按次收费，无年度订阅/按年续费；cycle 仅作兼容位，恒为 once。 */
   function entryApply(type, payload, fee, payMethod) {
+    if (isClosing()) return { error: '账号注销审核中，暂不可提交入驻申请' };
     payload = payload || {};
     var u = current();
     if (!u) return { error: '未登录' };
     if (u.entry && (u.entry.status === 'pending' || u.entry.status === 'first_ok')) return { error: '已有入驻申请正在审核中' };
+    /* [单选·一生一单] 企业入驻大类（建筑 construction / 服务商 agency）同一主体只可持有一个，
+       已生效入驻后不可重复申请或更换类型；个人合伙人 partner 与企业线并行叠加，不受此限制。 */
+    if ((type === 'construction' || type === 'agency') &&
+        u.entry && u.entry.active && u.entry.status === 'active' &&
+        (u.entry.type === 'construction' || u.entry.type === 'agency')) {
+      return { error: '已完成' + entryLabel(u.entry.type) + '入驻，企业入驻类型一生一单，不可重复申请或更换' };
+    }
     var method = payMethod || 'balance';
     var t = Date.now();
     /* [FIX BM-009] 余额判断统一用 BalanceStore.available()（=balance-frozen），排除冻结资金；仅余额方式校验足额 */
@@ -883,9 +1371,8 @@ window.DataBus = (function () {
     } else if (fee && u.balance) {
       u.balance.balance = Math.round((u.balance.balance - fee) * 100) / 100;
     }
-    /* 保留历史已申请/已入驻类型（含并行类型与驳回重提场景） */
-    var prevTypes = (u.entry && u.entry.types && u.entry.types.length) ? u.entry.types.slice() : (u.entry && u.entry.type ? [u.entry.type] : []);
-    var types = prevTypes.indexOf(type) < 0 ? prevTypes.concat(type) : prevTypes;
+    /* [单选·一生一单] 入驻大类不累积历史类型：本次申请即唯一类型，驳回重提亦覆盖，不再保留并行/旧类。 */
+    var types = [type];
     /* 企业多标签分类：保留历史 entTypes，并入本次提交；去重并剔除非法编码 */
     var prevEnt = (u.entry && u.entry.entTypes) ? u.entry.entTypes.slice() : [];
     var payloadEnt = Array.isArray(payload.entTypes) ? payload.entTypes : [];
@@ -905,8 +1392,8 @@ window.DataBus = (function () {
       cases: payload.cases || [],
       address: payload.address || { province: '', city: '', district: '', detail: '' },
       website: payload.website || '', attachments: payload.attachments || [],
-      /* [FEAT 9.2-2] 付费模式 */
-      cycle: payload.cycle || 'once',
+      /* 入驻一次性按次收费，无年度订阅；cycle 仅兼容位，恒为 once */
+      cycle: 'once',
       submittedAt: t, note: '' };
     recomputeIdentity(u); u.status = statusOf(u); u.tag = tagOf(u);
     saveUsersPatch(u);
@@ -1011,11 +1498,12 @@ window.DataBus = (function () {
       { id:'SU025', cat:'运输', dir:'demand', title:'成都双流物流园项目 需 混凝土罐车 6 台 租赁或承包均可', company:'成都双流物流园区建设有限公司', location:'成都·双流', amount:'按台班', publisher:'u5', status:'pending', ts:t(0), note:'' },
       { id:'SU026', cat:'运输', dir:'supply', title:'供应 砂石/土方运输车队 自有车辆 全国调度 可开票', company:'四川新津运输服务有限公司', location:'成都·新津', amount:'按车次', publisher:'u1', status:'on', ts:t(3), note:'' },
       { id:'SU027', cat:'资质招商', dir:'demand', title:'寻 建筑工程施工总承包一级 分公司加盟/项目合作', company:'成都武侯工程项目管理有限公司', location:'成都·武侯', amount:'面议', publisher:'u3', status:'pending', ts:t(0), note:'' },
-      { id:'SU028', cat:'服务商', dir:'demand', title:'需 建筑资质新办/安许代办 服务商 川内企业', company:'成都青羊建设工程有限公司', location:'成都·青羊', amount:'面议', publisher:'u5', status:'pending', ts:t(0), note:'' }
+      { id:'SU028', cat:'服务商', dir:'demand', title:'需 建筑资质新办/安许代办 服务商 川内企业', company:'成都青羊建设工程有限公司', location:'成都·青羊', amount:'面议', publisher:'u5', status:'pending', ts:t(0), note:'' },
+      { id:'SU029', cat:'材料', dir:'supply', title:'供应 预拌砂浆/加气砌块 厂家直供 成都周边配送', company:'成都锦城建材有限公司', location:'成都·龙泉', amount:'¥96,000', publisher:'u1', status:'rejected', ts:t(7), note:'报价材料不完整，请补充产品规格与供货周期后重新提交' }
     ];
   }
   /* 演示池版本：seed 内容更新时递增，旧 localStorage 数据按 id 去重合并新条目（不覆盖用户发布） */
-  var SEED_SUPPLY_V = 'v6';
+  var SEED_SUPPLY_V = 'v7';
   /* cat + dir → 定位键兜底（种子 thin 池无 bizKey/detailLevel，按注册表补，不臆造专属块） */
   var SEED_CAT_MAP = {
     '材料':   { supply: { typeKey: 'material-supply', bizKey: 'material', detailLevel: 'detail' }, demand: { typeKey: 'material-demand', bizKey: 'material', detailLevel: 'brief' } },
@@ -1026,7 +1514,8 @@ window.DataBus = (function () {
     '建企买卖': { supply: { typeKey: 'trade-supply', bizKey: 'trade', detailLevel: 'detail' }, demand: { typeKey: 'trade-demand', bizKey: 'trade', detailLevel: 'brief' } },
     '招聘':   { demand: { typeKey: 'personnel-demand', bizKey: 'personnel', detailLevel: 'detail' } },
     '服务商': { supply: { typeKey: 'agency-supply', bizKey: 'agency', detailLevel: 'detail' }, demand: { typeKey: 'agency-demand', bizKey: 'agency', detailLevel: 'brief' } },
-    '求职':   { demand: { typeKey: 'talent-supply', bizKey: 'talent', detailLevel: 'brief' } }
+    '求职':   { demand: { typeKey: 'talent-supply', bizKey: 'talent', detailLevel: 'brief' } },
+    '资金投资': { supply: { typeKey: 'investment-supply', bizKey: 'investment', detailLevel: 'detail' }, demand: { typeKey: 'investment-demand', bizKey: 'investment', detailLevel: 'brief' } }
   };
   function cleanPlaceholder(s) { return String(s == null ? '' : s).split('××').join(''); }
   function mergeSeed(items) {
@@ -1113,13 +1602,38 @@ window.DataBus = (function () {
 
   /* ---- L1 统一供需发布/审核 API（publish/* → DataBus → SupplyStore → 后台审核 → App 可见） ---- */
   function publishSupply(payload) {
+    if (isClosing()) return { error: '账号注销审核中，暂不可发布供求' };
     if (!window.SupplyStore) return null;
+    /* [身份对齐 2026-12-05] 类型闸口：身份 × 会员等级 → 可发类型集合，越权拦截。 */
+    var _idy = (typeof window.deriveIdentity === 'function') ? window.deriveIdentity() : {};
+    var _typeKey = (payload && (payload.typeKey || payload.pubType)) || '';
+    if (window.publishGate && typeof window.publishGate.canPublishType === 'function'
+        && !window.publishGate.canPublishType(_idy, _typeKey)) {
+      var _br = window.publishGate.blockReason(_idy, _typeKey);
+      return { error: _br.reason };
+    }
+    /* [三维矩阵] 详细类八子类型身份/会员/分销矩阵校验（替代旧经营范围），越权拦截 */
+    if (window.canPublishType && typeof window.canPublishType === 'function') {
+      var _mc = window.canPublishType(_typeKey, { identity: _idy });
+      if (!_mc.ok) return { error: _mc.reason };
+    }
+    /* 每订阅月发布条数校验：全类型合计，T0=首次实名通过、30天订阅月切分，周期到期清零不结转；草稿/在售不限。
+       月定额 = 身份基线 + 会员加成 + 按条加量额度（相加）；-1 为不限；按条加量批次额度并入本周期。 */
+    if (window.OpsStore && typeof window.OpsStore.canPublishToday === 'function') {
+      var chk = window.OpsStore.canPublishToday();
+      if (!chk.ok) {
+        return { error: '本订阅月发布已达 ' + chk.limit + ' 条上限，下一订阅月恢复；可在会员中心购买按条加量提升本周期额度。' };
+      }
+    }
     var item = payload || {};
     /* 入口信封透传兜底：typeKey/pubType 互为缺省（权威补齐在发布页），不臆造其他定位键 */
     if (!item.typeKey) item.typeKey = item.pubType || '';
     if (!item.pubType) item.pubType = item.typeKey || '';
     var saved = SupplyStore.add(item);
     audit('发布供需', '运营', '供需管理', saved.title + '（待审核）');
+    if (window.OpsStore && typeof window.OpsStore.consumeDailyPublish === 'function') {
+      window.OpsStore.consumeDailyPublish();
+    }
     return saved;
   }
   function supplyApprove(id) {
@@ -1253,6 +1767,7 @@ window.DataBus = (function () {
      没有任何创建入口，导致付费解锁等购买行为无单可查。这里补上唯一写入口。
      幂等：同一 user + 同一 supplyId + 5 秒内重复提交只保留一条（防双击重复下单）。 */
   function addOrder(payload) {
+    if (isClosing()) return { error: '账号注销审核中，暂不可下单或支付' };
     var p = payload || {};
     var a = loadOrders();
     var now = Date.now();
@@ -1369,10 +1884,13 @@ window.DataBus = (function () {
   /* ---- 消息中心 Store（Phase 2 运营中心 · 消息中心） ----
      系统公告/消息发布 → 写回本层并广播 engchain:messages，App 消息入口可监听同步 */
   var MSG_KEY = 'engchain-messages';
+  var MSG_SEED_VER_KEY = 'engchain-messages-seed-ver';
+  var MSG_SEED_VER = 2;
   function seedMessages() {
     var t = function (d) { return new Date(Date.now() - d * 864e5).toISOString().slice(0, 10); };
     return [
       { id:'MSG1004', type:'系统', title:'对公转账入账优化', body:'对公转账审批通过后将自动入账至钱包余额，无需手动确认。', target:'入驻企业', ts:t(2), action:{ label:'查看钱包', href:'../wallet/index.html' } },
+      { id:'MSG1005', type:'资金', title:'购买名额到期未用，已退回余额', body:'您此前购买的信息置顶 / 定向推送 / 按条加量名额到期后仍有未使用次数，未用部分已自动退回钱包余额，可在收支明细查看。', target:'全部用户', ts:t(1), action:{ label:'查看钱包', href:'../wallet/index.html' } },
       { id:'MSG1003', type:'风控', title:'防跳单治理规则提醒', body:'平台将对线下跳单行为实施警告、禁聊、罚款直至清退处罚，请遵守撮合规则。', target:'全部用户', ts:t(4) },
       { id:'MSG1001', type:'系统', title:'平台例行维护通知', body:'本周六 02:00-04:00 系统例行维护，期间部分功能暂不可用，敬请谅解。', target:'全部用户', ts:t(8) }
     ];
@@ -1385,6 +1903,16 @@ window.DataBus = (function () {
       else { a = JSON.parse(LS.getItem(MSG_KEY) || '[]'); }
     } catch (e) { a = []; }
     if (!Array.isArray(a) || !a.length) a = seedMessages();
+    /* 种子版本升级：按 id 去重补入新增演示通知，不覆盖用户已收发 / 已读消息 */
+    try {
+      if (Number(LS.getItem(MSG_SEED_VER_KEY) || 0) < MSG_SEED_VER) {
+        seedMessages().forEach(function (m) {
+          if (!a.some(function (x) { return x.id === m.id; })) a.unshift(m);
+        });
+        saveMessages(a);
+        LS.setItem(MSG_SEED_VER_KEY, String(MSG_SEED_VER));
+      }
+    } catch (e) {}
     return a;
   }
   function saveMessages(a) { try { LS.setItem(MSG_KEY, JSON.stringify(a)); } catch (e) {} _cacheSet('messages', a); return a; }
@@ -1404,6 +1932,41 @@ window.DataBus = (function () {
     window.dispatchEvent(new CustomEvent('engchain:messages', { detail: msg }));
     return msg;
   }
+
+  /* ---- 定向推送任务（原型预留）：对自己发布的信息按画像特征圈人，定时经消息页以系统通知卡片下发。
+     画像批量匹配与定时调度为后端能力；原型阶段仅落任务记录 + 给发起人写一条系统通知卡片，targetUids 预留。 */
+  var PUSH_TASK_KEY = 'engchain-push-tasks';
+  function loadPushTasks() {
+    try { var a = JSON.parse(LS.getItem(PUSH_TASK_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function savePushTasks(a) { try { LS.setItem(PUSH_TASK_KEY, JSON.stringify(a)); } catch (e) {} }
+  function enqueuePushTask(opts) {
+    opts = opts || {};
+    var me = current();
+    var audience = opts.audience || {};
+    var summary = Object.keys(audience).map(function (k) { return (audience[k] || []).join('、'); }).filter(Boolean).join('；');
+    var slotMap = { immediate: '立即发送', am: '上午 9–12 点', pm: '下午 12–18 点', evening: '晚间 18–22 点' };
+    var when = opts.when || '';
+    var slot = slotMap[opts.slot] || '立即发送';
+    var task = {
+      id: 'PT' + String(Date.now()).slice(-9),
+      uid: me ? me.id : '',
+      postId: opts.postId || '',
+      audience: audience,
+      audienceSummary: summary,
+      when: when, slot: slot,
+      source: opts.source || 'purchase',
+      status: 'scheduled',
+      targetUids: [],
+      createdAt: new Date().toISOString(),
+      left: opts.left != null ? opts.left : 0
+    };
+    var tasks = loadPushTasks(); tasks.unshift(task); savePushTasks(tasks);
+    var msgBody = '信息 #' + task.postId + ' 已按画像人群排期' + (when ? '（' + when + ' ' + slot + '）' : '（' + slot + '）') + '：' + summary + '。';
+    if (me && me.id) pushDirectMessage(me.id, '定向推送已排期', msgBody);
+    return task;
+  }
+  function listPushTasks() { return loadPushTasks(); }
 
 
   /* ---- Phase 4 资金中心 API ----
@@ -1482,6 +2045,7 @@ window.DataBus = (function () {
     return rec.count;
   }
   function withdrawalApply(uid, amount, method, extra) {
+    if (isClosing()) return { error: '账号注销审核中，暂不可申请提现' };
     var amt = Math.round(amount * 100) / 100;
     if (amt <= 0 || !window.BalanceStore) return null;
     /* [FIX BM-035] 先校验当日提现次数，再冻结资金 */
@@ -1730,6 +2294,7 @@ window.DataBus = (function () {
   }
   /* ---- 发票全链路（L3）：通过 InvoiceStore 统一读写，与旧 engchain-invoices 数组兼容 ---- */
   function invoiceApply(payload) {
+    if (isClosing()) return { error: '账号注销审核中，暂不可申请开票' };
     if (!window.InvoiceStore) return { error: 'InvoiceStore 未加载' };
     var u = current();
     var item = InvoiceStore.apply(Object.assign({
@@ -1835,7 +2400,7 @@ window.DataBus = (function () {
   ];
 
   /* ---- Phase 5 分销中心 API ----
-     档位派生复用 stores.js entryAccess（建筑=基础一级 / 服务商=受限一级6% / 个人合伙人 8%/2%）；
+     档位派生复用 stores.js entryAccess（注册基础档12/8 / 个人合伙人30/5 / 省代同省50·省外12·二级8，省代优先）；
      [M4-3/M4-4] 旧企业合伙人完整二级(full)已摘除；充值不计入返佣基数。
      本层：分销团队（engchain-dist-team）、返佣流水（engchain-dist-flows：订单/入驻，状态机 pending→settled→paid）。 */
   var DIST_TEAM_KEY = 'engchain-dist-team';
@@ -1962,7 +2527,7 @@ window.DataBus = (function () {
     return f;
   }
 
-  /* ---- v3.1：简历投递门控（个人入驻两类用户区分 + 简历完成状态 + 条目级可投递能力） ----
+  /* ---- v3.1：简历投递门控（持证个人入驻两类用户区分 + 简历完成状态 + 条目级可投递能力） ----
      返回 { can, reason, userType, type }；读取 AuthStore.personalEntry 判断；
      rec 可选：提供时先做条目级能力判定（rec.applyable 显式字段，缺省用 status 推断），
      条目不支持投递时优先于用户状态拦截（该状态与用户行为无关，不应引导"去完善简历"）。 */
@@ -1979,7 +2544,7 @@ window.DataBus = (function () {
     }
     var pe = (window.AuthStore && AuthStore.read) ? AuthStore.read().personalEntry : null;
     if (!pe || !pe.ok) {
-      return { can: false, reason: '请先完成个人入驻', userType: '', type: 'entry' };
+      return { can: false, reason: '请先完成持证个人入驻', userType: '', type: 'entry' };
     }
     var ut = pe.userType || 'jobseeker';
     if (ut === 'standard') {
@@ -2034,12 +2599,12 @@ window.DataBus = (function () {
     meta = meta || {};
     var existing = byId(uid);
     if (existing) {
-      /* [R-15 兼任并集] u11 已存在时补 partner 标记（旧注入无 partner，ensureCurrentSynced 会用它覆盖播种） */
-      if (uid === 'u11' && existing.auth) {
-        if (!(existing.auth.partner && existing.auth.partner.ok)) {
-          existing.auth.partner = { ok: true, status: 'approved', approvedAt: Date.now() - 30 * 864e5, profitConfig: {} };
-          _overwriteUser(existing);
-        }
+      /* [Q3] 省代负责人及组织成员（owner/admin/member）不叠加个人合伙人身份。
+         旧快照可能残留 R-15 兼任的 partner.ok=true，此处强制清除、统一置未通过，
+         不得沿用旧兼任标记。 */
+      if (existing.auth) {
+        existing.auth.partner = { ok: false, status: '', submittedAt: 0 };
+        _overwriteUser(existing);
       }
       return existing;
     }
@@ -2057,9 +2622,9 @@ window.DataBus = (function () {
         realname: { ok: true, ts: Date.now(), name: meta.name || '演示代理', idNo: did.idNo, mobile: meta.mobile || '', idMask: did.idMask },
         enterprise: { ok: false, expireAt: 0 }, personalQual: { ok: false, list: [] },
         enterpriseQual: { ok: false, list: [] }, qual: { ok: false, list: [] }, payment: { ok: false, ts: 0 },
-        /* [R-15 兼任并集] u11 省级总代演示账号兼任个人合伙人（union.individualPartner 同步语义；
-           并集独立不合并身份，个人合伙人 8%/2%/¥50 红线参数不动）。其余账号不兼任。 */
-        partner: uid === 'u11' ? { ok: true, status: 'approved', approvedAt: Date.now() - 30 * 864e5, profitConfig: {} } : { ok: false, status: '', submittedAt: 0 }
+        /* [Q3] 省代负责人 u11 不再兼任个人合伙人；演示代理账号一律不持 partner，
+           省代线索与业绩统一归集省代单盘，不叠加分销身份。 */
+        partner: { ok: false, status: '', submittedAt: 0 }
       },
       entry: { type: null, types: [], orderId: null, status: null, active: false, paidAt: 0, expireAt: 0, note: '' },
       balance: { balance: 0, frozen: 0, totalIn: 0 },
@@ -2075,9 +2640,8 @@ window.DataBus = (function () {
   function _demoEntryUnderReview(uid, type, stage) {
     var u = byId(uid); if (!u) return null;
     var t = Date.now();
-    var prevTypes = (u.entry && u.entry.types && u.entry.types.length) ? u.entry.types.slice()
-      : (u.entry && u.entry.type ? [u.entry.type] : []);
-    if (prevTypes.indexOf(type) < 0) prevTypes.push(type);
+    /* [单选·一生一单] 演示直写同样只持当前类型，不累积历史/并行类型。 */
+    var prevTypes = [type];
     var ent = (u.auth && u.auth.enterprise) || {};
     var co = ent.co || u.company || '';
     var founded = String(ent.founded || '2012-09-20').slice(0, 4);
@@ -2101,20 +2665,6 @@ window.DataBus = (function () {
     return u;
   }
 
-  /* R-15 兼任并集：u11 省级总代叠加个人合伙人身份（并入 L2 AuthStore）。
-     只允许 u11 系列场景调用——早先这段写在 AgentDemo.seed() 里，等于"谁当前登录就给谁加"，
-     其它演示账号、u3（省代申请人）也会被套上不属于自己的合伙人身位。
-     注意口径限制：这份授权只落在 L2，L1 用户表里 u11 的快照没有它，
-     好在 ensureCurrentSynced() 对 u11 有专门补齐规则，刷新后能续上。 */
-  function grantUnionPartner() {
-    try {
-      if (!window.AuthStore) return;
-      var au = AuthStore.read() || {};
-      au.partner = { ok: true, status: 'approved', approvedAt: Date.now() - 30 * 864e5, profitConfig: {} };
-      AuthStore.write(au);
-    } catch (e) {}
-  }
-
   /* 场景表：group = start(起点终态) / review(审核中) / reject(已驳回) */
   var DEMO_SCENARIOS = {
     /* A 起点身份（终态） */
@@ -2124,7 +2674,7 @@ window.DataBus = (function () {
     share_guest: { label: '游客（分享）', group: 'start', base: 'u7', share: true },
     registered: { label: '注册会员', group: 'start', base: 'u6' },
     realname: { label: '个人认证（实名）', group: 'start', base: 'u5' },
-    pro: { label: '个人入驻（专业人才）', group: 'start', base: 'u4' },
+    pro: { label: '持证个人入驻（专业人才）', group: 'start', base: 'u4' },
     partner: { label: '个人合伙人', group: 'start', base: 'u9' },
     enterprise: { label: '企业工商认证（未入驻）', group: 'start', base: 'u3' },
     resident_construction: { label: '企业入驻 · 建筑企业', group: 'start', base: 'u1' },
@@ -2136,13 +2686,11 @@ window.DataBus = (function () {
       ensure: { name: '林振华', company: '四川华建工程管理有限公司', mobile: '13900000011', tag: '省级总代 · 已开通' },
       build: function () {
         if (window.AgentDemo) AgentDemo.seed();
-        grantUnionPartner();
       } },
     province_agent_suspended: { label: '省级总代 · 已暂停（仅可查看）', group: 'start', base: 'u11', workbench: 'suspended',
       ensure: { name: '林振华', company: '四川华建工程管理有限公司', mobile: '13900000011', tag: '省级总代 · 已暂停' },
       build: function () {
         if (window.AgentDemo) AgentDemo.seed();
-        grantUnionPartner();
         var S = window.AgentStore;
         if (S) { var p = S.getProvince('pa-u11'); if (p) { p.status = 'suspended'; p.statusLog = p.statusLog || []; p.statusLog.push({ operator: 'admin', at: Date.now(), reason: '演示暂停', fromStatus: 'active', toStatus: 'suspended' }); S.saveProvince(p); } }
       } },
@@ -2152,12 +2700,11 @@ window.DataBus = (function () {
       ensure: { name: '林振华', company: '四川华建工程管理有限公司', mobile: '13900000011', tag: '省级总代 · 已终止' },
       build: function () {
         if (window.AgentDemo) AgentDemo.seed();
-        grantUnionPartner();
         var S = window.AgentStore;
         if (S) { var p = S.getProvince('pa-u11'); if (p) { p.status = 'terminated'; p.statusLog = p.statusLog || []; p.statusLog.push({ operator: 'admin', at: Date.now(), reason: '演示终止', fromStatus: 'active', toStatus: 'terminated' }); S.saveProvince(p); } }
       } },
     /* B 审核中 */
-    rev_qual: { label: '个人入驻 · 审核中', group: 'review', base: 'u5', build: function (uid) {
+    rev_qual: { label: '持证个人入驻 · 审核中', group: 'review', base: 'u5', build: function (uid) {
       authApply('qual', { list: ['一级注册建造师（建筑工程）', '注册安全工程师'] }); } },
     rev_partner: { label: '个人合伙人 · 审核中', group: 'review', base: 'u5', build: function (uid) {
       authApply('partner', { channel: ['社群', '朋友圈'], intent: '两者兼有', intro: '擅长社群运营与短视频获客，累计触达建筑企业客户 200 余家', experience: '曾负责成都区域建材渠道拓展，年销售额超 500 万元' }); } },
@@ -2188,7 +2735,7 @@ window.DataBus = (function () {
         if (rec && S) { rec.firstBy = '运营初审'; rec.firstAt = Date.now(); rec.firstNote = '资料初审通过，待终审'; S.saveProvince(rec); }
       } },
     /* C 已驳回 */
-    rej_qual: { label: '个人入驻 · 已驳回', group: 'reject', base: 'u5', build: function (uid) {
+    rej_qual: { label: '持证个人入驻 · 已驳回', group: 'reject', base: 'u5', build: function (uid) {
       authApply('qual', { list: ['一级注册建造师（建筑工程）'] });
       authReject(uid, 'qual', '证书编号无法核验，请补充原件照片'); } },
     rej_partner: { label: '个人合伙人 · 已驳回', group: 'reject', base: 'u5', build: function (uid) {
@@ -2490,6 +3037,13 @@ window.DataBus = (function () {
       if (st.demoOverride) return;                    /* 历史演示标记残留 → 尊重 */
       var u = current();
       if (!u || u.status === 'guest') return;         /* 游客 → 不写身份 */
+      /* 会员演示档首屏同步：种子带 tier 且当前会员未激活 → 按种子恢复；无种子不动。
+         与 login() 注入同口径，避免刷新/直达页面丢失演示会员档。 */
+      try {
+        if (window.MemberStore && u.member && u.member.tier && u.member.tier !== 'none' && !MemberStore.isActive()) {
+          MemberStore.restore(u.member);
+        }
+      } catch (e) {}
       var a = AuthStore.read(), e = EntryStore.read();
       var snapA = u.auth || {}, snapE = u.entry || {};
       /* [S4 FIX] 一致性校验：L2 Store 与 L1 用户表快照关键字段不一致 → 重对齐 */
@@ -2500,12 +3054,8 @@ window.DataBus = (function () {
         === (!!(snapA && (snapA.qual && snapA.qual.ok || snapA.personalQual && snapA.personalQual.ok || snapA.personalEntry && snapA.personalEntry.ok)));
       var entryMatch = (!!(e && e.active && e.status === 'active')) === (!!(snapE.active && snapE.status === 'active'));
       if (authMatch && entryMatch) return;            /* 一致 → 尊重，不覆盖 */
-      /* [R-15 兼任并集] 对齐前：u11 省级总代演示账号补 partner 兼任标记（users 表旧快照无 partner，
-         防止对齐覆盖掉播种的并集身份；其余账号不兼任） */
-      if (u && u.id === 'u11' && !(snapA.partner && snapA.partner.ok)) {
-        snapA = JSON.parse(JSON.stringify(snapA || {}));
-        snapA.partner = { ok: true, status: 'approved', approvedAt: Date.now() - 30 * 864e5, profitConfig: {} };
-      }
+      /* [Q3] 对齐前不再为 u11 补写 partner 兼任标记；省代负责人不叠加个人合伙人，
+         尊重 L1 用户表快照中的 partner 状态（默认未通过）。 */
       /* 不一致 → 按 L1 用户表重对齐 L2 */
       var st2 = statusOf(u);
       AuthStore.write(JSON.parse(JSON.stringify(snapA)));
@@ -2524,8 +3074,12 @@ window.DataBus = (function () {
   return {
     USERS_KEY: USERS_KEY, HIST_KEY: HIST_KEY, AUDIT_KEY: AUDIT_KEY,
     users: loadUsers, byId: byId, byMobile: byMobile, current: current, history: history,
-    login: login, logout: logout, resetAll: resetAll, audit: audit, syncUser: syncUser, stats: stats, isGuest: isGuest,
+    login: login, logout: logout, resetAll: resetAll, audit: audit, syncUser: syncUser, grantCredits: grantCredits, grantCash: grantCash, revokeGrant: revokeGrant, stats: stats, isGuest: isGuest,
     ensureCurrentSynced: ensureCurrentSynced,
+    /* 账号注销链路 */
+    closeRequest: closeRequest, isClosing: isClosing, detectCloseIssues: detectCloseIssues,
+    requestClose: requestClose, revokeClose: revokeClose, reviewClose: reviewClose,
+    dismissCloseResult: dismissCloseResult, finalizeClose: finalizeClose,
     seed: seedUsers,
     /* Phase 2 运营中心 */
     SUPPLY_KEY: SUPPLY_KEY, supply: loadSupply, supplyAudit: supplyAudit,
@@ -2538,11 +3092,13 @@ window.DataBus = (function () {
     markOrderRefunded: markOrderRefunded,
     unlockTtlDays: unlockTtlDays, unlockOrderState: unlockOrderState,
     MSG_KEY: MSG_KEY, messages: loadMessages, publishMessage: publishMessage, pushDirectMessage: pushDirectMessage,
+    enqueuePushTask: enqueuePushTask, listPushTasks: listPushTasks,
     /* Phase 3 用户与认证中心 */
     TYPE_LABEL: TYPE_LABEL,
     statusOf: statusOf, tagOf: tagOf, entryFeeOf: entryFeeOf,
     authApprove: authApprove, authReject: authReject,
     authApply: authApply, authRenew: authRenew,
+    applyRegionChange: applyRegionChange,
     entryApply: entryApply,
     entryApprove: entryApprove, entryReject: entryReject,
     entryFirstApprove: entryFirstApprove, entryFinalApprove: entryFinalApprove,

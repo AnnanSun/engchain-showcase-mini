@@ -12,12 +12,13 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
 </script><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>供需详情 · 工程链</title>
-<link rel="stylesheet" href="../../css/app.css?v=20261129a">
+<link rel="stylesheet" href="../../css/app.css?v=20261223">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M8%201.2%2013.2%203.3v4.1c0%203.1-2.2%205.5-5.2%206.4-3-.9-5.2-3.3-5.2-6.4V3.3L8%201.2Z%22%20stroke%3D%22%23B08A3C%22%20stroke-width%3D%221.3%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cellipse%20cx%3D%226.55%22%20cy%3D%228%22%20rx%3D%221.55%22%20ry%3D%221.05%22%20stroke%3D%22%23B08A3C%22%20stroke-width%3D%221.1%22%2F%3E%3Cellipse%20cx%3D%229.45%22%20cy%3D%228%22%20rx%3D%221.55%22%20ry%3D%221.05%22%20stroke%3D%22%23B08A3C%22%20stroke-width%3D%221.1%22%2F%3E%3C%2Fsvg%3E" />
-<link rel="stylesheet" href="../../css/wonder-popup.css">
-<link rel="stylesheet" href="../../css/liquid-cta.css?v=20260928182312">
+<link rel="stylesheet" href="../../css/liquid-cta.css?v=20261223">
 <link rel="stylesheet" href="../../css/supply-detail.css">
 <link rel="stylesheet" href="../../css/state.css">
+<link rel="stylesheet" href="../../css/mp-visitor.css?v=20261223">
+<link rel="stylesheet" href="../../css/guest-gate.css">
 </head>
 <body>
 <div class="phone">
@@ -36,51 +37,65 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
     <div id="body"></div>
     <!-- 联系方式 · 付费解锁区 -->
     <div id="lock"></div>
+
+    <!-- 私域承接引导（原型演示）：敏感信息仍受控，先经顾问对接；investment-demand（融资意向）详情不展示 -->
+    <div id="advisorLeadCard" class="advisor-lead-card" style="margin:16px 2px 0;">
+      <div class="al-title">需要对接这条信息？</div>
+      <div class="al-desc">报价、联系方式与资质原文需在平台受控规则下查看。你可以先联系平台顾问，由顾问协助核对需求与匹配资源。</div>
+      <div class="al-btns">
+        <button type="button" class="btn btn-primary" onclick="openKefu()">联系平台顾问</button>
+        <button type="button" class="btn btn-ghost" onclick="openKefu()">添加企微顾问</button>
+      </div>
+    </div>
   </div>
 
-  <!-- 底部操作（液态玻璃：LGCTA 自动挂载，按钮玻璃化见 liquid-cta.css?v=20260928182312） -->
+  <!-- 底部操作（液态玻璃：LGCTA 自动挂载，按钮玻璃化见 liquid-cta.css?v=20261223） -->
   <div class="detail-actionbar" id="actionbar" data-lg-cta="bar"></div>
 
   <!-- v3.1: 投递权限引导弹窗（动态文案+按钮） -->
   <div class="deliver-mask" id="deliverMask"></div>
   <div class="deliver-modal" id="deliverModal">
-    <div class="dm-icon" id="deliverModalIcon" style="background:linear-gradient(135deg,var(--error-soft),transparent);color:var(--error);">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:22px;height:22px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <div class="dm-glow" aria-hidden="true"></div>
+    <div class="dm-icon" id="deliverModalIcon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
     </div>
-    <div class="dm-title" id="deliverModalTitle" style="font-size:16px;font-weight:700;color:var(--text-1);text-align:center;margin-bottom:6px;"></div>
-    <div class="dm-desc" id="deliverModalDesc" style="font-size:12.5px;color:var(--text-3);text-align:center;line-height:1.6;margin-bottom:18px;"></div>
-    <div class="deliver-modal-buttons" style="display:flex;gap:10px;">
-      <button class="deliver-btn deliver-btn-cancel" id="deliverCancel" style="flex:1;padding:11px 0;border-radius:999px;font-size:13.5px;font-weight:600;border:none;cursor:pointer;background:var(--bg-card-2);color:var(--text-2);">取消</button>
-      <button class="deliver-btn deliver-btn-confirm" id="deliverGoEdit" style="flex:1;padding:11px 0;border-radius:999px;font-size:13.5px;font-weight:600;border:none;cursor:pointer;background:linear-gradient(180deg,var(--action),var(--action-deep));color:var(--on-action);box-shadow:0 4px 12px -3px var(--action-deep);">确定</button>
+    <div class="dm-title" id="deliverModalTitle"></div>
+    <div class="dm-desc" id="deliverModalDesc"></div>
+    <div class="dm-notice" id="deliverModalNotice">
+      <span class="dm-notice-dot"></span>
+      <span class="dm-notice-text" id="deliverModalNoticeText">完成个人专业入驻后，即可浏览并投递平台岗位</span>
+    </div>
+    <div class="deliver-modal-buttons">
+      <button class="deliver-btn deliver-btn-cancel" id="deliverCancel">取消</button>
+      <button class="deliver-btn deliver-btn-confirm" id="deliverGoEdit">确定</button>
     </div>
   </div>
 </div>
 
-<script src="../../js/data.js?v=20261212c"></script>
-<script src="../../js/unlock-pricing.js?v=20261126b"></script>
-<script src="../../js/common.js?v=20261129a"></script>
+<script src="../../js/data.js?v=20261223"></script>
+<script src="../../js/unlock-pricing.js?v=20261223"></script>
+<script src="../../js/common.js?v=20261223"></script>
 <script src="../../js/publish-catalog.js"></script>
-<script src="../../js/stores.js?v=20261212c"></script>
-<script src="../../js/databus.js?v=20261221"></script>
-<script src="../../js/pay-password.js?v=20261221a"></script>
-<script src="../../js/unlock-core.js?v=20261128a"></script>
+<script src="../../js/stores.js?v=20261223"></script>
+<script src="../../js/pay-password.js?v=20261223"></script>
+<script src="../../js/databus.js?v=20261223b"></script>
+<script src="../../js/unlock-core.js?v=20261223"></script>
+<script src="../../js/track.js"></script><script src="../../js/guest-gate.js"></script>
 <script src="../../js/publish-workbench.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/dist/echarts.min.js" onerror='(function(){window.__echartsFailed=true;var cs=document.querySelectorAll("[id^=chart],.echarts,.chart-box");for(var i=0;i<cs.length;i++){cs[i].innerHTML="<div style=\"padding:24px;text-align:center;color:var(--text-3);font-size:12px;\">图表加载中...</div>";}})();'></script>
-<script src="../../js/file-download.js?v=2"></script>
-<script src="../../js/sanitize.js?v=1"></script>
+<script src="../../js/file-download.js?v=20261223"></script>
+<script src="../../js/sanitize.js?v=20261223"></script>
 <script src="../../js/agent-rules.js"></script>
 <script src="../../js/agent-tax.js"></script>
 <script src="../../js/agent-store.js"></script>
 <script src="../../js/agent-region.js"></script>
 <script src="../../js/privacy-guard.js"></script>
-<script src="../../js/pay-promo.js?v=20261126d"></script>
-<script src="../../js/apply-sheet.js?v=20261129"></script>
-<script src="../../js/detail.js?v=20261129"></script>
-<script src="../../js/wonder-engine.js"></script>
-<script src="../../js/wonder-popup.js"></script>
-<script src="../../js/wonder-bootstrap.js"></script>
-<script src="../../js/liquid-glass.iife.js?v=2026100310"></script>
-<script src="../../js/liquid-cta.js?v=20260928184535"></script>
+<script src="../../js/pay-promo.js?v=20261223"></script>
+<script src="../../js/apply-sheet.js?v=20261223"></script>
+<script src="../../js/mp-visitor.js?v=20261223"></script>
+<script src="../../js/detail.js?v=20261223"></script>
+<script src="../../js/liquid-glass.iife.js?v=20261223"></script>
+<script src="../../js/liquid-cta.js?v=20261223"></script>
 <script>
 (function () {
   window.__ROOT__ = '../../';
@@ -104,7 +119,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
          避免 brief 的 trade/franchise 等被误降级成通用 publish 页（bizKey 保留供解锁 TTL/CTA 取用） */
       var _isBrief = sup.detailLevel === 'brief';
       /* 动态字段映射层：判断用户发布条目是否包含编辑器提交的业务结构化数据 */
-      var _hasRich = !!(sup.mat || sup.equip || sup.labor || sup.fc || sup.tradeDetail || sup.agencyDetail || sup.personnelDetail || sup.talentDetail);
+      var _hasRich = !!(sup.mat || sup.equip || sup.labor || sup.fc || sup.tradeDetail || sup.buyDetail || sup.agencyDetail || sup.personnelDetail || sup.talentDetail);
       /* 含结构化数据的用户条目走专业渲染器；无结构化数据的四类+缺serveType的服务商仍降级为通用渲染器 */
       var _agServe = (sup.agencyDetail && sup.agencyDetail.serveType) || sup.serveType || '';
       var _needDegrade = !_isBrief && ((_isUser && (_bk0 === 'trade' || _bk0 === 'franchise' || _bk0 === 'personnel' || _bk0 === 'talent') && !_hasRich) || (_bk0 === 'agency' && !_agServe && !_hasRich));
@@ -224,6 +239,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
         hiddenDebtCommitment: (sup.tradeDetail && (sup.tradeDetail.commitment || sup.tradeDetail.hiddenDebtCommitment)) || sup.hiddenDebtCommitment || '',
         companyProfile: (sup.tradeDetail && sup.tradeDetail.companyProfile) || sup.companyProfile || [],
         /* agency 展开（强类型对齐 agencyBody） */
+        serviceCats: (sup.agencyDetail && sup.agencyDetail.serviceCats) || sup.serviceCats || sup.cats || [],
         serveType: (sup.agencyDetail && sup.agencyDetail.serveType) || sup.serveType || '',
         targetQualLevel: (sup.agencyDetail && sup.agencyDetail.targetQualLevel) || sup.targetQualLevel || '',
         targetQualMajor: (sup.agencyDetail && sup.agencyDetail.targetQualMajor) || sup.targetQualMajor || '',
@@ -294,6 +310,17 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
       if (sup.talentDetail) rec = Object.assign(rec, sup.talentDetail);
       /* redesign-patch20：trade 建企买卖富详情整组展开到 rec 顶层 */
       if (sup.tradeDetail) rec = Object.assign(rec, sup.tradeDetail);
+      /* 建企收购需求：付款交割 / 风险容忍 / 尽调资料 / 尽调要求 / 经营底线 展开到顶层 */
+      if (sup.buyDetail) {
+        var _bd = sup.buyDetail;
+        rec = Object.assign(rec, {
+          buyPayment: _bd.payment || {},
+          buyRisk: _bd.risk || {},
+          buyDocs: _bd.docs || [],
+          siteVisitReq: _bd.siteVisitReq || '',
+          buyBiz: _bd.biz || {}
+        });
+      }
     }
   }
 
@@ -371,6 +398,17 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
       note.style.cssText = 'margin:2px 16px 12px;font-size:10.5px;color:var(--text-2);text-align:center;line-height:1.5;';
       note.textContent = '解锁后可查看联系方式、报价与完整资质文件';
       lockZone.parentNode.insertBefore(note, lockZone.nextSibling);
+    }
+  } catch (e) {}
+
+  /* 融资意向（investment-demand）详情：不展示底部「需要对接这条信息？」私域承接卡，
+     对接由底部操作栏「解锁联系方式 / 联系融资方」承接；仅 display:none 保留 DOM，
+     以兼容 mp-visitor 访客态按卡片存在与否去重注入固定回流栏的判断 */
+  try {
+    var leadCard = document.getElementById('advisorLeadCard');
+    if (leadCard) {
+      var _leadTk = (rec && (rec.typeKey || rec.pubType)) || _qs.get('typeKey') || '';
+      if (_leadTk === 'investment-demand') leadCard.style.display = 'none';
     }
   } catch (e) {}
 
@@ -609,11 +647,23 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
   @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
 
   /* ===== v3.1: 投递权限引导弹窗 ===== */
-  .deliver-mask{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:none;opacity:0;pointer-events:none;transition:opacity .3s ease;}
+  .deliver-mask{position:fixed;inset:0;background:rgba(18,14,10,.42);z-index:200;display:none;opacity:0;pointer-events:none;transition:opacity .28s ease;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);}
   .deliver-mask.show{display:block;opacity:1;pointer-events:auto;}
-  .deliver-modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);z-index:201;width:86%;max-width:320px;background:var(--bg);border-radius:16px;padding:24px 20px 20px;display:none;opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.34,1.56,.64,1);}
+  .deliver-modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.92);z-index:201;width:86%;max-width:340px;background:var(--bg);border-radius:22px;padding:30px 24px 22px;display:none;opacity:0;pointer-events:none;box-shadow:0 24px 60px -18px rgba(20,15,8,.45),0 2px 8px rgba(20,15,8,.08);transition:all .32s cubic-bezier(.34,1.4,.64,1);overflow:hidden;}
   .deliver-modal.show{display:block;opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1);}
-  .deliver-modal .dm-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;}
+  .dm-glow{position:absolute;top:-74px;left:50%;transform:translateX(-50%);width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(176,138,60,.15) 0%,transparent 68%);pointer-events:none;}
+  .deliver-modal .dm-icon{position:relative;width:60px;height:60px;border-radius:18px;background:linear-gradient(145deg,var(--primary-soft,rgba(176,138,60,.1)),rgba(176,138,60,.06));color:var(--primary-dim);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;box-shadow:inset 0 0 0 1px var(--accent-line,rgba(176,138,60,.22)),0 6px 16px -8px rgba(176,138,60,.35);}
+  .deliver-modal .dm-icon svg{width:26px;height:26px;}
+  .deliver-modal .dm-title{font-size:17px;font-weight:700;color:var(--text-1);text-align:center;margin-bottom:8px;letter-spacing:.2px;}
+  .deliver-modal .dm-desc{font-size:12.5px;color:var(--text-3);text-align:center;line-height:1.65;margin-bottom:16px;}
+  .dm-notice{display:flex;align-items:flex-start;gap:8px;padding:11px 13px;border-radius:12px;background:var(--bg-card-2);border:1px solid var(--line);margin-bottom:20px;}
+  .dm-notice-dot{flex:none;width:6px;height:6px;border-radius:50%;background:var(--primary-dim);margin-top:6px;}
+  .dm-notice-text{font-size:11.5px;color:var(--text-2);line-height:1.5;}
+  .deliver-modal-buttons{display:flex;gap:10px;}
+  .deliver-btn{flex:1;padding:12px 0;border-radius:999px;font-size:14px;font-weight:600;border:none;cursor:pointer;transition:transform .15s,opacity .15s;}
+  .deliver-btn:active{transform:scale(.97);}
+  .deliver-btn-cancel{background:var(--bg-card-2);color:var(--text-2);}
+  .deliver-btn-confirm{background:linear-gradient(180deg,var(--action),var(--action-deep));color:var(--on-action);box-shadow:0 6px 16px -6px var(--action-deep);}
 
   /* ===== 企业基本信息 · 紧凑数据卡 ===== */
   .fbi-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
@@ -815,6 +865,14 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
   .rvd-comment { margin-top:9px; font-size:12.5px; color:var(--text-2); line-height:1.7; }
   .rvd-more-link { display:block; margin-top:12px; text-align:center; font-size:13px; font-weight:600; color:var(--primary-dim); cursor:pointer; text-decoration:none; }
   .rvd-more-link:active { opacity:.7; }
+
+  /* 私域承接引导卡（原型演示） */
+  .advisor-lead-card{background:var(--bg-card);border:1px solid var(--card-border,var(--line));border-radius:var(--r-l);padding:16px;box-shadow:var(--shadow-card);}
+  .al-title{font-size:var(--fs-md);font-weight:700;color:var(--text-1);}
+  .al-desc{font-size:var(--fs-sm);color:var(--text-2);line-height:1.7;margin-top:7px;}
+  .al-btns{display:flex;gap:10px;margin-top:14px;}
+  .al-btns .btn{flex:1;}
+  .advisor-lead-card a.btn{text-decoration:none;}
 </style>
 </body>
 </html>

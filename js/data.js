@@ -16,17 +16,9 @@ window.MOCK = (function () {
       time: ago(12),
       company: '四川中建建设有限公司', contact: '李工', phone: '138****8888', wechat: 'li****_2024',
       address: '成都市天府新区大道南段188号', file: '招标文件.pdf',
-      detail: '本项目为天府新区核心区商业综合体，总建筑面积约18万㎡，地上7层、地下3层。近期进入主体结构施工阶段，急需商品混凝土供应。要求混凝土公司具备绿色环保认证及成都市预拌混凝土生产企业资质。',
-      fields: [
-        { k: '需求方量', v: '单次约 3,000 方，总量约 1.2 万方' },
-        { k: '强度等级', v: 'C30 / C40，抗渗 P6' },
-        { k: '浇筑方式', v: '汽车泵泵送，夜间可施工' },
-        { k: '进场节奏', v: '按施工计划分批，提前 24 小时报量' },
-        { k: '结算方式', v: '月结 80%，主体封顶付清' },
-        { k: '发票要求', v: '13% 增值税专用发票' }
-      ],
+      detail: '本项目为天府新区核心区商业综合体，总建筑面积约18万㎡，地上7层、地下3层。近期进入主体结构施工阶段，急需商品混凝土供应：需求单次约3,000方、总量约1.2万方，强度等级C30/C40、抗渗P6，汽车泵泵送、夜间可施工；按施工计划分批进场，提前24小时报量，月结80%、主体封顶付清，提供13%增值税专用发票。要求混凝土公司具备绿色环保认证及成都市预拌混凝土生产企业资质。',
       qual: '供应商须具备预拌混凝土生产资质及绿色环保认证，年产能 50 万方以上，距项目 30km 内有搅拌站，随车提供配合比报告与出厂合格证。',
-      verified: true, hot: true
+      verified: true, hot: true, pinned: true
     ,
       detailLevel: 'brief',
       aiAnalysis: {"tags": [{"k": "品类", "v": "材料"}, {"k": "地区", "v": "成都"}, {"k": "产品", "v": "商品混凝土 C30/C40"}, {"k": "采购额", "v": "约 ¥135 万"}, {"k": "时效", "v": "急需采购"}]}
@@ -37,15 +29,7 @@ window.MOCK = (function () {
       tags: ['波形护栏', '热镀锌', '国标'], time: ago(48),
       company: '重庆×建设集团有限公司', contact: '王经理', phone: '139****2365', wechat: 'w***_88',
       address: '重庆市江津区大道', file: '清单.xlsx',
-      detail: '市政道路工程配套波形梁钢护栏约3.6公里，要求热镀锌处理，满足GB标准。供应商需资质齐全并可开具增值税专用发票。',
-      fields: [
-        { k: '采购品类', v: '波形梁钢护栏（Gr-A-4E）' },
-        { k: '采购数量', v: '约 3.6 公里 / 120 吨' },
-        { k: '质量标准', v: '符合 JT/T 281 国标，热镀锌层 ≥85μm' },
-        { k: '交货周期', v: '合同签订后 15 日内分批到场' },
-        { k: '结算方式', v: '货到验收合格后月结' },
-        { k: '发票要求', v: '13% 增值税专用发票' }
-      ],
+      detail: '市政道路工程配套波形梁钢护栏（Gr-A-4E）约3.6公里/120吨，要求热镀锌处理、镀锌层≥85μm，满足JT/T 281国标；合同签订后15日内分批到场，货到验收合格后月结，可开具13%增值税专用发票。供应商需资质齐全并可开具增值税专用发票。',
       qual: '供应商须具备交通安全设施生产资质，提供第三方检测报告与出厂质保书，接受现场抽检，不合格批次无条件退换。', verified: false, hot: false
     ,
       detailLevel: 'brief',
@@ -66,7 +50,7 @@ window.MOCK = (function () {
         { k: '配套服务', v: '含运输与搭设技术指导' },
         { k: '进退场', v: '出租方送场，承租方承担退场' }
       ],
-      qual: '自有仓库现货，材料符合 JGJ231 标准并附检测报告，租赁期间材料质量问题免费调换，可开 13% 专票。', verified: true, hot: true,
+      qual: '自有仓库现货，材料符合 JGJ231 标准并附检测报告，租赁期间材料质量问题免费调换，可开 13% 专票。', verified: true, hot: true, blazing: true,
       equip: {
         specs: [
           { k: '立杆规格', v: 'Φ48.3×3.2mm，Q355B 低合金', strong: 1 },
@@ -208,15 +192,7 @@ window.MOCK = (function () {
       tags: ['QTZ63', '5台', '带司机', '半年'], time: ago(70),
       company: '陕西置业有限公司', contact: '孙工', phone: '136****9920', wechat: 'sun***_20',
       address: '西安市浐灞生态区路', file: '需求书.pdf',
-      detail: '项目需塔吊QTZ63共5台，带司机进场，租期半年起，要求设备完好、手续齐全。',
-      fields: [
-        { k: '需求设备', v: 'QTZ63 塔式起重机 5 台' },
-        { k: '租赁周期', v: '半年起租' },
-        { k: '操作人员', v: '随机司机，持证上岗' },
-        { k: '进场要求', v: '10 日内完成安装与检测验收' },
-        { k: '费用构成', v: '月租含维保，安拆费另计' },
-        { k: '结算方式', v: '按月预付，停用结算' }
-      ],
+      detail: '项目需塔吊QTZ63共5台，带随机司机持证上岗进场，租期半年起；10日内完成安装与检测验收，月租含维保、安拆费另计，按月预付、停用结算。要求设备完好、手续齐全。',
       qual: '出租方须具备起重设备安装工程专业承包资质与设备产权备案，设备年限 5 年内，提供检测合格证与年检报告。', verified: false, hot: false
     ,
       detailLevel: 'brief',
@@ -282,15 +258,7 @@ window.MOCK = (function () {
       tags: ['防水', '包工包料', '15栋'], time: ago(240),
       company: '贵阳城建集团', contact: '吴工', phone: '133****3125', wechat: 'wu***_25',
       address: '贵阳市乌当区路', file: '分包招标.pdf',
-      detail: '老旧小区改造防水工程分包，共15栋楼约6.5万㎡，包工包料，要求二级防水资质。',
-      fields: [
-        { k: '项目名称', v: '贵阳乌当区老旧小区改造工程' },
-        { k: '工程规模', v: '15 栋楼，约 6.5 万㎡' },
-        { k: '分包范围', v: '屋面及外墙防水，包工包料' },
-        { k: '合作方式', v: '专业分包，签订三方协议' },
-        { k: '付款节点', v: '进场 20% · 进度 60% · 验收 20%' },
-        { k: '履约担保', v: '可提供履约保函替代现金' }
-      ],
+      detail: '贵阳乌当区老旧小区改造工程防水工程分包，共15栋楼约6.5万㎡，屋面及外墙防水、包工包料，专业分包并签订三方协议；付款节点为进场20%、进度60%、验收20%，可提供履约保函替代现金。要求二级防水资质。',
       qual: '分包方须具备防水防腐保温工程专业承包二级及以上资质，有老旧小区改造业绩优先，防水材料品牌需报审封样。', verified: false, hot: false
     ,
       detailLevel: 'brief',
@@ -430,15 +398,7 @@ window.MOCK = (function () {
       tags: ['级配碎石', '砂石料', '国标', '月结'], time: ago(64),
       company: '重庆×建设集团有限公司', contact: '王经理', phone: '139****2365', wechat: 'w***_88',
       address: '重庆市江津区大道', file: '材料清单.xlsx',
-      detail: '河道治理配套级配碎石与砂石料约2.4万吨，要求符合国标级配，供应商需具备开采或经营许可并可按月结算。',
-      fields: [
-        { k: '采购品类', v: '级配碎石、机制砂、河砂' },
-        { k: '需求总量', v: '约 2.4 万吨' },
-        { k: '规格标准', v: '连续级配 5-31.5mm，含泥量 ≤3%' },
-        { k: '交付方式', v: '按周计划送货到场' },
-        { k: '结算方式', v: '月结 70%，供货结束付清' },
-        { k: '票据资料', v: '13% 专票 + 过磅单' }
-      ],
+      detail: '河道治理配套级配碎石、机制砂、河砂约2.4万吨，要求连续级配5-31.5mm、含泥量≤3%，符合国标级配；按周计划送货到场，月结70%、供货结束付清，提供13%专票与过磅单。供应商需具备开采或经营许可并可按月结算。',
       qual: '供应商须具备砂石开采或合法经营许可，料源稳定可持续供货，提供材质检测报告，接受驻场过磅与抽检。', verified: false, hot: false
     ,
       detailLevel: 'brief',
@@ -450,15 +410,7 @@ window.MOCK = (function () {
       tags: ['25T', '50T', '带司机', '3台'], time: ago(88),
       company: '陕西置业有限公司', contact: '孙工', phone: '136****9920', wechat: 'sun***_20',
       address: '西安市泾河新城路', file: '设备需求书.pdf',
-      detail: '主体吊装阶段急租汽车吊25T、50T共3台，带司机进场，租期3个月起，要求设备年限5年内、手续齐全。',
-      fields: [
-        { k: '需求设备', v: '25T、50T 汽车吊共 3 台' },
-        { k: '租赁周期', v: '3 个月起租' },
-        { k: '操作人员', v: '带司机，持 Q2 证' },
-        { k: '工况说明', v: '主体钢结构吊装' },
-        { k: '计价方式', v: '按月租赁，超台班另计' },
-        { k: '进场要求', v: '接通知 3 日内到场' }
-      ],
+      detail: '主体钢结构吊装阶段急租汽车吊25T、50T共3台，带司机持Q2证进场，租期3个月起；按月租赁、超台班另计，接通知3日内到场。要求设备年限5年内、手续齐全。',
       qual: '设备须在检验有效期内并购买保险，司机持特种设备作业证，出租方承担日常维保，提供年检报告与保单。', verified: false, hot: false
     ,
       detailLevel: 'brief',
@@ -660,13 +612,7 @@ window.MOCK = (function () {
       tags: ['罐车', '租赁', '承包'], time: ago(18),
       company: '重庆建工集团有限公司', contact: '陈工', phone: '136****9988', wechat: 'chen***',
       address: '成都市双流区项目部', file: '运输需求说明.docx',
-      detail: '双流区在建项目高峰期每日需混凝土罐车 8-10 台，租期 6 个月，租赁或承包均可，就近车队优先。',
-      fields: [
-        { k: '用车类型', v: '混凝土罐车（12方以上）' },
-        { k: '用车规模', v: '高峰期 8-10 台 / 日' },
-        { k: '租期', v: '6 个月，按月结算' },
-        { k: '获取方式', v: '租赁 / 承包均可，标签自由标注' }
-      ],
+      detail: '双流区在建项目高峰期每日需混凝土罐车（12方以上）8-10台，租期6个月、按月结算，租赁或承包均可，就近车队优先。',
       qual: '要求车队具备道路运输经营许可，车辆近 3 年无重大事故，可配合夜间浇筑。', verified: true, hot: false,
       detailLevel: 'brief',
       aiAnalysis: {
@@ -679,12 +625,7 @@ window.MOCK = (function () {
       tags: ['资质新办', '总承包三级'], time: ago(55),
       company: '四川建设咨询有限公司', contact: '周经理', phone: '139****6677', wechat: 'zhou***',
       address: '成都市武侯区大厦', file: '',
-      detail: '公司需要新办建筑工程施工总承包三级资质（含安许），要求正规服务机构代办，价格合理、流程透明。',
-      fields: [
-        { k: '服务类型', v: '资质新办（总承包三级 + 安许）' },
-        { k: '预算', v: '面议，按行情价' },
-        { k: '要求', v: '正规服务商、流程透明、可查进度' }
-      ],
+      detail: '公司需要新办建筑工程施工总承包三级资质（含安许），预算面议、按行情价，要求正规服务机构代办、流程透明、可查进度。',
       qual: '要求服务商企业具备企业入驻认证，服务流程可追踪，签订正式服务合同。', verified: false, hot: false,
       detailLevel: 'brief',
       aiAnalysis: {
@@ -698,11 +639,7 @@ window.MOCK = (function () {
       tags: ['盘扣脚手架', '48*3.0', '现货', '可租可售'], time: ago(11),
       company: '成都架业租赁有限公司', contact: '赵经理', phone: '139****5521', wechat: 'zhao_jy88',
       address: '成都市青白江区工业园北路 12 号', file: '脚手架报价单.xlsx', companyId: 'c-cdrj-1017',
-      detail: '自有盘扣脚手架立杆、横杆、斜杆及可调底座现货 12,000 吨，成都青白江仓配，支持租赁与出售，配运输与搭设指导，可开 13% 专票。',
-      fields: [
-        { k: '规格系列', v: '48 系列 · 48*3.0' }, { k: '现货量', v: '12,000 吨' },
-        { k: '材质', v: 'Q355B 镀锌' }, { k: '合作方式', v: '可租可售' }
-      ],
+      detail: '自有盘扣脚手架立杆、横杆、斜杆及可调底座现货12,000吨，48系列（48*3.0）、Q355B镀锌，成都青白江仓配，支持租赁与出售，配运输与搭设指导，可开13%专票。',
       qual: '企业持建筑施工相关资质，材料进场附质保书与检测报告。',
       detailLevel: 'brief',
       aiAnalysis: {
@@ -716,11 +653,7 @@ window.MOCK = (function () {
       tags: ['盘扣脚手架', '厂家直发', '48系列', '周转材料'], time: ago(18),
       company: '绵阳华建架料有限公司', contact: '刘主管', phone: '138****7742', wechat: 'huajian_jl',
       address: '绵阳市涪城区临港工业园 7 号', file: '盘扣架料规格表.pdf', companyId: 'c-cdrj-1018',
-      detail: '48 系列盘扣脚手架立杆、横杆、斜杆厂家直发，规格齐全，西南地区周转调配，长租短租均可。',
-      fields: [
-        { k: '规格系列', v: '48 系列' }, { k: '供应方式', v: '厂家直发' },
-        { k: '材质', v: 'Q355B 镀锌' }, { k: '调配范围', v: '西南地区' }
-      ],
+      detail: '48系列盘扣脚手架立杆、横杆、斜杆厂家直发，Q355B镀锌、规格齐全，西南地区周转调配，长租短租均可。',
       qual: '厂家直供，附出厂合格证与检测报告。',
       detailLevel: 'brief',
       aiAnalysis: {
@@ -734,11 +667,7 @@ window.MOCK = (function () {
       tags: ['盘扣脚手架', '租赁', '扣件配套', '全国调度'], time: ago(25),
       company: '西南架业租赁股份公司', contact: '陈经理', phone: '137****3309', wechat: 'xn_jieye',
       address: '贵阳市观山湖区金阳南路 210 号', file: '周转材料租赁清单.xlsx', companyId: 'c-cdrj-1019',
-      detail: '盘扣脚手架整租，配扣件、可调底座与型钢支撑，西南仓调度，可进场搭拆指导。',
-      fields: [
-        { k: '配套', v: '扣件 · 可调底座 · 型钢' }, { k: '服务', v: '进场搭拆指导' },
-        { k: '调度范围', v: '西南 · 全国可调度' }, { k: '合作方式', v: '整租' }
-      ],
+      detail: '盘扣脚手架整租，配扣件、可调底座与型钢支撑，提供进场搭拆指导，西南仓调度、全国可调配。',
       qual: '租赁企业持相关资质，材料定期检测维护。',
       detailLevel: 'brief',
       aiAnalysis: {
@@ -788,7 +717,7 @@ window.MOCK = (function () {
     { id: 'pro',        label: '个人专业入驻',  level: 3, desc: '个人建筑类专业资质（建造师等）',
       rights: ['解锁联系方式', '付费详情', '精准匹配', '投标报价'] },
     { id: 'enterprise', label: '企业认证',      level: 4, desc: '企业工商 + 资质认证',
-      rights: ['订单管理', '资金账户', '发票 / 对公', '企业店铺'] },
+      rights: ['订单管理', '资金账户', '发票 / 对公', '企业主页'] },
     { id: 'resident',   label: '企业入驻',      level: 5, desc: '平台入驻企业（建筑/服务商）',
       rights: ['全功能', '分销推广', '专属客服', '蓝V 企业标识'],
       types: ['construction', 'agency'] }
@@ -859,9 +788,58 @@ window.MOCK = (function () {
         { step: 6, title: '运营扶持', desc: '投标支持、技术指导、定期培训，持续运营' }
       ]
     },
-    /* 二级分销 */
-    distribution: { rule: '二级分销', tier1: 12, tier2: 3, minWithdraw: 100, settleNote: '工作日 T+1 到账',
-      individualPartner: { rule: '二级分销', tier1: 8, tier2: 2, minWithdraw: 50, settleNote: '工作日 T+1 到账', badge: '个人合伙人' } },
+    /* 二级分销 · v3.1 三档：personal 注册用户12/8（企业入驻并入）/ partner 个人合伙人30/5 / agent 省代省内50·省外12·二级8；
+       五来源开关：order 订单成交(原型无结算闭环,默认关,待订单模块接入) / entry 企业入驻付费 / unlock 站内解锁 / membership VIP·SVIP订阅 / tool 单项运营工具；
+       仅人民币实付计佣，钱包充值不计、积分(credit)单不计现金返佣；邀请注册仅发固定积分不发现金；层级固定 L1 直推 / L2 间推两级。 */
+    distribution: {
+      rule: '二级分销',
+      minWithdraw: 50,
+      settleNote: '工作日 T+1 到账',
+      freezeDays: 1,
+      maxLevel: 2,
+      bindWindowHours: 72,
+      tiers: {
+        personal: { t1: 12, t2: 8, badge: '注册用户' },
+        partner: { t1: 30, t2: 5, badge: '个人合伙人' },
+        agent: { t1: 50, t2: 8, remoteT1: 12, badge: '省代' }
+      },
+      sources: {
+        order:      { enabled: false, label: '订单成交' },
+        entry:      { enabled: true,  label: '企业入驻付费' },
+        unlock:     { enabled: true,  label: '站内解锁消费' },
+        membership: { enabled: true,  label: 'VIP/SVIP 订阅' },
+        tool:       { enabled: true,  label: '单项运营工具' }
+      }
+    },
+    /* 邀请奖励（被邀人动作→邀请方）：与被邀人自礼(credits.rewards)、消费返佣(distribution) 三条独立线。
+       触发：被邀人完成 register/realname/entryConstruction/entryAgency 后，向上求解 L1 直推/L2 间推，按三档结算。
+       每格 mode=base(被邀人该场景自礼积分×pct) 或 fixed(固定积分/固定现金)；积分即时入账不冻结，现金 frozen→T+1 settled→paid。
+       下列 pct 为演示占位种子，后台可配；L2 按场景 l2Enabled 单独开关。 */
+    referralReward: {
+      cashSettle: { freezeDays: 1, settleNote: '工作日 T+1 到账' },
+      scenes: {
+        register: { enabled: true, l2Enabled: true, rules: {
+          personal: { l1: { mode: 'base', pct: 20 }, l2: { mode: 'base', pct: 10 } },
+          partner:  { l1: { mode: 'base', pct: 30 }, l2: { mode: 'base', pct: 15 } },
+          agent:    { l1: { mode: 'base', pct: 40 }, l2: { mode: 'base', pct: 20 } }
+        } },
+        realname: { enabled: true, l2Enabled: true, rules: {
+          personal: { l1: { mode: 'base', pct: 15 }, l2: { mode: 'base', pct: 8 } },
+          partner:  { l1: { mode: 'base', pct: 25 }, l2: { mode: 'base', pct: 12 } },
+          agent:    { l1: { mode: 'base', pct: 35 }, l2: { mode: 'base', pct: 18 } }
+        } },
+        entryConstruction: { enabled: true, l2Enabled: true, rules: {
+          personal: { l1: { mode: 'base', pct: 10 }, l2: { mode: 'base', pct: 5 } },
+          partner:  { l1: { mode: 'base', pct: 20 }, l2: { mode: 'base', pct: 10 } },
+          agent:    { l1: { mode: 'base', pct: 30 }, l2: { mode: 'base', pct: 15 } }
+        } },
+        entryAgency: { enabled: true, l2Enabled: true, rules: {
+          personal: { l1: { mode: 'base', pct: 10 }, l2: { mode: 'base', pct: 5 } },
+          partner:  { l1: { mode: 'base', pct: 20 }, l2: { mode: 'base', pct: 10 } },
+          agent:    { l1: { mode: 'base', pct: 30 }, l2: { mode: 'base', pct: 15 } }
+        } }
+      }
+    },
     /* ====================================================================
        M1-4 省级总代·省→地级市 Mock 表（D7/D27；生产前按民政部行政区划一次性落全量）
        quotaCap=max(minCap,cityCount) 由 agent-rules.quotaCapOf 现算，不在此写死；
@@ -883,7 +861,7 @@ window.MOCK = (function () {
        M1-5 税务配置块（D32 现行法定值；个人/企业分两张表，不套用同一张）
        activeScheme=labor；labor 法定减除+预扣率表二；business 法定五级表 + deemedLevyRate=null
        （不填/不设默认/禁1%，null 时仅展示五级表不产税额）；企业税目仅展示不计算。
-       全税数字：模拟测算，非税务意见，非实际代扣金额；不改 8%/2%、¥50、T+1。 */
+       全税数字：模拟测算，非税务意见，非实际代扣金额；不改 30%/5%、满¥50、T+1。 */
     withholdingTax: {
       disclaimer: '本测算仅为参考，实际代扣金额以税务机关规定及平台正式结算为准。',
       activeScheme: 'labor',
@@ -946,7 +924,7 @@ window.MOCK = (function () {
     /* 提现限制 */
     withdraw: { singleMax: 1000, dailyMax: 2, fee: 0, arrive: '2 小时内到账' },
     /* 退款 */
-    refund: { days: 7, note: '入驻与未使用道具 7 天退款保障；积分、会员与运营包开通即不退' },
+    refund: { days: 7, note: '入驻与未使用道具 7 天退款保障；积分、会员开通即不退' },
     /* 合规信任背书 */
     compliance: {
       icp: '黔ICP备2025055247号-1',
@@ -1007,18 +985,14 @@ window.MOCK = (function () {
           t3: { price: 29, original: 59, label: '专业承包/其他加盟' }
         }, talent: 29 },
       free: { agency: true, personnel: true },
-      /* 积分获取渠道奖励（v1.3：注册/签到/实名/入驻/邀请 多渠道；后台可调） */
+      /* 积分获取渠道奖励（注册/实名/入驻/邀请 多渠道；后台可调；签到已下线） */
       rewards: {
-        register: 50,            /* 注册即送 */
-        checkin: 10,             /* 每日签到 */
-        checkinStreak: 50,       /* 连签满 N 天额外送 */
-        checkinStreakDays: 7,
-        realname: 100,           /* 实名认证 */
-        entry: 500,              /* 企业入驻 */
-        invite: 50,              /* 邀请好友（双方各得；原型以被邀注册填码发放） */
-        /* [FIX BM-049] guide 弹窗福利奖励（与 popup.js 硬编码 ¥30/¥20 同源口径，后台可配） */
-        guideFirst: 30,          /* 首次发布供需（guide 弹窗展示 ¥30 积分） */
-        guideShare: 20           /* guide 弹窗分享/邀请好友（展示 ¥20 积分/人） */
+        register: 50,            /* 注册礼 · 注册会员专属，后台可配（RewardConfigStore） */
+        realname: 100,           /* 实名礼 · 实名个人专属，后台可配（RewardConfigStore） */
+        entryConstruction: 500, /* 企业入驻·建筑（蓝V）入驻礼，后台可配（RewardConfigStore） */
+        entryAgency: 500,       /* 企业入驻·服务商（金V）入驻礼，后台可配（RewardConfigStore） */
+        entry: 500               /* 旧企业入驻键 · 仅兼容回退，不再单独发放 */
+        /* 旧 invite（邀请双方各得50）、guideShare（分享+20）已摘除：被邀人自礼走上方四项，邀请方 L1/L2 奖励走 ReferralReward 引擎（engchain-referral-reward-config）。 */
       },
       /* [FEAT 9.2-2] 积分有效期：自获取之日起 ttlDays 天后过期，到期自动清零（CreditStore.expireDue 惰性清理） */
       ttlDays: 365,
@@ -1039,6 +1013,9 @@ window.MOCK = (function () {
        restoreUplift：无真实划线原价的品类，用「当前价 × 系数」生成演示用划线价。 */
     limitedOffer: {
       enabled: true,
+      /* demoKeepAlive：静态演示会话内，过期窗口自动刷新为当前起点、已核销记录不拦截展示，
+         保证演示时首单促销条稳定可见；接生产后台后改回 false，按真实 expireAt 与「每品类一次」口径执行 */
+      demoKeepAlive: true,
       hours: 24,
       criticalMinutes: 60,          /* 进入临界态的剩余分钟数 */
       firstOrderRate: 0.8,          /* 积分类：首单价在当前折后价基础上再 8 折 */
@@ -1051,343 +1028,91 @@ window.MOCK = (function () {
       previewKey: 'engchain:promo-preview',
       usedKey: 'engchain:promo-used' /* 核销记录：{ categoryKey: timestamp }；退款成功可释放 */
     },
-    /* ============================================================================
-       惊喜时刻 Wonder Moment（2026-09-28 新增）
-       长时间浏览无有效动作时，主动推送"必中但档位随机"的最小单元价值奖励。
-       阈值/权重/预算后台可调；详见 docs/惊喜时刻-不确定性价值弹窗-执行方案-20260928.md
-       ============================================================================ */
-    wonder: {
-      enabled: true,
-      idleTriggerSec: 90,          /* 活跃浏览累计多久无有效动作才触发 */
-      activeHeartbeatSec: 30,      /* 超过该秒数无滚动/触摸/点击视为挂机，暂停计时 */
-      newUserQuietHours: 24,       /* 新注册用户保护期（注册礼已覆盖，避免双轰） */
-      freq: {
-        dailyCap: 1,               /* 每自然日最多触发次数 */
-        weeklyCap: 3,              /* 滚动 7 日最多触发次数 */
-        weeklyWindowDays: 7,
-        minGapHours: 20,           /* 两次触发最小间隔 */
-        sessionCap: 1              /* 单会话最多触发次数 */
-      },
-      budget: {
-        dailyCredits: 50000,       /* 全局每日积分预算（P0 灰度建议先调小到 5000） */
-        warnRatio: 0.8,            /* 消耗达 80% 移除大奖、权重并入小奖 */
-        jackpotDailyCap: 20,       /* 大奖每日全局配额 */
-        jackpotPerUserWindowDays: 30,
-        jackpotPerUserCap: 1       /* 单用户 30 天内最多中大奖次数 */
-      },
-      tiers: [
-        { id: 'glow',  label: '微光补给', weight: 70, values: [6, 8, 10] },
-        { id: 'star',  label: '星意补给', weight: 25, values: [18, 28, 38] },
-        { id: 'lucky', label: '锦鲤补给', weight: 5,  values: [68, 88, 98] }
-      ],
-      grantTtlDays: 7,              /* 奖励积分有效期（游客预挂账保留时长同此） */
-      softSignalCooldownRatio: 0.5, /* 触碰付费墙未支付等软信号：沉默阈值缩短比例 */
-      queueWaitMaxMs: 60000,        /* 避让排队：检测到其他弹窗在场时，等待其关闭后自动补弹的最大时长（ms），超时放弃本次触发 */
-      scenarios: ['home', 'list', 'detail']  /* 允许主动触发的场景白名单 */
-    },
-    /* 入驻费（R2，按次；建筑企业与中介/服务商企业统一档）：实付 fee=¥2998，挂牌原价 original=¥6998（划线展示）。
-       年度订阅保留：yearly.price=一次性实付 ×0.9。后台可在平台运营台调整本档费用（FeeConfigStore 覆盖）。 */
+    /* 入驻费（R2，按次一次性；建筑企业与中介/服务商企业统一档）：
+       原价 original=挂牌吊牌价 ¥6998；划线价 fee=实收 ¥2998（原价划掉、旁标实收）。
+       无"年度订阅/按年续费"概念，一次性按次收取。后台可在平台运营台调整本档费用（FeeConfigStore 覆盖）。
+       实名个人、持证个人入驻免费，不走本档。 */
     entryTypes: {
-      construction: { fee: 2998, original: 6998, cycle: 'once', label: '建筑企业', badge: '蓝V',
-        yearly: { price: 2698, cycle: 'yearly', discount: 0.9 } },
-      agency: { fee: 2998, original: 6998, cycle: 'once', label: '服务商企业', badge: '金V',
-        /* 入驻费只买发布与经营权益（金V、报价、服务橱窗），与认证费无关；年审以企业认证为单位。 */
-        yearly: { price: 2698, cycle: 'yearly', discount: 0.9 } }
+      construction: { fee: 2998, original: 6998, cycle: 'once', label: '建筑企业', badge: '蓝V' },
+      agency: { fee: 2998, original: 6998, cycle: 'once', label: '服务商企业', badge: '金V'
+        /* 入驻费只买发布与经营权益（金V标识、服务发布与展示、被服务广场收录），与认证费无关；年审以企业认证为单位。 */ }
       /* [M4-4] 旧企业合伙人 partner 入驻档位已摘除（个人合伙人 individualPartner 配置不受影响） */
     },
-    /* [FEAT 9.2-2] 入驻年度订阅全局配置 */
-    subscription: { enabled: true, remindDays: 30, label: '年度订阅' },
     /* 会员权益（P0-3.1 积分折扣） */
     membership: {
       types: [
         { id: 'construction', name: '建筑企业', creditDiscount: 0.8, badge: '蓝V' },
-        { id: 'agency',       name: '服务商企业', creditDiscount: 0.7, badge: '金V' }
+        { id: 'agency',       name: '服务商企业', creditDiscount: 0.8, badge: '金V' }
         /* [M4-4] 旧企业合伙人 partner 会员档已摘除 */
       ],
-      /* [身份对齐 2026-12-05] VIP/SVIP 两级会员配置（与 App 端对齐）。
+      /* [身份对齐 2026-12-05] VIP/SVIP 两级会员配置。
          价格 / 条数基线 / 折扣均为 demo 演示参数，可后台调整，不构成对外承诺。
-         - tier：会员等级，承载可发类型范围 + 解锁折扣；运营包继续承载曝光额度（条数/置顶/席位）。
+         - tier：会员等级，承载可发类型范围 + 解锁折扣 + 条数加成；置顶名额、定向推送次数会员按月赠送一部分，余量与按条加量为会员中心内独立 SKU。
          - billings：month / year 两档周期与天数。
-         - daily：会员档位条数基线加成；最终限额取"身份基线 + 会员加成"，已购运营包 daily 覆盖。 */
+         - daily：会员档位条数基线加成；最终限额 = 身份基线 + 会员加成 + 按条加量额度（相加）。 */
       tiers: {
         vip: {
           label: 'VIP 会员',
           creditDiscount: 0.7,
           daily: 5,
+          topSlots: 1,            /* 每订阅月赠送置顶名额 1 个，跨月清零不结转 */
+          pushSlots: 1,           /* 每订阅月赠送定向推送 1 次，跨月清零不结转 */
           billings: {
             month: { price: 39, days: 30 },
             year:  { price: 399, days: 365 }
           },
-          benefits: ['全部类型发布（简要·详细·应聘）', '解锁折扣 0.7x', '每日条数基线 +5', '优先客服']
+          benefits: ['叠加详细供应类发布（应聘通道需持证个人入驻）', '解锁折扣 0.7x', '每订阅月条数加成 +5', '置顶 1 个/月', '定向推送 1 次/月', '优先客服']
         },
         svip: {
           label: 'SVIP 会员',
           creditDiscount: 0.5,
           daily: 10,
+          topSlots: 3,            /* 每订阅月赠送置顶名额 3 个，跨月清零不结转 */
+          pushSlots: 3,           /* 每订阅月赠送定向推送 3 次，跨月清零不结转 */
           billings: {
             month: { price: 99, days: 30 },
             year:  { price: 999, days: 365 }
           },
-          benefits: ['全部类型发布（同 VIP）', '解锁折扣 0.5x', '更高每日条数基线 +10', '专属标识 + 优先客服']
+          benefits: ['叠加详细供应类发布（同 VIP 范围，应聘需持证入驻）', '解锁折扣 0.5x', '每订阅月条数加成 +10', '置顶 3 个/月', '定向推送 3 次/月', '专属标识 + 优先客服']
         }
+      },
+      /* [按条加量SKU] 增加发布数量：100元/条，原价划线后台可配；单价固定不随数量阶梯，总价=条数×单价；购买后30天有效，到期剩余作废。 */
+      extraPosts: {
+        enabled: true,
+        pricePer: 100,
+        originalPrice: 129,
+        durationDays: 30,
+        minQty: 1,
+        label: '增加发布数量',
+        desc: '按条加购发布条数，100元/条；购买后30天内有效，到期剩余作废'
+      },
+      /* [独立SKU·信息置顶] 50元/7天：购买得 1 个置顶名额，绑定一条供需信息后置顶展示 7 天；原价划线后台可配。 */
+      topSpot: {
+        enabled: true,
+        price: 50,
+        originalPrice: 69,
+        durationDays: 7,
+        label: '信息置顶',
+        desc: '购买 1 个置顶名额，绑定一条供需信息后置顶展示 7 天'
+      },
+      /* [独立SKU·定向推送] 50元/次：对自己发布的信息按目标画像特征人群发起一次定向推送，经消息页定时下发；未使用 30 天有效，到期作废。
+         推送资格 = 会员本月赠送次数 或 已购 SKU 剩余次数；两者皆无则任何身份不可发起。品类不作为推送筛选维度。 */
+      pushOnce: {
+        enabled: true,
+        price: 50,
+        originalPrice: 69,
+        durationDays: 30,
+        label: '定向推送',
+        desc: '50元/次，选我的信息与目标画像人群发起一次定向推送，可定时下发；未使用 30 天有效，到期作废'
       }
     },
     /* 增值道具与经营规则：平台不设随成交额浮动的收费科目，
        此处只保留平台内真实收费所需的道具配置、跳单罚则与需求有效期。 */
     vendorCommerce: {
       jumpContract: { warn: true, chatBlockDays: 7, secondChatBlockDays: 30, firstPenalty: 5000, firstSuspendDays: 15, secondClear: true },
-      /* [FEAT 9.2-1] R6 B端增值道具：激活架构预留（topListing/saasTools） */
-      /* [FEAT 9.2-4] 入驻类型差异：entryTypes 限制不同入驻类型可购买的道具 */
-      /* [FEAT 9.2-1+] 服务商升级页增量：effectAnchor 效果锚点（说服层）；marketing 营销层（新客礼/限时特惠，非独立SKU）。 */
-      vendorUpgrades: {
-        topListing: { enabled: true, price: 99, durationDays: 7, label: '服务置顶', desc: '供需信息置顶展示7天', entryTypes: ['construction', 'agency'],
-          effectAnchor: { text: '置顶后曝光显著提升', sub: '广场排序置前 + 金色置顶标识' } },
-        saasTools: { enabled: true, price: 199, durationDays: 30, label: '经营工具', desc: '数据看板+经营分析工具30天', entryTypes: ['construction', 'agency'],
-          effectAnchor: { text: '解锁全量经营数据', sub: '未开通仅看 3 天摘要' } },
-        /* 营销层配置（非独立SKU）：newGift=首购立减；限时倒计时统一走 limitedOffer + pay-promo.js */
-        marketing: {
-          newGift: { enabled: true, label: '新客礼', desc: '首次购买任一增值道具立减 ¥20', discount: 20, quota: 50, used: 27 }
-        }
-      },
+      /* 旧版增值道具（topListing/saasTools/dailyPack/digest/matchPush/各工具）已下线；
+         置顶与定向推送改由会员权益与 membership.topSpot / membership.pushOnce 独立SKU提供。 */
       demandExpireDays: 7
-    },
-    /* ===== 身份感知运营包（服务商升级 v4） =====
-       设计口径：不是"卖道具"，而是按当前演示身份（个人 / 建筑企业 / 区域代理）
-       给出「增强发布 + 系统推送 + 经营工具 + 标准客服」四柱一体包。
-       - plans[].features：四柱权益文案，key 供 OpsStore.hasFeature() 判权
-       - plans[].limits：可量化额度（置顶名额 / 团队席位）
-       - plans[].toolKeys：工具面板解锁项（见 opsPackages.tools）
-       - 购买走 BalanceStore；置顶额度写入 UpgradeStore，供需列表侧自动生效
-       - 注册未实名 / 游客：展示个人线方案但不可购买；区域代理：随身份免费开通 */
-    opsPackages: {
-      version: '1.0',
-      promo: { enabled: true, label: '首发立减', discount: 30, note: '首次开通专业版及以上运营包立减 ¥30，轻量版不参与' },
-      billing: {
-        monthly: { days: 30, label: '月付', unit: '/月' },
-        yearly: { days: 365, label: '年付', unit: '/年', freeMonths: 2, note: '年付立省 2 个月' }
-      },
-      groups: {
-        personal: {
-          key: 'personal', label: '个人经营者', short: '个人', identityLabel: '个人认证 · 个人入驻 · 个人合伙人',
-          headline: '让专业能力被看见，让每一次接单更高效',
-          sub: '围绕个人主页、项目机会与能力背书，组合成一整套轻量经营方案。',
-          needs: [
-            { icon: 'eye', title: '被更多雇主看到', desc: '主页与信息在搜索结果中优先展示', href: '../profile/index.html' },
-            { icon: 'briefcase', title: '接到匹配项目', desc: '项目机会、用工需求按能力精准触达', href: '../supply/list.html' },
-            { icon: 'shield', title: '沉淀能力背书', desc: '证书、履历、案例形成可信名片', href: '../profile/auth.html' }
-          ],
-          pushCats: ['项目机会', '用工需求', '资质政策', '价格行情'],
-          defaultPushCats: ['项目机会', '资质政策'],
-          manager: { name: '客服小链', title: '平台客服', avatar: '链', hours: '09:00-18:00', sla: '工作日工作时间内响应', phone: '400-888-6688' }
-        },
-        enterprise: {
-          key: 'enterprise', label: '建筑企业', short: '企业', identityLabel: '企业认证 · 建筑企业入驻',
-          headline: '把企业实力，变成持续的项目机会',
-          sub: '面向建筑企业：招标线索、企业展示与团队协同，一条链路打通。',
-          needs: [
-            { icon: 'pin', title: '抢到优质项目', desc: '招标公告与采购需求按资质匹配推送', href: '../supply/list.html' },
-            { icon: 'company', title: '展示企业实力', desc: '资质、案例、团队在主页完整呈现', href: '../profile/index.html' }
-          ],
-          pushCats: ['招标公告', '采购需求', '资质政策', '中标动态'],
-          defaultPushCats: ['招标公告', '资质政策'],
-          manager: { name: '客服小链', title: '平台客服', avatar: '链', hours: '09:00-18:00', sla: '工作日工作时间内响应', phone: '400-888-6688' }
-        },
-        agent: {
-          key: 'agent', label: '区域代理', short: '代理', identityLabel: '省级总代 · 合作团队',
-          headline: '区域经营，一屏统筹',
-          sub: '区域运营包随代理身份开通：区域项目、团队协同与政策推送。',
-          needs: [
-            { icon: 'compass', title: '统筹区域项目', desc: '本省项目与政策一屏掌握', href: '../province-agent/uni/pages/home.html' },
-            { icon: 'users', title: '管理团队成员', desc: '邀请与管理企业团队成员', href: '../profile/org-members.html' },
-            { icon: 'bell', title: '政策及时落地', desc: '住建政策与平台规则定向推送', href: '../industry/index.html' }
-          ],
-          pushCats: ['区域政策', '项目动态', '平台活动'],
-          defaultPushCats: ['区域政策'],
-          manager: { name: '客服小链', title: '平台客服', avatar: '链', hours: '09:00-18:00', sla: '工作日工作时间内响应', phone: '400-888-6688' }
-        },
-        registered: {
-          key: 'registered', label: '注册会员', short: '注册', identityLabel: '已注册 · 未实名',
-          headline: '先完成实名，再开启你的经营包',
-          sub: '实名认证后可发布信息，并按个人身份匹配运营权益。',
-          needs: [
-            { icon: 'shield', title: '完成实名认证', desc: '解锁发布、沟通与交易基础能力', href: '../profile/auth-personal.html' },
-            { icon: 'edit', title: '发布第一条信息', desc: '让有需要的人先找到你', href: '../publish/index.html' }
-          ],
-          pushCats: ['平台公告', '资质政策', '活动通知'],
-          defaultPushCats: ['平台公告'],
-          manager: { name: '客服小链', title: '平台客服', avatar: '链', hours: '09:00-18:00', sla: '工作日 8 小时内响应', phone: '400-880-6688' }
-        },
-        guest: {
-          key: 'guest', label: '游客', short: '游客', identityLabel: '未登录',
-          headline: '登录后，看看为你匹配的运营包',
-          sub: '运营包按身份匹配。登录并完成认证，才能查看价格并开通。',
-          needs: [
-            { icon: 'user', title: '登录 / 注册', desc: '保存你的身份与经营数据', href: '../auth/login.html' },
-            { icon: 'shield', title: '完成实名', desc: '解锁发布与沟通能力', href: '../auth/login.html' },
-            { icon: 'grid', title: '浏览全部功能', desc: '先了解平台能为你做什么', href: '../profile/all-functions.html' }
-          ],
-          pushCats: ['平台公告', '活动通知'],
-          defaultPushCats: ['平台公告'],
-          manager: { name: '客服小链', title: '平台客服', avatar: '链', hours: '09:00-18:00', sla: '工作日 8 小时内响应', phone: '400-880-6688' }
-        },
-        staff: {
-          key: 'staff', label: '平台运营', short: '运营', identityLabel: '平台内部 · 运营视角',
-          headline: '运营包配置总览',
-          sub: '内部账号不参与购买。可切换身份视角，预览各身份看到的方案、推送与服务。',
-          needs: [
-            { icon: 'grid', title: '查看身份方案', desc: '三个身份组、五档方案与权益', href: '#' },
-            { icon: 'bell', title: '核对推送内容', desc: '按身份检查推送模板与频次', href: '#' },
-            { icon: 'headset', title: '检查服务配置', desc: '标准客服与工单配置', href: '#' }
-          ],
-          pushCats: ['平台公告', '运营通知'],
-          defaultPushCats: ['平台公告'],
-          manager: { name: '运营值班', title: '平台运营', avatar: '运', hours: '全天', sla: '内部工单', phone: '内部通道' }
-        }
-      },
-      tools: {
-        lead: { name: '项目匹配', desc: '匹配供需项目与用工需求', icon: 'briefcase',
-          hrefByGroup: { enterprise: '../supply/list.html', personal: '../supply/list.html', agent: '../supply/list.html' },
-          href: '../supply/list.html' },
-        report: { name: '行业资讯', desc: '浏览平台发布的行业动态与政策', icon: 'file', href: '../industry/index.html' },
-        team: { name: '团队成员', desc: '邀请与管理企业团队成员', icon: 'users', href: '../profile/org-members.html' },
-        policy: { name: '政策库', desc: '住建政策与平台规则', icon: 'shield', action: 'policy' },
-      },
-      plans: [
-        /* ---------------- 个人经营者 ---------------- */
-        { key: 'p-lite', group: 'personal', name: '轻量版', tag: '先跑起来', price: 19, annualPrice: 190, days: 30, recommended: false,
-          blurb: '低成本试水：先被看见，再谈接单',
-          limits: { topSlots: 1, seats: 5 },
-          toolKeys: ['report'],
-          features: {
-            publish: [
-              { k: 'publish.daily3', l: '每日 3 条高曝光发布', d: '基础曝光加权，优先进入搜索结果' },
-              { k: 'publish.topSlots', l: '1 个置顶名额', d: '任选一条信息在广场排序置前' },
-              { k: 'publish.template', l: '标准发布模板', d: '引导填写关键信息，减少无效内容' }
-            ],
-            push: [
-              { k: 'push.digest', l: '每日机会摘要', d: '每天 1 条与你能力匹配的机会汇总' },
-              { k: 'push.app', l: '站内推送', d: '消息中心实时查看' },
-              { k: 'push.cats1', l: '1 个品类订阅', d: '只接收最相关的一个品类' }
-            ],
-            service: [
-              { k: 'service.standard', l: '标准客服', d: '工作时间在线，工单 48 小时内处理' }
-            ]
-          } },
-        { key: 'p-pro', group: 'personal', name: '专业版', tag: '最受欢迎', price: 59, annualPrice: 590, days: 30, recommended: true,
-          blurb: '曝光、机会、工具一步到位',
-          limits: { topSlots: 3, seats: 5 },
-          toolKeys: ['lead', 'report'],
-          features: {
-            publish: [
-              { k: 'publish.daily10', l: '每日 10 条高曝光发布', d: '平台优先索引，曝光显著提升' },
-              { k: 'publish.topSlots', l: '3 个置顶名额', d: '信息在供需广场排序置前' },
-              { k: 'publish.template', l: '高级发布模板', d: '结构化展示证书、履历与案例' },
-              { k: 'publish.badge', l: '主页认证标识', d: '个人主页展示专业认证徽章' }
-            ],
-            push: [
-              { k: 'push.digest', l: '每日机会摘要', d: '每天 1 条与你能力匹配的机会汇总' },
-              { k: 'push.app', l: '站内推送', d: '消息中心实时查看' },
-              { k: 'push.custom', l: '品类 / 区域订阅', d: '只推与你相关的机会' }
-            ],
-            service: [
-              { k: 'service.standard', l: '标准客服', d: '工作时间在线，工单 48 小时内处理' }
-            ]
-          } },
-        /* ---------------- 建筑企业 ---------------- */
-        { key: 'e-std', group: 'enterprise', name: '标准版', tag: '稳定获客', price: 199, annualPrice: 1990, days: 30, recommended: false,
-          blurb: '先把企业门面与项目入口搭起来',
-          limits: { topSlots: 2, seats: 10 },
-          toolKeys: ['lead', 'report', 'team'],
-          features: {
-            publish: [
-              { k: 'publish.daily10', l: '每日 10 条企业发布', d: '覆盖材料、设备、劳务与项目' },
-              { k: 'publish.topSlots', l: '2 个置顶名额', d: '重点项目优先展示' },
-              { k: 'publish.badge', l: '企业认证标识', d: '列表与主页展示认证状态' },
-              { k: 'publish.case', l: '资质 / 案例展示', d: '结构化呈现企业能力' }
-            ],
-            push: [
-              { k: 'push.match', l: '招标采购匹配', d: '按资质与区域匹配项目机会' },
-              { k: 'push.digest', l: '每日机会摘要', d: '每天早上汇总值得看的项目' },
-              { k: 'push.app', l: '站内推送', d: '消息中心实时查看' }
-            ],
-            service: [
-              { k: 'service.standard', l: '企业客服', d: '工作日 8 小时内响应' }
-            ]
-          } },
-        { key: 'e-pro', group: 'enterprise', name: '专业版', tag: '企业首选', price: 499, annualPrice: 4990, days: 30, recommended: true,
-          blurb: '项目匹配、团队协作与企业门面一步到位',
-          limits: { topSlots: 6, seats: 20 },
-          toolKeys: ['lead', 'report', 'team'],
-          features: {
-            publish: [
-              { k: 'publish.daily30', l: '每日 30 条企业发布', d: '多品类、多项目并行展示' },
-              { k: 'publish.topSlots', l: '6 个置顶名额', d: '重点项目持续占据前排' },
-              { k: 'publish.case', l: '项目案例展示', d: '主页呈现业绩与资质' }
-            ],
-            push: [
-              { k: 'push.match', l: '招标采购匹配', d: '按资质与区域匹配项目机会' },
-              { k: 'push.digest', l: '每日机会摘要', d: '每天汇总值得看的项目' },
-              { k: 'push.custom', l: '区域 / 品类订阅', d: '按经营区域与服务能力筛选' }
-            ],
-            service: [
-              { k: 'service.standard', l: '企业客服', d: '工作日工作时间内响应' }
-            ]
-          } },
-        /* ---------------- 区域代理（随身份开通） ---------------- */
-        { key: 'ag-core', group: 'agent', name: '区域运营包', tag: '随身份开通', price: 0, annualPrice: 0, days: 365, recommended: true, included: true,
-          blurb: '区域项目、团队、政策与数据一站统筹',
-          limits: { topSlots: 5, seats: 20 },
-          toolKeys: ['lead', 'report', 'team', 'policy'],
-          features: {
-            publish: [
-              { k: 'publish.region', l: '区域信息优先展示', d: '本省信息在区域频道优先露出' },
-              { k: 'publish.topSlots', l: '5 个区域置顶名额', d: '区域重点信息置顶' }
-            ],
-            push: [
-              { k: 'push.policy', l: '本省政策 / 项目推送', d: '住建政策与区域项目定向触达' }
-            ],
-            service: [
-              { k: 'service.standard', l: '标准客服', d: '工作时间在线，工单 48 小时内处理' }
-            ]
-          } }
-      ],
-      /* 推送模板：{company}/{city}/{name} 在发送时替换为当前身份信息 */
-      pushTemplates: {
-        personal: [
-          { kind: '项目机会', title: '成都 · 房建项目寻找技术负责人', body: '「成都天府新区某商业综合体」正在组建项目班子，与你的一级注册建造师资质匹配，建议尽快查看。' },
-          { kind: '用工需求', title: '3 条新的用工需求与你匹配', body: '成都、绵阳两地新增 3 条项目管理岗位，薪资 18-30K，已按你的求职意向筛选。' },
-          { kind: '资质政策', title: '建造师继续教育政策更新', body: '住建部门发布新一期继续教育安排，未完成学时可能影响注册，请及时查看。' },
-          { kind: '价格行情', title: '本周成都建筑人才行情', body: '项目经理岗位均价环比上涨 4.2%，一级注册建造师证书补贴中位数 ¥1,800/月。' }
-        ],
-        enterprise: [
-          { kind: '招标公告', title: '四川省第一人民医院改扩建工程招标', body: '项目预算 1.2 亿元，报名截止 11-08，要求建筑工程施工总承包贰级及以上，与你企业资质匹配。' },
-          { kind: '采购需求', title: '钢材集中采购询价', body: '成都某总包单位发布钢材集采询价，需求量约 3,200 吨，支持账期结算。' },
-          { kind: '中标动态', title: '成都武侯市政道路项目中标公示', body: '你关注的市政道路改造项目公布中标结果，中标价 8,600 万元，可查看中标单位与报价。' },
-          { kind: '资质政策', title: '建筑业资质动态核查提醒', body: '本月起开展资质动态核查，请确认人员社保与业绩材料齐全，避免影响投标。' }
-        ],
-        agent: [
-          { kind: '区域政策', title: '四川省住建厅发布新版资质标准', body: '新版标准对总承包资质人员与业绩提出新要求，请同步给本省团队成员。' },
-          { kind: '项目动态', title: '本周区域新增 26 条项目信息', body: '成都、绵阳、宜宾三地新增项目信息 26 条，其中 8 条与你区域重点品类匹配。' },
-          { kind: '平台活动', title: '区域运营激励计划开放报名', body: '本月区域新增有效企业可获额外返佣，报名截止 11-10。' }
-        ],
-        registered: [
-          { kind: '平台公告', title: '完成实名认证，解锁发布能力', body: '实名后可发布供需信息，并查看为你匹配的运营包。' },
-          { kind: '资质政策', title: '个人执业资格政策速递', body: '本周住建领域新规汇总，完成实名后可订阅精准政策提醒。' }
-        ],
-        guest: [
-          { kind: '平台公告', title: '工程链运营包上线', body: '按身份匹配的发布、推送、工具与服务方案已上线，登录后查看你的推荐方案。' }
-        ],
-        staff: [
-          { kind: '运营通知', title: '运营包配置已更新', body: '三个身份组、五档方案已同步，请检查推送模板与客服工单配置。' }
-        ]
-      },
-      faqs: [
-        { q: '运营包和以前的置顶单项道具有什么区别？', a: '运营包是按身份组合的一整套经营方案，包含增强发布、系统推送、经营工具与标准客服；置顶名额等单项道具仍可在「按需加购」中单独购买，已购额度与运营包额度合并计算。' },
-        { q: '开通后什么时候生效？', a: '支付成功后立即生效。置顶名额会同步写入你的权益账户，可在「我的权益」或对应工作台直接使用。' },
-        { q: '可以升级或续费吗？', a: '可以。升级按剩余价值抵扣差价，剩余周期重新计算；续费在当前到期日基础上顺延，额度同步补充。' },
-        { q: '推送太频繁可以调整吗？', a: '可以。在「智能推送」中可设置频次、渠道、品类、区域与免打扰时段；低档方案仅支持站内推送与每日摘要。' },
-        { q: '虚拟权益可以退款吗？', a: '运营包为虚拟服务，开通后即时生效。如因平台原因未生效，可在订单中发起退款申请，平台 1 个工作日内审核；已消耗的置顶名额不支持退款。' }
-      ]
     },
     /* [FEAT 9.2-2] 诚信分体系：阈值与等级配置 */
     creditScore: {
@@ -1408,22 +1133,10 @@ window.MOCK = (function () {
       /* 限时阶段结束日（含当日）：到期后 isBreakIn() 自动返回 false。延期只改这一处。 */
       endAt: '2027-09-30'
     },
-    /* [FEAT 9.2-5] 行业资讯/数据报告订阅（P2） */
+    /* 行业资讯：分类元数据（付费订阅能力已下线） */
     industryReport: {
       label: '行业资讯',
-      categories: ['建筑材料','工程机械','劳务用工','政策法规','市场分析','城市建设'],
-      subscription: { monthly: 29, yearly: 299, label: '数据报告订阅' },
-      freePreview: 3
-    },
-    /* [FEAT 9.2-6] R7 B端数据服务/API（P3） */
-    dataApi: {
-      label: '数据服务API',
-      products: [
-        { id: 'enterprise_info', name: '企业信息查询', price: 0.1, unit: '次', desc: '查询企业工商注册信息、股东、年报等' },
-        { id: 'qualification_verify', name: '资质核验', price: 1, unit: '次', desc: '核验建筑企业资质等级、有效期、安全生产许可' },
-        { id: 'market_data', name: '市场数据批量导出', price: 99, unit: '次', desc: '按地区/品类批量导出供需行情数据(CSV)' },
-        { id: 'realtime_price', name: '建材实时价格', price: 299, unit: '月', desc: '建材品类实时价格订阅，按日更新' }
-      ]
+      categories: ['建筑材料','工程机械','劳务用工','政策法规','市场分析','城市建设']
     }
   };
 
@@ -1651,14 +1364,6 @@ window.MOCK = (function () {
       tags: ['240人', '特种作业证', '包食宿', '月结', '三级教育'],
       time: ago(18), companyId: 'c-znzjs',
       desc: '成都天府新区产业园二期主体结构施工，总承包直招钢筋工、木工、混凝土工共 240 人。要求持特种作业操作证（住建厅核发），三级安全教育后进场，工具齐全优先，完工 7 日内结清。',
-      fields: [
-        { k: '工种需求', v: '钢筋工 120 · 木工 70 · 混凝土工 50' },
-        { k: '技能/持证', v: '特种作业操作证 · 入场体检' },
-        { k: '需求人数', v: '240 人（班组/个人）' },
-        { k: '工期', v: '约 4 个月' },
-        { k: '结算方式', v: '月结 + 节点奖' },
-        { k: '食宿', v: '包食宿 · 有保险' }
-      ],
       qual: '总包单位持「建筑工程施工总承包一级」，三级安全教育与实名制入场，安全兜底。',
       labor: {
         overview: { teamName: '中建建设 · 产业园二期项目部', total: '需求 240 人', age: '18-55 岁 · 持证优先', available: '即日进场', area: '成都天府新区项目现场' },
@@ -1726,14 +1431,6 @@ window.MOCK = (function () {
       budget: '¥380', unit: '㎡ · 包工', location: '重庆·江津', city: '重庆', distance: '12km',
       tags: ['防水工证', '包工', '15栋', '50人'], time: ago(96), companyId: 'c-gzlw',
       desc: '重庆市江津区外墙防水工程分包，需防水班组约 50 人，持防水工证书。项目体量约 6.5 万㎡，包工，进场即签协议。',
-      fields: [
-        { k: '工种需求', v: '防水工 50 人' },
-        { k: '技能/持证', v: '防水工证书' },
-        { k: '需求人数', v: '50 人' },
-        { k: '工期', v: '约 2 个月' },
-        { k: '结算方式', v: '按㎡包工结算' },
-        { k: '食宿', v: '自理 · 有补贴' }
-      ],
       qual: '用工方具备建筑防水工程专业承包二级资质。',
       labor: {
         overview: { teamName: '黔工劳务 · 江津外墙防水项目组', total: '需求 50 人', age: '20-55 岁 · 持防水工证', available: '进场即签协议', area: '重庆江津项目现场' },
@@ -1799,14 +1496,6 @@ window.MOCK = (function () {
       budget: '¥400', unit: '工日 · 月结', location: '泸州·江阳', city: '泸州', distance: '—',
       tags: ['木工', '架子工', '120人', '包食宿', '月结'], time: ago(55), companyId: 'c-znzjs',
       desc: '泸州酒谷产业园二期主体结构施工，总承包直招木工、架子工共120人。要求具备特种作业操作证优先，三级安全教育后进场，包食宿，月结按时发放。',
-      fields: [
-        { k: '工种需求', v: '木工 70 · 架子工 50' },
-        { k: '技能/持证', v: '特种作业操作证优先 · 入场体检' },
-        { k: '需求人数', v: '120 人（班组/个人）' },
-        { k: '工期', v: '约 3 个月' },
-        { k: '结算方式', v: '月结 · 完工结清' },
-        { k: '食宿', v: '包食宿 · 有保险' }
-      ],
       qual: '总包单位持「建筑工程施工总承包二级」，三级安全教育与实名制入场。',
       labor: {
         overview: { teamName: '中建建设 · 泸州酒谷产业园项目部', total: '需求 120 人', age: '18-55 岁 · 架子工持证', available: '三级教育后即进场', area: '泸州江阳项目现场' },
@@ -1873,7 +1562,7 @@ window.MOCK = (function () {
   /* ---- 招商加盟详情 (有资质建筑企业 · 品牌加盟) ---- */
   const franchises = [
     {
-      id: 'f1', bizType: '招商加盟', cat: '加盟', sub: '建材供应链', verified: true, hot: true,
+      id: 'f1', bizType: '招商加盟', cat: '加盟', sub: '建材供应链', verified: true, hot: true, pinned: true,
       fc: {
         mode: '区域代理（经销授权）',
         fee: { join: '9.8万元（含首批铺货）', mgmt: '无年度管理费 · 厂家直供价', bill: '款到发货 · 厂家统一开票', cycle: '按进货订单结算' },
@@ -1911,7 +1600,7 @@ window.MOCK = (function () {
       ]
     },
     {
-      id: 'f2', bizType: '招商加盟', cat: '加盟', sub: '劳务联盟', verified: true, hot: false,
+      id: 'f2', bizType: '招商加盟', cat: '加盟', sub: '劳务联盟', verified: true, hot: false, official: true,
       fc: {
         mode: '城市合伙人（劳务资源整合）',
         fee: { join: '履约金5万元（退出可退）', mgmt: '项目结算分成 8%-12%', bill: '工资专户代发 · 平台协同开票', cycle: '项目结算按月兑付分成' },
@@ -1950,7 +1639,7 @@ window.MOCK = (function () {
     },
     /* ---- 资质招商企业（有资质建企 · 招募分公司） ---- */
     {
-      id: 'fc1', type: 'qualification', bizType: '招商加盟', cat: '资质招商', sub: '施工总承包', verified: true, hot: true,
+      id: 'fc1', type: 'qualification', bizType: '招商加盟', cat: '资质招商', sub: '施工总承包', verified: true, hot: true, pinned: true,
       fc: {
         mode: '分公司模式（非独立法人）',
         qualPack: [
@@ -2033,7 +1722,7 @@ window.MOCK = (function () {
       qual: '资质证书已上传并核验·安全生产许可证有效·平台内材料留存备查'
     },
     {
-      id: 'fc2', type: 'qualification', bizType: '招商加盟', cat: '资质招商', sub: '施工总承包', verified: true, hot: true,
+      id: 'fc2', type: 'qualification', bizType: '招商加盟', cat: '资质招商', sub: '施工总承包', verified: true, hot: true, blazing: true,
       fc: {
         mode: '分公司/办事处（非独立法人）',
         qualPack: [
@@ -2278,7 +1967,7 @@ window.MOCK = (function () {
   /* ---- 企业买卖详情 (有资质建筑企业 · 股权/资产) ---- */
   const trades = [
     {
-      id: 't1', bizType: '企业买卖', cat: '买卖', sub: '股权转让', verified: true, hot: true,
+      id: 't1', bizType: '企业买卖', cat: '买卖', sub: '股权转让', verified: true, hot: true, official: true,
       title: '【四川】建筑工程施工总承包一级公司带安许 · 无债务无诉讼 · 急转',
       maskedName: '四川宏筑建设工程有限公司', creditCode: '91510100MA6K8E1X2T',
       fullAddress: '四川省成都市高新区天府大道南段1688号', legalRep: '张建国',
@@ -3035,7 +2724,7 @@ window.MOCK = (function () {
       contact: { name: '孙顾问（重组部）', phone: '13688017788', wechat: 'sun-fenli-cd', addr: '成都·武侯区·商务总部基地' }
     },
     {
-      id: 'a5', bizType: '服务商', cat: '服务商', sub: '工程担保', verified: true, hot: true, dir: 'supply', cats: ['工程担保'],
+      id: 'a5', bizType: '服务商', cat: '服务商', sub: '工程担保', verified: true, hot: true, blazing: true, dir: 'supply', cats: ['工程担保'],
       title: '工程担保代办（投标/履约/预付款保函 全国出函）',
       budget: '¥0.8', unit: '万元/笔起 · 按担保额', location: '成都·武侯', city: '成都', distance: '—',
       tags: ['投标保函', '履约保函', '预付款担保', '电子保函'], time: ago(28), companyId: 'c-znzx',
@@ -3605,7 +3294,7 @@ window.MOCK = (function () {
   /* ---- 有资质证书的人员合作需求 (持证人才，企业求合作) ---- */
   const personnels = [
     {
-      id: 'p1', bizType: '资质人员', cat: '资质', sub: '一级注册建造师', verified: true, hot: true,
+      id: 'p1', bizType: '资质人员', cat: '资质', sub: '一级注册建造师', verified: true, hot: true, official: true,
       title: '急需一级注册建造师（建筑/市政）持证全职合作 · 唯一社保',
       budget: '¥40,000', unit: '年/证 · 面议', location: '成都·天府新区', city: '成都', distance: '8.4km',
       tags: ['一级注册建造师', '全职合作', '唯一社保', '急转'], time: ago(22), companyId: 'c-znzjs',
@@ -5280,7 +4969,9 @@ window.MOCK = (function () {
       'franchise-demand':  { cat: '资质招商', role: 'demand', detailLevel: 'brief',  bizKey: 'franchise' },
       'trade-demand':      { cat: '建企买卖', role: 'demand', detailLevel: 'brief',  bizKey: 'trade' },
       'talent-supply':     { cat: '求职',   role: 'demand',  detailLevel: 'brief',  bizKey: 'talent' },
-      'agency-demand':     { cat: '服务商', role: 'demand', detailLevel: 'brief', bizKey: 'agency' }
+      'agency-demand':     { cat: '服务商', role: 'demand', detailLevel: 'brief', bizKey: 'agency' },
+      'investment-supply': { cat: '资金投资', role: 'supply', detailLevel: 'detail', bizKey: 'investment' },
+      'investment-demand': { cat: '资金投资', role: 'demand', detailLevel: 'brief',  bizKey: 'investment' }
     };
     function backfill(x) {
       if (!x) return;
@@ -5296,7 +4987,8 @@ window.MOCK = (function () {
           'trade': (x.dir === 'demand') ? 'trade-demand' : 'trade-supply',
           'personnel': 'personnel-demand',
           'agency': (x.dir === 'demand') ? 'agency-demand' : 'agency-supply',
-          'talent': 'talent-supply'
+          'talent': 'talent-supply',
+          'investment': (x.dir === 'demand') ? 'investment-demand' : 'investment-supply'
         };
         t = byDir[x.bizKey];
       }
@@ -5312,7 +5004,8 @@ window.MOCK = (function () {
           '招聘': 'personnel-demand',
           '人才': 'talent-supply',
           '求职': 'talent-supply',
-          '服务商': (x.dir === 'demand') ? 'agency-demand' : 'agency-supply'
+          '服务商': (x.dir === 'demand') ? 'agency-demand' : 'agency-supply',
+          '资金投资': (x.dir === 'demand' || x.type === 'demand') ? 'investment-demand' : 'investment-supply'
         };
         t = byCat[x.cat];
       }
@@ -5339,7 +5032,7 @@ window.MOCK = (function () {
         description: '自有前四后八自卸车 12 台，承接成都及周边 150km 内砂石、土方、建渣、建材整车运输，支持单程零担与长期包线，24 小时调度，可开 9% 运输增值税发票。',
         tags: ['自有车队', '可开票', '包线', '24h调度'],
         contact: { name: '罗队长', phone: '138****2210', wechat: 'luodui88' },
-        address: '成都市新津区物流集散中心', privacyContact: true, negotiable: true,
+        address: '成都市新津区物流集散中心',
         verified: true, hot: false, status: 'active', ts: nowTs, updatedAt: nowTs, transport: {
           overview: { fleet: '自有自卸车 12 台', capacity: '单车 25–35 方，日运力 300 方', dispatch: '24 小时调度响应' },
           vehicles: [
@@ -5373,7 +5066,7 @@ window.MOCK = (function () {
         description: '提供 12 方/15 方混凝土搅拌车带司机长期租赁与项目承包，覆盖成都及川内工地，配合搅拌站调度，可单租可包项目。',
         tags: ['搅拌车', '带司机', '可承包', '川内覆盖'],
         contact: { name: '何师傅', phone: '139****5567', wechat: 'hesf_truck' },
-        address: '成都市双流区九江街道', privacyContact: true, negotiable: true,
+        address: '成都市双流区九江街道',
         verified: true, hot: true, status: 'active', ts: nowTs, updatedAt: nowTs, transport: {
           overview: { fleet: '搅拌车 9 台（12/15 方）', capacity: '日供 60 车次', dispatch: '随搅拌站班次调度' },
           vehicles: [
@@ -5408,7 +5101,7 @@ window.MOCK = (function () {
         detail: '东部新区市政道路项目高峰期需混凝土罐车 6 台，租期 6 个月，可月租可项目承包，就近车队优先，配合夜间浇筑。',
         tags: ['罐车', '6台', '6个月'],
         contact: { name: '杨工', phone: '136****7780', wechat: 'yanggong_sd' },
-        address: '', privacyContact: true, verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
+        address: '', verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
           tags: [{ k: '品类', v: '运输' }, { k: '地区', v: '成都' }, { k: '数量', v: '6台' }, { k: '获取方式', v: '租赁/承包' }, { k: '时效', v: '6个月' }],
           },
         files: [{ name: '用车说明.docx', size: '18KB', summary: '含车次、租期、结算方式说明，完整内容解锁后查看。' }]
@@ -5423,7 +5116,7 @@ window.MOCK = (function () {
         detail: '手上有房建标段意向，寻求施工总承包一级或市政一级总公司谈单项目合作，可接受合理管理费与履约担保，希望流程透明、对公走账。',
         tags: ['单项目合作', '找项目合作', '川内'],
         contact: { name: '蒋先生', phone: '135****3321', wechat: 'jiangxz99' },
-        address: '', privacyContact: true, verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
+        address: '', verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
           tags: [{ k: '品类', v: '资质招商' }, { k: '地区', v: '四川' }, { k: '意向', v: '单项目合作' }, { k: '期望资质', v: '施工总承包一级' }],
           },
         files: [{ name: '项目意向说明.pdf', size: '42KB', summary: '项目概况与合作诉求说明，完整内容解锁后查看。' }]
@@ -5438,7 +5131,7 @@ window.MOCK = (function () {
         detail: '南充本地 8 人施工队，有本地人脉，希望加盟成熟消防工程或装饰公司拿区县授权，接受加盟费与统一管理，求长期稳定合作。',
         tags: ['找加盟', '区县授权', '施工队'],
         contact: { name: '蒲队长', phone: '137****9045', wechat: 'pudui0817' },
-        address: '', privacyContact: true, verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
+        address: '', verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
           tags: [{ k: '品类', v: '资质招商' }, { k: '地区', v: '南充' }, { k: '意向', v: '区域加盟' }, { k: '方向', v: '消防/装修' }],
           },
         files: []
@@ -5453,7 +5146,7 @@ window.MOCK = (function () {
         detail: '投资方意向收购川内水利水电施工总承包三级（带安许、无重大诉讼、无大额负债）建企，可整体收购或控股，价格面议，资料齐全可尽调。',
         tags: ['收购', '水利水电三级', '干净壳'],
         contact: { name: '欧先生', phone: '138****6612', wechat: 'ouinvest' },
-        address: '', privacyContact: true, verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
+        address: '', verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
           tags: [{ k: '品类', v: '建企买卖' }, { k: '地区', v: '四川' }, { k: '意向', v: '收购/控股' }, { k: '目标', v: '水利水电三级带安许' }],
           },
         files: [{ name: '收购需求说明.pdf', size: '36KB', summary: '收购标的要求与付款诉求，完整内容解锁后查看。' }]
@@ -5468,7 +5161,7 @@ window.MOCK = (function () {
         detail: '求购成渝两地机电安装专业承包二级（带安许、股权清晰、无经营异常）建企，整体收购，接受分期付款，要求可配合财税尽调。',
         tags: ['求购', '机电安装二级', '成渝'],
         contact: { name: '秦女士', phone: '139****2874', wechat: 'qinma_buy' },
-        address: '', privacyContact: true, verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
+        address: '', verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
           tags: [{ k: '品类', v: '建企买卖' }, { k: '地区', v: '成渝' }, { k: '意向', v: '整体收购' }, { k: '目标', v: '机电安装二级带安许' }],
           },
         files: []
@@ -5483,7 +5176,7 @@ window.MOCK = (function () {
         detail: '成都本地建筑公司需办理施工总承包二级升一级资质升级，希望找正规代办服务商，要求先报价后签约、流程可查、不捆绑隐形消费。',
         tags: ['找服务商', '资质升级', '二级升一级'],
         contact: { name: '高经理', phone: '136****4490', wechat: 'gaojl_hr' },
-        address: '', privacyContact: true, verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
+        address: '', verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
           tags: [{ k: '品类', v: '服务商' }, { k: '地区', v: '成都' }, { k: '需求', v: '资质升级代办' }, { k: '级别', v: '二级升一级' }],
           },
         files: []
@@ -5500,7 +5193,7 @@ window.MOCK = (function () {
         detail: '房建总包项目需开具履约保函，要求银行直开、免现金质押或低质押率，3 个工作日内出函，希望找担保机构按市场费率报价。',
         tags: ['工程担保', '履约保函', '免现金质押'],
         contact: { name: '刘经理', phone: '138****2187', wechat: 'liubh88' },
-        address: '', privacyContact: true, verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
+        address: '', verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
           tags: [{ k: '品类', v: '服务商' }, { k: '地区', v: '成都' }, { k: '业务分类', v: '工程担保' }, { k: '需求', v: '履约保函' }],
           },
         files: []
@@ -5514,7 +5207,7 @@ window.MOCK = (function () {
         detail: '市政道路项目需全过程造价咨询，覆盖投资概算、预算编制、过程跟踪与结算审核，要求注册造价师驻场，按节点付费。',
         tags: ['造价咨询', '全过程造价', '结算审核'],
         contact: { name: '王工', phone: '139****5521', wechat: 'wangzj88' },
-        address: '', privacyContact: true, verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
+        address: '', verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
           tags: [{ k: '品类', v: '服务商' }, { k: '地区', v: '成都' }, { k: '业务分类', v: '造价咨询' }, { k: '需求', v: '全过程造价' }],
           },
         files: []
@@ -5528,7 +5221,7 @@ window.MOCK = (function () {
         detail: '安装公司需长期劳务派遣，电工、焊工、架子工共约 50 人，要求持证上岗、工伤保险齐全，按项目进度结算，可长期合作。',
         tags: ['劳务派遣', '电工', '焊工', '架子工'],
         contact: { name: '赵经理', phone: '137****3316', wechat: 'zhaolaowu' },
-        address: '', privacyContact: true, verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
+        address: '', verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
           tags: [{ k: '品类', v: '服务商' }, { k: '地区', v: '成都' }, { k: '业务分类', v: '劳务派遣' }, { k: '数量', v: '50人' }],
           },
         files: []
@@ -5542,7 +5235,7 @@ window.MOCK = (function () {
         detail: '新设建筑公司需要工商注册、银行开户协助、刻章备案与常年记账报税一条龙服务，要求财务合规、每月按时报税，报价透明。',
         tags: ['企业服务', '工商注册', '代账报税'],
         contact: { name: '陈会计', phone: '158****9043', wechat: 'chenacc' },
-        address: '', privacyContact: true, verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
+        address: '', verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
           tags: [{ k: '品类', v: '服务商' }, { k: '地区', v: '成都' }, { k: '业务分类', v: '企业服务' }, { k: '需求', v: '注册代账' }],
           },
         files: []
@@ -5556,7 +5249,7 @@ window.MOCK = (function () {
         detail: '市政绿化项目投标需专业标书编制，含技术标与商务标两套，要求熟悉电子投标流程、提供开标答疑支持，按中标情况付费可谈。',
         tags: ['招投标', '标书编制', '电子投标'],
         contact: { name: '周工', phone: '135****7629', wechat: 'zhoubiao' },
-        address: '', privacyContact: true, verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
+        address: '', verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
           tags: [{ k: '品类', v: '服务商' }, { k: '地区', v: '成都' }, { k: '业务分类', v: '招投标' }, { k: '需求', v: '标书编制' }],
           },
         files: []
@@ -5570,7 +5263,7 @@ window.MOCK = (function () {
         detail: '公司资质维护需补充一级注册建造师 2 名、中级职称 3 本，仅用于合法人员配置与资质申报，不接受挂靠或倒证，需正规猎聘/培训渠道。',
         tags: ['人才证照', '建造师配置', '职称', '不挂靠'],
         contact: { name: '何经理', phone: '133****8056', wechat: 'hezp88' },
-        address: '', privacyContact: true, verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
+        address: '', verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
           tags: [{ k: '品类', v: '服务商' }, { k: '地区', v: '成都' }, { k: '业务分类', v: '人才证照' }, { k: '需求', v: '合法配置' }],
           },
         files: []
@@ -5584,7 +5277,7 @@ window.MOCK = (function () {
         detail: '住宅项目主体结构验收需第三方检测，含混凝土回弹、钢筋保护层扫描与见证取样，要求具备 CMA 资质、报告用于质检验收。',
         tags: ['工程检测', '主体结构', 'CMA报告'],
         contact: { name: '吴工', phone: '159****1173', wechat: 'wujc88' },
-        address: '', privacyContact: true, verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
+        address: '', verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
           tags: [{ k: '品类', v: '服务商' }, { k: '地区', v: '成都' }, { k: '业务分类', v: '工程检测' }, { k: '需求', v: '主体结构检测' }],
           },
         files: []
@@ -5598,7 +5291,7 @@ window.MOCK = (function () {
         detail: '在建项目需为 200 名工人投保建工意外险与雇主责任险，要求保单当日生效、按人计费、理赔流程清晰，可由保险经纪比价出方案。',
         tags: ['工程保险', '建工意外险', '雇主责任险'],
         contact: { name: '郑经理', phone: '136****6684', wechat: 'zhengbx' },
-        address: '', privacyContact: true, verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
+        address: '', verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
           tags: [{ k: '品类', v: '服务商' }, { k: '地区', v: '成都' }, { k: '业务分类', v: '工程保险' }, { k: '数量', v: '200人' }],
           },
         files: []
@@ -5612,7 +5305,7 @@ window.MOCK = (function () {
         detail: '工业厂房项目需委托监理单位，专业监理工程师驻场，负责进度、质量、安全三控与关键工序旁站，可一并提供全过程咨询。',
         tags: ['监理咨询', '工程监理', '全过程咨询'],
         contact: { name: '孙总', phone: '130****2275', wechat: 'sunjl88' },
-        address: '', privacyContact: true, verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
+        address: '', verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
           tags: [{ k: '品类', v: '服务商' }, { k: '地区', v: '成都' }, { k: '业务分类', v: '监理咨询' }, { k: '需求', v: '工程监理' }],
           },
         files: []
@@ -5626,7 +5319,7 @@ window.MOCK = (function () {
         detail: '并购前尽职调查需资产评估机构出具资产与股权评估报告，会计师事务所做近三年财务审计，要求 30 天内完成、报告用于交易定价。',
         tags: ['评估审计', '资产评估', '财务审计'],
         contact: { name: '钱总', phone: '151****3948', wechat: 'qianpg' },
-        address: '', privacyContact: true, verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
+        address: '', verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
           tags: [{ k: '品类', v: '服务商' }, { k: '地区', v: '成都' }, { k: '业务分类', v: '评估审计' }, { k: '需求', v: '资产评估' }],
           },
         files: []
@@ -5640,10 +5333,176 @@ window.MOCK = (function () {
         detail: '装饰公司需办理 ISO9001 质量管理体系认证与 AAA 信用等级认证，要求全程代办含内审员培训，3 个月内下证，价格含认证费。',
         tags: ['认证信用', 'ISO9001', 'AAA信用'],
         contact: { name: '杨经理', phone: '157****6619', wechat: 'yangiso' },
-        address: '', privacyContact: true, verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
+        address: '', verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
           tags: [{ k: '品类', v: '服务商' }, { k: '地区', v: '成都' }, { k: '业务分类', v: '认证信用' }, { k: '需求', v: 'ISO认证' }],
           },
         files: []
+      },
+
+      /* ===== 资金投资：3 条挂牌（详细类，复用 franchise 结构） ===== */
+      /* 1) investment-supply · 项目股权合作 */
+      {
+        id: 'IV-S-01', typeKey: 'investment-supply', bizKey: 'investment', role: 'supply', detailLevel: 'detail',
+        cat: '资金投资', sub: '项目股权合作', subCate: '项目股权合作', verified: true, hot: true,
+        fc: {
+          mode: '项目股权合作（联合体出资）',
+          fee: { join: '出资比例 20%-40%', mgmt: '按股权比例分享项目收益', bill: '对公账户共管 · 平台协同开票', cycle: '按项目节点退出/分红' },
+          protect: '意向区域：四川 / 重庆 / 贵州市政与房建项目',
+          account: '联合体出资协议，项目公司共管账户，专款专用',
+          term: '单项目周期 12-36 个月，可续投',
+          contact: { name: '周投资', title: '投资总监', phone: '138****8021', wechat: 'zhou_invest', addr: '成都市高新区天府三街投资大厦' }
+        },
+        title: '成渝城市更新项目寻联合体出资方 股权合作 200-500万',
+        budget: '¥300', unit: '万元 · 投资额', location: '成都·高新区', city: '成都', distance: '—',
+        tags: ['项目股权合作', '成渝', '联合体出资', '城市更新'], time: ago(8), companyId: 'c-znzjs',
+        desc: '出资方联合本地施工方参与成渝城市更新与市政标段，按股权比例出资 20%-40%，项目公司共管账户，按节点分红或到期退出，欢迎有工程资源的出资方对接。',
+        fields: [
+          { k: '投资方式', v: '项目股权合作 · 联合体出资' },
+          { k: '意向区域', v: '四川 / 重庆 / 贵州' },
+          { k: '出资比例', v: '20%-40%' },
+          { k: '投资额', v: '¥200-500 万' },
+          { k: '出资条件', v: '有工程资源或资金实力，接受共管账户' },
+          { k: '退出方式', v: '项目节点分红 / 到期股权回购' }
+        ],
+        qual: '出资方主体资质与资金证明经平台核验，项目背景可尽调。',
+        expectReturn: { horizon: '年化', stable: '8%-12%', growth: '15%-20%' },
+        benefits: [
+          '股权参与：按出资比例共享项目收益与资产增值',
+          '风险共担：联合体协议明确权责，共管账户专款专用',
+          '项目背书：本地施工方落地执行，出资方不参与现场管理',
+          '退出清晰：按节点分红或到期回购，条款写入协议'
+        ],
+        joinProcess: [
+          { step: 1, title: '意向对接', desc: '沟通项目概况、出资比例与回报诉求' },
+          { step: 2, title: '资料尽调', desc: '项目可研、证照与资金证明相互核验' },
+          { step: 3, title: '协议签约', desc: '签订联合体/股权合作协议，设立共管账户' },
+          { step: 4, title: '出资共管', desc: '按节点出资，项目运营与分红定期同步' }
+        ]
+      },
+      /* 2) investment-supply · 设备资产融资 */
+      {
+        id: 'IV-S-02', typeKey: 'investment-supply', bizKey: 'investment', role: 'supply', detailLevel: 'detail',
+        cat: '资金投资', sub: '设备资产融资', subCate: '设备资产融资', verified: true,
+        fc: {
+          mode: '设备融资租赁资金支持',
+          fee: { join: '单笔 50-200 万', mgmt: '按设备残值与租期定价', bill: '对公结算 · 可开票', cycle: '按月/按项目周期回款' },
+          protect: '意向区域：重庆及川内工地设备购置',
+          account: '直租/回租结构，设备权属清晰可抵押',
+          term: '租期 12-36 个月',
+          contact: { name: '罗经理', title: '资管负责人', phone: '137****5542', wechat: 'luo_asset', addr: '重庆市渝北区金融中心' }
+        },
+        title: '工程设备融资租赁资金 塔吊/挖机/搅拌站购置 50-200万 川内',
+        budget: '¥120', unit: '万元 · 投资额', location: '重庆·渝北', city: '重庆', distance: '—',
+        tags: ['设备资产融资', '融资租赁', '川内'], time: ago(20), companyId: 'c-cdrj',
+        desc: '面向施工企业设备购置与更新提供融资租赁资金支持，覆盖塔吊、挖机、搅拌站等工程设备，直租/回租均可，设备权属清晰可抵押，按月或按项目周期回款。',
+        fields: [
+          { k: '投资方式', v: '设备融资租赁（直租/回租）' },
+          { k: '意向区域', v: '重庆 / 四川' },
+          { k: '融资额度', v: '¥50-200 万' },
+          { k: '投资额', v: '按设备残值定价' },
+          { k: '出资条件', v: '设备权属清晰，可办理抵押登记' },
+          { k: '回款周期', v: '12-36 个月' }
+        ],
+        qual: '资管主体资质与设备评估资料经平台核验。',
+        expectReturn: { horizon: '年化', stable: '6%-8%', growth: '9%-11%' },
+        benefits: [
+          '专款专用：资金定向用于工程设备购置',
+          '结构灵活：直租/回租均可，匹配不同现金流安排',
+          '资产抵押：设备权属清晰，风控可查',
+          '周期匹配：租期与项目工期对齐'
+        ],
+        joinProcess: [
+          { step: 1, title: '设备评估', desc: '提供设备清单、发票与现状照片评估残值' },
+          { step: 2, title: '方案报价', desc: '给出租赁额度、期限与回款方案' },
+          { step: 3, title: '抵押签约', desc: '办理抵押登记，签订融资租赁合同' },
+          { step: 4, title: '放款回款', desc: '放款购置设备，按期回款结清' }
+        ]
+      },
+      /* 3) investment-supply · 联合出资合伙人 */
+      {
+        id: 'IV-S-03', typeKey: 'investment-supply', bizKey: 'investment', role: 'supply', detailLevel: 'detail',
+        cat: '资金投资', sub: '联合出资合伙人', subCate: '联合出资合伙人', verified: false,
+        fc: {
+          mode: '联合出资承接项目（合伙人制）',
+          fee: { join: '单项目联合出资 500 万以上', mgmt: '按出资份额分享项目利润', bill: '合伙人协议 · 对公走账', cycle: '项目竣工结算后分红' },
+          protect: '意向区域：云贵川市政、公路、水利项目',
+          account: '合伙人出资协议，项目利润按份额分配',
+          term: '单项目合伙，竣工结算后退出',
+          contact: { name: '普先生', title: '合伙发起人', phone: '135****7708', wechat: 'pu_partner', addr: '昆明市官渡区国贸中心' }
+        },
+        title: '云贵川市政公路项目 寻联合出资合伙人 500万以上 利润按份额分配',
+        budget: '¥500', unit: '万元 · 投资额', location: '昆明·官渡', city: '昆明', distance: '—',
+        tags: ['联合出资合伙人', '云贵川', '市政公路'], time: ago(32), companyId: 'c-gzlw',
+        desc: '发起人手握云贵川多个市政、公路、水利标段，寻有资金实力的联合出资合伙人，按出资份额共享项目利润，项目竣工结算后退出，欢迎长期合作。',
+        fields: [
+          { k: '投资方式', v: '联合出资 · 项目合伙人' },
+          { k: '意向区域', v: '云南 / 贵州 / 四川' },
+          { k: '出资门槛', v: '¥500 万以上' },
+          { k: '投资额', v: '按项目预算份额出资' },
+          { k: '出资条件', v: '资金到位及时，接受合伙人协议约束' },
+          { k: '分配方式', v: '利润按出资份额分配' }
+        ],
+        qual: '发起方项目资源与履约记录经平台核验，出资细节解锁后查看。',
+        expectReturn: { horizon: '年化', stable: '10%-15%', growth: '18%-25%' },
+        benefits: [
+          '份额合伙：出资即占项目对应份额',
+          '利润共享：竣工结算按份额分红',
+          '资源互补：发起方负责落地，出资方不参与现场管理',
+          '长期通道：优质项目可滚动合作'
+        ],
+        joinProcess: [
+          { step: 1, title: '项目沟通', desc: '介绍标段情况、预算与利润预期' },
+          { step: 2, title: '份额协商', desc: '确认出资份额与分配条款' },
+          { step: 3, title: '签约入伙', desc: '签订合伙人协议，出资到位' },
+          { step: 4, title: '结算分红', desc: '项目竣工结算，按份额分配退出' }
+        ]
+      },
+
+      /* ===== 资金投资：3 条融资意向（简要类，复用 brief 结构） ===== */
+      /* 4) investment-demand · 项目股权合作 */
+      {
+        id: 'IV-D-01', typeKey: 'investment-demand', bizKey: 'investment', role: 'demand', detailLevel: 'brief',
+        cat: '资金投资', sub: '项目股权合作', subCate: '项目股权合作', location: '成都·武侯', city: '成都',
+        price: '', budget: '200-500万', unit: '',
+        desc: '成都房建综合体项目寻战略出资方股权合作，项目证照齐全、已开工，出让部分股权或项目份额，出资 200-500 万，欢迎工程背景出资方尽调对接。',
+        detail: '成都房建综合体项目寻战略出资方股权合作，项目证照齐全、已开工，出让部分股权或项目份额，出资 200-500 万，欢迎工程背景出资方尽调对接。',
+        tags: ['找资金', '项目股权合作', '成都'],
+        contact: { name: '蒋工', phone: '136****3310', wechat: 'jiangxj_cap' },
+        address: '', verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
+          tags: [{ k: '品类', v: '资金投资' }, { k: '地区', v: '成都' }, { k: '子场景', v: '项目股权合作' }, { k: '融资额', v: '200-500万' }]
+        },
+        files: [{ name: '项目融资说明.pdf', size: '38KB', summary: '项目概况、股权结构与资金用途，完整内容解锁后查看。' }],
+        expectReturn: { horizon: '年化', stable: '10%-15%', growth: '18%-24%' }
+      },
+      /* 5) investment-demand · 债权借贷撮合 */
+      {
+        id: 'IV-D-02', typeKey: 'investment-demand', bizKey: 'investment', role: 'demand', detailLevel: 'brief',
+        cat: '资金投资', sub: '债权借贷撮合', subCate: '债权借贷撮合', location: '贵阳·观山湖', city: '贵阳',
+        price: '', budget: '50-200万', unit: '',
+        desc: '贵阳市政配套项目需短期周转资金 8-12 个月，债权借款 50-200 万，有在建项目与应收工程款作还款来源，接受合理资金成本，可办理抵质押。',
+        detail: '贵阳市政配套项目需短期周转资金 8-12 个月，债权借款 50-200 万，有在建项目与应收工程款作还款来源，接受合理资金成本，可办理抵质押。',
+        tags: ['债权借贷', '短期周转', '贵阳'],
+        contact: { name: '何总', phone: '139****8823', wechat: 'he_loan' },
+        address: '', verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
+          tags: [{ k: '品类', v: '资金投资' }, { k: '地区', v: '贵阳' }, { k: '子场景', v: '债权借贷撮合' }, { k: '融资额', v: '50-200万' }]
+        },
+        files: [],
+        expectReturn: { horizon: '年化', stable: '8%-10%', growth: '12%-15%' }
+      },
+      /* 6) investment-demand · 设备资产融资 */
+      {
+        id: 'IV-D-03', typeKey: 'investment-demand', bizKey: 'investment', role: 'demand', detailLevel: 'brief',
+        cat: '资金投资', sub: '设备资产融资', subCate: '设备资产融资', location: '深圳·南山', city: '深圳',
+        price: '', budget: '200-500万', unit: '',
+        desc: '新购盾构机与塔吊设备一批，寻求设备融资租赁资金 200-500 万，设备自用可回租，租期 24 个月，企业资质与订单齐全，欢迎资管方对接。',
+        detail: '新购盾构机与塔吊设备一批，寻求设备融资租赁资金 200-500 万，设备自用可回租，租期 24 个月，企业资质与订单齐全，欢迎资管方对接。',
+        tags: ['设备资产融资', '融资租赁', '深圳'],
+        contact: { name: '赖经理', phone: '137****2046', wechat: 'lai_equip' },
+        address: '', verified: false, status: 'active', ts: nowTs, updatedAt: nowTs, aiAnalysis: {
+          tags: [{ k: '品类', v: '资金投资' }, { k: '地区', v: '深圳' }, { k: '子场景', v: '设备资产融资' }, { k: '融资额', v: '200-500万' }]
+        },
+        files: [],
+        expectReturn: { horizon: '年化', stable: '6%-8%', growth: '9%-12%' }
       }
     ];
     EXTRA.forEach(function (x) { backfill(x); catalog.push(x); });
@@ -5815,7 +5674,7 @@ window.MOCK = (function () {
     });
   })();
 
-  /* ---- 需求池 1:1 方图种子数据：按品类映射，图文混排约半数配图；留空记录保留纯文卡。
+  /* ---- 矩形封面 1:1 方图种子数据：按品类映射，图文混排约半数配图；留空记录保留纯文卡。
      真实发布由编辑器写入 coverUrl1；此处仅为演示兜底，不改写原记录其他字段。 ---- */
   (function attachSquareCovers() {
     var BASE = 'assets/covers-square/';
@@ -5851,9 +5710,9 @@ window.MOCK = (function () {
     });
   })();
 
-  /* ---- v3.1：表单预填模拟数据（实名认证/企业认证/个人入驻/企业入驻/合伙人） ---- */
+  /* ---- v3.1：表单预填模拟数据（实名认证/企业认证/持证个人入驻/企业入驻/合伙人） ---- */
   const mockFormData = {
-    realname: { name: '陈建国', idNo: '510107199003151236', mobile: '13800001234', gender: '男', birth: '1990-03-15', address: '四川省成都市武侯区天府大道北段1700号蜀建大厦15楼' },
+    realname: { name: '陈建国', idNo: '510107199003151232', mobile: '13800001234', gender: '男', birth: '1990-03-15', address: '四川省成都市武侯区天府大道北段1700号蜀建大厦15楼' },
     enterprise: { co: '四川省蜀建第九建筑工程有限公司', code: '91510107MA6C9LKD1X', legal: '陈建国', shortName: '蜀建九建', nameBasis: 'tradeName', founded: '2008', capital: '5000万', staffSize: '101-500人', desc: '集房屋建筑、市政公用、装饰装修、机电安装于一体的综合性建筑施工企业，拥有建筑工程施工总承包贰级、市政公用工程施工总承包叁级资质。' },
     personalEntry: {
       qualifications: [{ name: '一级注册建造师（建筑工程）', no: '川151201801237', year: '2018' }, { name: '注册安全工程师', no: '202002100145', year: '2020' }],
@@ -6173,48 +6032,6 @@ window.MOCK.reports = [
     ]
   }
 ];
-
-/* [FEAT 9.2-6] Mock API 返回结果定义 */
-window.MOCK.apiResults = {
-  enterprise_info: function (params) {
-    return { code: 0, message: 'success', data: {
-      name: params.name || '四川省蜀建第九建筑工程有限公司', creditCode: '91510107MA6C9LKD1X',
-      legalRep: '陈建国', regCapital: '5000万元', established: '2008-03-18',
-      status: '存续', address: '四川省成都市武侯区天府大道北段1700号蜀建大厦15楼',
-      scope: '房屋建筑工程施工总承包；市政公用工程施工总承包；建筑装修装饰工程；地基基础工程',
-      shareholders: [{ name: '陈建国', ratio: '55%' }, { name: '成都蜀建投资控股有限公司', ratio: '45%' }],
-      annualReport: '2025年已公示', riskLevel: '低风险'
-    }};
-  },
-  qualification_verify: function (params) {
-    return { code: 0, message: 'success', data: {
-      company: params.company || '四川省蜀建第九建筑工程有限公司',
-      qualifications: [
-        { name: '建筑工程施工总承包', level: '二级', validUntil: '2027-12-31', status: '有效' },
-        { name: '市政公用工程施工总承包', level: '三级', validUntil: '2028-06-30', status: '有效' }
-      ],
-      safetyLicense: { valid: true, validUntil: '2027-03-15' },
-      verifiedAt: new Date().toISOString()
-    }};
-  },
-  market_data: function (params) {
-    var rows = [];
-    var cats = ['螺纹钢', '水泥', '混凝土', '砂石', '防水材料'];
-    for (var i = 0; i < cats.length; i++) {
-      rows.push({ category: cats[i], region: params.region || '成都', price: (3000 + i * 500) + '元/吨', change: (i % 2 ? '+' : '-') + (1.5 + i * 0.3) + '%', date: '2026-09-10' });
-    }
-    return { code: 0, message: 'success', format: 'csv', rows: rows, total: rows.length, downloadUrl: 'mock://market-data.csv' };
-  },
-  realtime_price: function (params) {
-    return { code: 0, message: 'success', updateTime: new Date().toISOString(), prices: [
-      { name: 'HRB400E螺纹钢12-25mm', price: 3850, unit: '元/吨', change: '+3.2%' },
-      { name: 'P.O42.5散装水泥', price: 385, unit: '元/吨', change: '+2.1%' },
-      { name: 'C30商品混凝土', price: 485, unit: '元/方', change: '+1.2%' },
-      { name: '机制砂', price: 115, unit: '元/吨', change: '-0.5%' },
-      { name: 'SBS防水卷材', price: 30, unit: '元/㎡', change: '0.0%' }
-    ]};
-  }
-};
 
 /* ===== 种子附件补全（2026-11-27）=====
    按业务线为尚未带 files 的供需条目补演示原件（files[]{name · size · summary}）。

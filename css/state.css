@@ -33,6 +33,9 @@
 /* 方向：供应=墨浅底/墨字；需求=蓝浅底/蓝字 */
 .b-supply { background: color-mix(in srgb, var(--action) 10%, transparent); color: var(--action); }
 .b-demand { background: var(--info-soft); color: var(--blue); }
+/* 资金投资：挂牌=金浅底/金深字；融资意向=蓝浅底/蓝字（复用现有变量，不新增硬编码色） */
+.b-invest { background: var(--primary-soft); color: var(--primary-dim); }
+.b-finance { background: var(--info-soft); color: var(--blue); }
 
 /* 详细=金浅底/金深字；简要=中性凹陷底/次文 */
 .b-detail { background: var(--primary-soft); color: var(--primary-dim); }
@@ -44,6 +47,20 @@
 /* 急=warning soft；热=error soft；匹配=success soft（靠右 pill） */
 .b-urgent { background: var(--warning-soft); color: var(--warning-ink); }
 .b-hot { background: var(--error-soft); color: var(--error); }
+
+/* 火爆=热度最强档：比「热点」更深一档红底 + 描边 + 🔥，文字走 error 保证暗色可读 */
+.b-blazing {
+  background: color-mix(in srgb, var(--error) 18%, transparent);
+  color: var(--error);
+  border: 1px solid color-mix(in srgb, var(--error) 32%, transparent);
+  font-weight: 700;
+}
+
+/* 置顶=运营支持：墨色实心，白/墨字随主题反转 */
+.b-pin { background: var(--action); color: var(--on-action); }
+
+/* 官方推荐=运营支持：金浅底/金深字，星标与「已认证」对勾区分 */
+.b-official { background: var(--primary-soft); color: var(--primary-dim); }
 .b-match {
   background: var(--success-soft);
   color: var(--success);
@@ -102,6 +119,10 @@
   transition: transform var(--d-fast) var(--e-standard), background var(--d-fast);
 }
 .empty-state .es-action:active { transform: scale(.98); }
+.empty-state .es-cta { background: linear-gradient(180deg, var(--action) 0%, var(--action-deep) 100%); color: #F4F1EA; min-height: 46px; padding: 0 28px; border-radius: 13px; box-shadow: 0 6px 16px rgba(23,19,15,.26), 0 1px 0 rgba(255,255,255,.12) inset, 0 0 0 1px rgba(176,138,60,.26); }
+.empty-state .es-cta:active { transform: translateY(1px); box-shadow: 0 3px 10px rgba(23,19,15,.26), 0 1px 0 rgba(255,255,255,.1) inset; }
+.empty-state .es-link { color: var(--primary-dim) !important; font-size: 13px; font-weight: 600; text-decoration: none; padding: 0 10px; }
+.empty-state .es-link:active { opacity: .7; }
 
 /* ---------------------------------------------------------------------------
    3. 加载骨架（列表/详情首屏；数据到达后由真实内容替换）

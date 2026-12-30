@@ -13,7 +13,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>退款规则 · 工程链</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23C9A961'/%3E%3Cpath d='M3 21h18M5 21V7l7-4 7 4v14' stroke='white' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../../css/app.css?v=20261129a">
+<link rel="stylesheet" href="../../css/app.css?v=20261223">
 <style>
 /* ===== 退款规则页 专属样式 ===== */
 
@@ -473,7 +473,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
     <div class="policy-card">
       <div class="policy-item">
         <div class="policy-ic"><svg class="ic" viewBox="0 0 24 24"><use href="#i-shield"/></svg></div>
-        <div class="policy-text"><b>公平原则：</b>未使用且可核销的服务支持退款，已消费的服务不支持退款；积分、会员、运营包等开通即生效的虚拟服务，一经开通原则上不支持退款。信息严重不实、主管部门要求等特殊情况经核实后可退，平台原因导致的重复扣款不受此限。</div>
+        <div class="policy-text"><b>公平原则：</b>未使用且可核销的服务支持退款，已消费的服务不支持退款；积分、会员等开通即生效的虚拟服务，一经开通原则上不支持退款。信息严重不实、主管部门要求等特殊情况经核实后可退，平台原因导致的重复扣款不受此限。</div>
       </div>
       <div class="policy-item">
         <div class="policy-ic"><svg class="ic" viewBox="0 0 24 24"><use href="#i-eye"/></svg></div>
@@ -609,10 +609,10 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
         <div class="scene-title">增值服务 / 积分</div>
         <span class="scene-ratio">不可退</span>
       </div>
-      <div class="scene-desc">已充值的积分、已开通的会员与运营包等增值服务，开通即生效，一经开通原则上不退款；系统重复扣款、支付故障等平台原因，以及主管部门要求的特殊情形，经核实后全额退回。</div>
+      <div class="scene-desc">已充值的积分、已开通的会员等增值服务，开通即生效，一经开通原则上不退款；系统重复扣款、支付故障等平台原因，以及主管部门要求的特殊情形，经核实后全额退回。</div>
       <div class="scene-cond">
         <svg class="ic" viewBox="0 0 24 24"><use href="#i-info"/></svg>
-        <span>积分充值 · 会员 / 运营包开通 · 虚拟商品 · 开通即生效</span>
+        <span>积分充值 · 会员开通 · 虚拟商品 · 开通即生效</span>
       </div>
     </div>
 
@@ -635,10 +635,10 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
         <div class="scene-title">超过退款时效</div>
         <span class="scene-ratio">不可退</span>
       </div>
-      <div class="scene-desc">入驻费与未使用道具超过 7 天申请期的，平台不再受理退款；积分、会员与运营包等开通即生效，本就不适用该期限。</div>
+      <div class="scene-desc">入驻费超过 7 天申请期的，平台不再受理退款；积分、会员等开通即生效，本就不适用该期限。</div>
       <div class="scene-cond">
         <svg class="ic" viewBox="0 0 24 24"><use href="#i-info"/></svg>
-        <span>入驻 / 道具超 7 天申请期 · 系统自动关闭 · 开通即不退的项目不适用</span>
+        <span>入驻超 7 天申请期 · 系统自动关闭 · 开通即不退的项目不适用</span>
       </div>
     </div>
 
@@ -850,7 +850,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
     </div>
 
   <div style="padding:16px;text-align:center;font-size:11px;color:var(--text-3);line-height:1.8;">
-    本页退款规则依据 <a href="../agreement/user.html#trade" style="color:var(--primary-dim);text-decoration:underline;">《交易服务协议》第二章</a> 制定
+    本页退款规则依据 <a id="trade-ref-link" href="../agreement/user.html#trade" style="color:var(--primary-dim);text-decoration:underline;">《交易服务协议》第二章</a> 制定
   </div>
   </div><!-- /.scroll -->
 
@@ -869,12 +869,19 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
   <div class="refund-hint">如有疑问，请联系客服 400-888-6688</div>
 </div><!-- /.phone -->
 
-<script src="../../js/common.js?v=20261129a"></script>
-<script src="../../js/liquid-glass.iife.js?v=2026100310"></script>
-<script src="../../js/liquid-cta.js?v=20260928184535"></script>
+<script src="../../js/common.js?v=20261223"></script>
+<script src="../../js/liquid-glass.iife.js?v=20261223"></script>
+<script src="../../js/liquid-cta.js?v=20261223"></script>
 <script>
 (function () {
   window.__ROOT__ = '../../';
+
+  /* 正文引用协议：打开统一协议弹窗 */
+  var tradeRef = document.getElementById('trade-ref-link');
+  if (tradeRef) tradeRef.addEventListener('click', function (e) {
+    e.preventDefault();
+    UI.agreementModal({ title: '交易服务协议', items: [{ anchor: 'trade', title: '交易服务协议' }], okText: '同意' });
+  });
 
   /* ---- FAQ 手风琴 ---- */
   window.toggleFaq = function (el) {
@@ -900,7 +907,7 @@ rm();var b=document.createElement("base");b.href=base;b.setAttribute("data-ef","
     location.href = 'appeal.html';
   };
 
-  /* ---- 联系客服：全站统一弹窗（js/common.js?v=20261126 openKefu，含热线/企业微信二维码/复制链接） ---- */
+  /* ---- 联系客服：全站统一弹窗（js/common.js?v=20261223 openKefu，含热线/企业微信二维码/复制链接） ---- */
 })();
 </script>
 </body>
